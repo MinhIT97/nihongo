@@ -1,0 +1,84 @@
+name: nihongoflow
+
+services:
+  app:
+    image: ${DEPLOY_APP_IMAGE:?DEPLOY_APP_IMAGE is required}
+    container_name: nihongoflow-app
+    env_file:
+      - .env
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+    volumes:
+      - storage_data:/srv/backend/storage
+    networks:
+      - nihongoflow-network
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    restart: unless-stopped
+
+  nginx:
+    image: ${DEPLOY_WEB_IMAGE:?DEPLOY_WEB_IMAGE is required}
+    container_name: nihongoflow-nginx
+    ports:
+      - "${APP_HTTP_PORT:-8096}:80"
+    networks:
+      - nihongoflow-network
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: nihongoflow-db
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:${DB_FORWARD_PORT:-3315}:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-japan_learning}
+      MYSQL_USER: ${DB_USERNAME:-nihongoflow}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is required}
+    volumes:
+      - dbdata:/var/lib/mysql
+    networks:
+      - nihongoflow-network
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -u root --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  dbdata:
+  storage_data:
+
+networks:
+  nihongoflow-network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: ${DOCKER_SUBNET:-172.16.50.0/24}

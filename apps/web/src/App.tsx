@@ -1,0 +1,177 @@
+import React, { useState } from 'react';
+import { BookOpen, Cloud, Home, Languages, Layers } from 'lucide-react';
+import { AppProvider, useApp } from './context/AppContext';
+import { AccountSyncPage } from './pages/AccountSyncPage';
+import { DashboardPage, type NavTab } from './pages/DashboardPage';
+import { GrammarQuizPage } from './pages/GrammarQuizPage';
+import { KanaPage } from './pages/KanaPage';
+import { StudyPage } from './pages/StudyPage';
+
+const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'dashboard', label: 'Tổng quan', icon: Home },
+  { id: 'kana', label: 'Kana Studio', icon: Languages },
+  { id: 'study', label: 'Từ & Kanji', icon: Layers },
+  { id: 'grammar', label: 'Ngữ pháp', icon: BookOpen },
+  { id: 'sync', label: 'Đồng bộ', icon: Cloud },
+];
+
+const AppShell: React.FC = () => {
+  const { settings, summary } = useApp();
+  const [tab, setTab] = useState<NavTab>('dashboard');
+  const [studySessionType, setStudySessionType] = useState<'vocab' | 'kanji' | null>(null);
+  const [openQuiz, setOpenQuiz] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-[#F6F3EC] text-[#14213D]">
+      <div className="mx-auto flex max-w-7xl flex-col md:flex-row">
+        {/* Desktop Sidebar */}
+        <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:justify-between md:border-r md:border-[#EAE3D5] md:bg-white/80 md:p-5 md:backdrop-blur-md">
+          <div className="space-y-6">
+            <div className="flex items-center gap-3 px-1">
+              <img src="/app_icon.png" alt="Nihongo Flow" className="h-11 w-11 rounded-2xl shadow-sm" />
+              <div>
+                <div className="text-lg font-black tracking-tight text-[#14213D]">Nihongo Flow</div>
+                <div className="text-[11px] font-bold text-[#647084]">Học tiếng Nhật thông minh</div>
+              </div>
+            </div>
+
+            <nav className="space-y-1.5">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = tab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setStudySessionType(null);
+                      setOpenQuiz(false);
+                      setTab(item.id);
+                    }}
+                    className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition ${
+                      active
+                        ? 'bg-[#D94E41]/12 text-[#D94E41]'
+                        : 'text-[#647084] hover:bg-[#14213D]/5 hover:text-[#14213D]'
+                    }`}
+                  >
+                    <Icon className="h-4.5 w-4.5" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Sidebar Sync Status Card */}
+          <button
+            onClick={() => setTab('sync')}
+            className="cursor-pointer rounded-2xl border border-[#EAE3D5] bg-[#F6F3EC] p-3.5 text-left transition hover:border-[#14213D]/30"
+          >
+            <div className="flex items-center gap-2 text-xs font-extrabold text-[#14213D]">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  settings.token
+                    ? summary.unsyncedChanges === 0
+                      ? 'bg-[#237A57]'
+                      : 'bg-[#E09F3E]'
+                    : 'bg-gray-400'
+                }`}
+              />
+              {settings.user ? settings.user.name : 'Chế độ Offline'}
+            </div>
+            <div className="mt-1 text-[11px] text-[#647084]">
+              {settings.token
+                ? `${summary.unsyncedChanges} thay đổi chưa đồng bộ`
+                : 'Đăng nhập để đồng bộ tiến độ'}
+            </div>
+          </button>
+        </aside>
+
+        {/* Main Content */}
+        <main className="flex-1 px-4 pt-5 pb-24 md:px-8 md:py-8">
+          {/* Mobile Top Header */}
+          <div className="mb-5 flex items-center justify-between md:hidden">
+            <div className="flex items-center gap-2.5">
+              <img src="/app_icon.png" alt="Nihongo Flow" className="h-9 w-9 rounded-xl" />
+              <span className="text-lg font-black text-[#14213D]">Nihongo Flow</span>
+            </div>
+            <button
+              onClick={() => setTab('sync')}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE3D5] bg-white px-3 py-1.5 text-xs font-bold"
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  settings.token ? 'bg-[#237A57]' : 'bg-gray-400'
+                }`}
+              />
+              {settings.token ? 'Cloud' : 'Offline'}
+            </button>
+          </div>
+
+          {tab === 'dashboard' && (
+            <DashboardPage
+              onNavigate={setTab}
+              onStartStudy={(type) => {
+                setStudySessionType(type);
+                setTab('study');
+              }}
+              onOpenQuiz={() => {
+                setOpenQuiz(true);
+                setTab('grammar');
+              }}
+            />
+          )}
+          {tab === 'kana' && <KanaPage />}
+          {tab === 'study' && (
+            <StudyPage
+              initialSessionType={studySessionType}
+              onClearInitialSession={() => setStudySessionType(null)}
+            />
+          )}
+          {tab === 'grammar' && (
+            <GrammarQuizPage
+              initialQuizOpen={openQuiz}
+              onClearQuizOpen={() => setOpenQuiz(false)}
+            />
+          )}
+          {tab === 'sync' && <AccountSyncPage />}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Capsule Dock */}
+      <nav className="fixed inset-x-3 bottom-3 z-40 rounded-3xl border border-[#EAE3D5] bg-white/95 p-1.5 shadow-xl shadow-[#14213D]/15 backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-5 gap-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setStudySessionType(null);
+                  setOpenQuiz(false);
+                  setTab(item.id);
+                }}
+                className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl py-2 text-[10px] font-bold transition ${
+                  active ? 'bg-[#D94E41]/12 text-[#D94E41]' : 'text-[#647084]'
+                }`}
+              >
+                <Icon className="mb-0.5 h-4 w-4" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+};
+
+export function App() {
+  return (
+    <AppProvider>
+      <AppShell />
+    </AppProvider>
+  );
+}
+
+export default App;

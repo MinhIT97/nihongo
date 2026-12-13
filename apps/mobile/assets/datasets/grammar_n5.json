@@ -1,0 +1,145 @@
+[
+  {
+    "id": "gram_1",
+    "lesson_number": 1,
+    "pattern": "N1 は N2 です",
+    "title_vi": "Câu khẳng định: N1 là N2",
+    "formation": "Danh từ 1 + は (wa) + Danh từ 2 + です",
+    "explanation_vi": "Dùng để giới thiệu tên, nghề nghiệp, quốc tịch hoặc định nghĩa sự vật ở thể lịch sự. Trợ từ は viết là 'ha' nhưng đọc là 'wa'.",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "私はミンです。", "furigana": "わたしはミンです。", "vi": "Tôi là Minh."},
+      {"ja": "田中さんは先生です。", "furigana": "たなかさんはせんせいです。", "vi": "Anh/Chị Tanaka là giáo viên."}
+    ]
+  },
+  {
+    "id": "gram_2",
+    "lesson_number": 1,
+    "pattern": "N1 は N2 ではありません",
+    "title_vi": "Câu phủ định: N1 không phải là N2",
+    "formation": "Danh từ 1 + は + Danh từ 2 + ではありません (hoặc じゃありません)",
+    "explanation_vi": "Dạng phủ định lịch sự của です. Trong hội thoại hàng ngày thường nói じゃありません.",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "私は学生ではありません。", "furigana": "わたしはがくせいではありません。", "vi": "Tôi không phải là học sinh."},
+      {"ja": "これはペンじゃありません。", "furigana": "これはペンじゃありません。", "vi": "Cái này không phải là bút."}
+    ]
+  },
+  {
+    "id": "gram_3",
+    "lesson_number": 1,
+    "pattern": "〜か (Câu nghi vấn)",
+    "title_vi": "Đặt câu hỏi Có / Không hoặc dùng từ để hỏi",
+    "formation": "Câu khẳng định + か",
+    "explanation_vi": "Chỉ cần thêm trợ từ か vào cuối câu lịch sự để biến thành câu hỏi, không cần đảo ngữ.",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "あなたはベトナム人ですか。", "furigana": "あなたはベトナムじんですか。", "vi": "Bạn là người Việt Nam phải không?"},
+      {"ja": "お名前は何ですか。", "furigana": "おなまえはなんですか。", "vi": "Tên của bạn là gì?"}
+    ]
+  },
+  {
+    "id": "gram_4",
+    "lesson_number": 2,
+    "pattern": "N1 の N2",
+    "title_vi": "Sở hữu hoặc bổ nghĩa danh từ (của)",
+    "formation": "Danh từ 1 + の + Danh từ 2",
+    "explanation_vi": "N1 bổ nghĩa hoặc chỉ quyền sở hữu cho danh từ chính N2 đứng sau (ngược trật tự với tiếng Việt).",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "これは私の本です。", "furigana": "これはわたしのほんです。", "vi": "Đây là quyển sách của tôi."},
+      {"ja": "日本語の先生", "furigana": "にほんごのせんせい", "vi": "Giáo viên tiếng Nhật."}
+    ]
+  },
+  {
+    "id": "gram_5",
+    "lesson_number": 2,
+    "pattern": "これ / それ / あれ",
+    "title_vi": "Đại từ chỉ định vật: Cái này / Cái đó / Cái kia",
+    "formation": "これ・それ・あれ + は + Danh từ + です",
+    "explanation_vi": "これ chỉ vật gần người nói; それ chỉ vật gần người nghe; あれ chỉ vật xa cả hai người.",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "これは辞書です。", "furigana": "これはじしょです。", "vi": "Đây là quyển từ điển."},
+      {"ja": "あれは何ですか。", "furigana": "あれはなんですか。", "vi": "Cái kia là gì vậy?"}
+    ]
+  },
+  {
+    "id": "gram_6",
+    "lesson_number": 3,
+    "pattern": "V-ます / V-ません / V-ました / V-ませんでした",
+    "title_vi": "Chia động từ thể lịch sự (Hiện tại - Quá khứ)",
+    "formation": "Động từ bỏ ます + ます / ません / ました / ませんでした",
+    "explanation_vi": "Thể ます dùng cho hiện tại/tương lai (thói quen); ません là phủ định; ました là quá khứ khẳng định; ませんでした là quá khứ phủ định.",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "毎日日本語を勉強します。", "furigana": "まいにちにほんごをべんきょうします。", "vi": "Mỗi ngày tôi học tiếng Nhật."},
+      {"ja": "昨日、テレビを見ませんでした。", "furigana": "きのう、テレビをみませんでした。", "vi": "Hôm qua tôi đã không xem TV."}
+    ]
+  },
+  {
+    "id": "gram_7",
+    "lesson_number": 4,
+    "pattern": "Địa điểm へ 行きます / 来ます / 帰ります",
+    "title_vi": "Di chuyển tới địa điểm nào đó",
+    "formation": "Địa điểm + へ (đọc là e) + 行きます / 来ます / 帰ります",
+    "explanation_vi": "Trợ từ へ (viết là 'he' nhưng đọc là 'e') chỉ phương hướng của hành động di chuyển.",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "明日、学校へ行きます。", "furigana": "あした、がっこうへいきます。", "vi": "Ngày mai tôi đi đến trường."},
+      {"ja": "6時に家へ帰ります。", "furigana": "ろくじにいえへかえります。", "vi": "6 giờ tôi về nhà."}
+    ]
+  },
+  {
+    "id": "gram_8",
+    "lesson_number": 4,
+    "pattern": "N (đối tượng) を V-ます",
+    "title_vi": "Tác động vào tân ngữ trực tiếp",
+    "formation": "Danh từ + を (đọc là o) + Ngoại động từ",
+    "explanation_vi": "Trợ từ を đánh dấu đối tượng chịu tác động trực tiếp của hành động (ăn cơm, uống nước, đọc sách...).",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "朝ご飯を食べます。", "furigana": "あさごはんをたべます。", "vi": "Tôi ăn bữa sáng."},
+      {"ja": "コーヒーを飲みます。", "furigana": "コーヒーをのみます。", "vi": "Tôi uống cà phê."}
+    ]
+  },
+  {
+    "id": "gram_9",
+    "lesson_number": 5,
+    "pattern": "Địa điểm で V-ます",
+    "title_vi": "Làm hành động gì ở đâu / Bằng phương tiện gì",
+    "formation": "Địa điểm hoặc Phương tiện + で + Động từ",
+    "explanation_vi": "Trợ từ で chỉ nơi diễn ra hành động (học ở thư viện) hoặc phương tiện/công cụ thực hiện hành động (đi bằng tàu điện).",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "図書館で本を読みます。", "furigana": "としょかんでほんをよみます。", "vi": "Tôi đọc sách ở thư viện."},
+      {"ja": "電車で東京へ行きます。", "furigana": "でんしゃでとうきょうへいきます。", "vi": "Tôi đi Tokyo bằng tàu điện."}
+    ]
+  },
+  {
+    "id": "gram_10",
+    "lesson_number": 6,
+    "pattern": "V-たいです",
+    "title_vi": "Diễn tả mong muốn làm gì (Muốn...)",
+    "formation": "Động từ bỏ ます + たいです",
+    "explanation_vi": "Diễn tả mong muốn của bản thân người nói. Tân ngữ có thể dùng trợ từ が hoặc を.",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "日本へ行きたいです。", "furigana": "にほんへいきたいです。", "vi": "Tôi muốn đi Nhật Bản."},
+      {"ja": "お寿司を食べたいです。", "furigana": "おすしをたべたいです。", "vi": "Tôi muốn ăn sushi."}
+    ]
+  },
+  {
+    "id": "gram_11",
+    "lesson_number": 6,
+    "pattern": "V-ています",
+    "title_vi": "Hành động đang diễn ra hoặc trạng thái kéo dài",
+    "formation": "Động từ chia thể て + います",
+    "explanation_vi": "Dùng tương tự thì hiện tại tiếp diễn (đang làm gì) hoặc trạng thái duy trì (đang sống ở..., đang mặc...).",
+    "jlpt_level": "N5",
+    "examples": [
+      {"ja": "今、日本語を勉強しています。", "furigana": "いま、にほんごをべんきょうしています。", "vi": "Bây giờ tôi đang học tiếng Nhật."},
+      {"ja": "音楽を聞いています。", "furigana": "おんがくをきいています。", "vi": "Tôi đang nghe nhạc."}
+    ]
+  }
+]
