@@ -5,4 +5,11 @@ class ApiConfig {
     'API_BASE_URL',
     defaultValue: 'https://nihongo.minhnv.work',
   );
+
+  /// Google Web Client ID (dùng để lấy idToken xác thực trên server).
+  /// Nếu để trống lúc build, app sẽ tự lấy từ endpoint /api/v1/auth/providers.
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '',
+  );
 }

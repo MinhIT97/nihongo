@@ -28,7 +28,9 @@ class SrsCardRecord {
       scheduledDays: (row['scheduled_days'] as num).toInt(),
       reps: (row['reps'] as num).toInt(),
       lapses: (row['lapses'] as num).toInt(),
-      dueAt: row['due_at'] != null ? DateTime.tryParse(row['due_at'] as String) : null,
+      dueAt: row['due_at'] != null
+          ? DateTime.tryParse(row['due_at'] as String)
+          : null,
       lastReviewedAt: row['last_reviewed_at'] != null
           ? DateTime.tryParse(row['last_reviewed_at'] as String)
           : null,
@@ -52,31 +54,31 @@ class SrsCardRecord {
   final bool isDirty;
 
   SrsScheduleState toScheduleState() => SrsScheduleState(
-        state: state,
-        stability: stability,
-        difficulty: difficulty,
-        elapsedDays: elapsedDays,
-        scheduledDays: scheduledDays,
-        reps: reps,
-        lapses: lapses,
-        dueAt: dueAt,
-        lastReviewedAt: lastReviewedAt,
-      );
+    state: state,
+    stability: stability,
+    difficulty: difficulty,
+    elapsedDays: elapsedDays,
+    scheduledDays: scheduledDays,
+    reps: reps,
+    lapses: lapses,
+    dueAt: dueAt,
+    lastReviewedAt: lastReviewedAt,
+  );
 
   Map<String, dynamic> toApiJson() => {
-        'item_type': itemType,
-        'item_id': itemId,
-        'state': state,
-        'stability': stability,
-        'difficulty': difficulty,
-        'elapsed_days': elapsedDays,
-        'scheduled_days': scheduledDays,
-        'reps': reps,
-        'lapses': lapses,
-        'due_at': dueAt?.toUtc().toIso8601String(),
-        'last_reviewed_at': lastReviewedAt?.toUtc().toIso8601String(),
-        'client_updated_at': clientUpdatedAt.toUtc().toIso8601String(),
-      };
+    'item_type': itemType,
+    'item_id': itemId,
+    'state': state,
+    'stability': stability,
+    'difficulty': difficulty,
+    'elapsed_days': elapsedDays,
+    'scheduled_days': scheduledDays,
+    'reps': reps,
+    'lapses': lapses,
+    'due_at': dueAt?.toUtc().toIso8601String(),
+    'last_reviewed_at': lastReviewedAt?.toUtc().toIso8601String(),
+    'client_updated_at': clientUpdatedAt.toUtc().toIso8601String(),
+  };
 }
 
 class ReviewLogRecord {
@@ -90,6 +92,7 @@ class ReviewLogRecord {
     required this.difficultyAfter,
     required this.scheduledDays,
     required this.clientLogUuid,
+    required this.studyDate,
     required this.reviewedAt,
     this.isSynced = false,
   });
@@ -105,6 +108,7 @@ class ReviewLogRecord {
       difficultyAfter: (row['difficulty_after'] as num).toDouble(),
       scheduledDays: (row['scheduled_days'] as num).toInt(),
       clientLogUuid: row['client_log_uuid'] as String,
+      studyDate: row['study_date'] as String,
       reviewedAt: DateTime.parse(row['reviewed_at'] as String),
       isSynced: ((row['is_synced'] as num?)?.toInt() ?? 0) == 1,
     );
@@ -119,21 +123,23 @@ class ReviewLogRecord {
   final double difficultyAfter;
   final int scheduledDays;
   final String clientLogUuid;
+  final String studyDate;
   final DateTime reviewedAt;
   final bool isSynced;
 
   Map<String, dynamic> toApiJson() => {
-        'item_type': itemType,
-        'item_id': itemId,
-        'rating': rating,
-        'state_before': stateBefore,
-        'state_after': stateAfter,
-        'stability_after': stabilityAfter,
-        'difficulty_after': difficultyAfter,
-        'scheduled_days': scheduledDays,
-        'client_log_uuid': clientLogUuid,
-        'reviewed_at': reviewedAt.toUtc().toIso8601String(),
-      };
+    'item_type': itemType,
+    'item_id': itemId,
+    'rating': rating,
+    'state_before': stateBefore,
+    'state_after': stateAfter,
+    'stability_after': stabilityAfter,
+    'difficulty_after': difficultyAfter,
+    'scheduled_days': scheduledDays,
+    'client_log_uuid': clientLogUuid,
+    'study_date': studyDate,
+    'reviewed_at': reviewedAt.toUtc().toIso8601String(),
+  };
 }
 
 class DailyStatRecord {
@@ -168,13 +174,13 @@ class DailyStatRecord {
   final bool isDirty;
 
   Map<String, dynamic> toApiJson() => {
-        'study_date': studyDate,
-        'reviews_count': reviewsCount,
-        'new_cards_count': newCardsCount,
-        'correct_count': correctCount,
-        'study_seconds': studySeconds,
-        'client_updated_at': clientUpdatedAt.toUtc().toIso8601String(),
-      };
+    'study_date': studyDate,
+    'reviews_count': reviewsCount,
+    'new_cards_count': newCardsCount,
+    'correct_count': correctCount,
+    'study_seconds': studySeconds,
+    'client_updated_at': clientUpdatedAt.toUtc().toIso8601String(),
+  };
 }
 
 class StudyDashboardSummary {
@@ -216,6 +222,8 @@ class AuthUser {
     required this.email,
     required this.dailyGoal,
     required this.preferredLevel,
+    this.avatarUrl,
+    this.emailVerified = false,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -223,14 +231,18 @@ class AuthUser {
       id: (json['id'] as num).toInt(),
       name: json['name'] as String,
       email: json['email'] as String,
+      avatarUrl: json['avatar_url'] as String?,
       dailyGoal: (json['daily_goal'] as num?)?.toInt() ?? 20,
       preferredLevel: json['preferred_level'] as String? ?? 'N5',
+      emailVerified: json['email_verified'] as bool? ?? false,
     );
   }
 
   final int id;
   final String name;
   final String email;
+  final String? avatarUrl;
+  final bool emailVerified;
   final int dailyGoal;
   final String preferredLevel;
 }

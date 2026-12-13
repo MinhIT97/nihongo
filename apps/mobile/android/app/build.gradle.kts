@@ -4,6 +4,17 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseKeystorePath = providers.gradleProperty("ANDROID_KEYSTORE_PATH").orNull ?: System.getenv("ANDROID_KEYSTORE_PATH")
+val releaseKeystorePassword = providers.gradleProperty("ANDROID_KEYSTORE_PASSWORD").orNull ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val releaseKeyAlias = providers.gradleProperty("ANDROID_KEY_ALIAS").orNull ?: System.getenv("ANDROID_KEY_ALIAS")
+val releaseKeyPassword = providers.gradleProperty("ANDROID_KEY_PASSWORD").orNull ?: System.getenv("ANDROID_KEY_PASSWORD")
+val hasReleaseSigning = listOf(
+    releaseKeystorePath,
+    releaseKeystorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.nihongoflow.nihongo_flow"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +40,36 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = file(releaseKeystorePath!!)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
+    lint {
+        checkReleaseBuilds = false
+    }
+}
+
+tasks.configureEach {
+    if (name.startsWith("assembleRelease") || name.startsWith("bundleRelease") || name.startsWith("packageRelease")) {
+        doFirst {
+            if (!hasReleaseSigning) {
+                throw GradleException(
+                    "Set ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD to build a signed release."
+                )
+            }
         }
     }
 }

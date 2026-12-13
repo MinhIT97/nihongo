@@ -33,9 +33,9 @@ class AppDatabase {
     DatabaseFactory? factory,
     String? customPath,
     FsrsScheduler? scheduler,
-  })  : _factory = factory,
-        _customPath = customPath,
-        _scheduler = scheduler ?? const FsrsScheduler();
+  }) : _factory = factory,
+       _customPath = customPath,
+       _scheduler = scheduler ?? const FsrsScheduler();
 
   final DatabaseFactory? _factory;
   final String? _customPath;
@@ -46,13 +46,15 @@ class AppDatabase {
 
   Future<Database> get database async {
     if (_db != null) return _db!;
-    final dbPath = _customPath ?? p.join(await getDatabasesPath(), 'nihongo_flow.db');
+    final dbPath =
+        _customPath ?? p.join(await getDatabasesPath(), 'nihongo_flow.db');
     final openFn = _factory != null ? _factory.openDatabase : openDatabase;
     _db = await openFn(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
       ),
     );
     return _db!;
@@ -161,6 +163,7 @@ class AppDatabase {
         difficulty_after REAL NOT NULL,
         scheduled_days INTEGER NOT NULL,
         client_log_uuid TEXT NOT NULL UNIQUE,
+        study_date TEXT NOT NULL,
         reviewed_at TEXT NOT NULL,
         is_synced INTEGER NOT NULL DEFAULT 0
       )
@@ -179,19 +182,40 @@ class AppDatabase {
     ''');
   }
 
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE review_logs ADD COLUMN study_date TEXT');
+      await db.execute(
+        "UPDATE review_logs SET study_date = substr(reviewed_at, 1, 10) WHERE study_date IS NULL",
+      );
+      await db.execute(
+        'CREATE INDEX review_logs_study_date_idx ON review_logs(study_date)',
+      );
+    }
+  }
+
   Future<void> ensureSeededFromAssets([AssetBundle? bundle]) async {
     final db = await database;
-    final count = Sqflite.firstIntValue(
+    final count =
+        Sqflite.firstIntValue(
           await db.rawQuery('SELECT COUNT(*) FROM vocabularies'),
         ) ??
         0;
     if (count > 0) return;
 
     final loader = bundle ?? rootBundle;
-    final kanas = jsonDecode(await loader.loadString('assets/datasets/kana.json')) as List<dynamic>;
-    final kanjis = jsonDecode(await loader.loadString('assets/datasets/kanji_n5.json')) as List<dynamic>;
-    final vocabs = jsonDecode(await loader.loadString('assets/datasets/vocab_n5.json')) as List<dynamic>;
-    final grammars = jsonDecode(await loader.loadString('assets/datasets/grammar_n5.json')) as List<dynamic>;
+    final kanas = jsonDecode(
+      await loader.loadString('assets/datasets/kana.json'),
+    ) as List<dynamic>;
+    final kanjis = jsonDecode(
+      await loader.loadString('assets/datasets/kanji_n5.json'),
+    ) as List<dynamic>;
+    final vocabs = jsonDecode(
+      await loader.loadString('assets/datasets/vocab_n5.json'),
+    ) as List<dynamic>;
+    final grammars = jsonDecode(
+      await loader.loadString('assets/datasets/grammar_n5.json'),
+    ) as List<dynamic>;
 
     await seedFromLists(
       kanas: kanas.cast<Map<String, dynamic>>(),
@@ -213,88 +237,72 @@ class AppDatabase {
 
       for (var i = 0; i < kanas.length; i++) {
         final item = kanas[i];
-        batch.insert(
-          'kanas',
-          {
-            'id': item['id'],
-            'char': item['char'],
-            'romaji': item['romaji'],
-            'type': item['type'],
-            'category': item['category'],
-            'row_group': item['row_group'],
-            'stroke_count': item['stroke_count'] ?? 1,
-            'mnemonic': item['mnemonic'],
-            'example_word': item['example_word'],
-            'example_meaning': item['example_meaning'],
-            'sort_order': item['sort_order'] ?? (i + 1),
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        batch.insert('kanas', {
+          'id': item['id'],
+          'char': item['char'],
+          'romaji': item['romaji'],
+          'type': item['type'],
+          'category': item['category'],
+          'row_group': item['row_group'],
+          'stroke_count': item['stroke_count'] ?? 1,
+          'mnemonic': item['mnemonic'],
+          'example_word': item['example_word'],
+          'example_meaning': item['example_meaning'],
+          'sort_order': item['sort_order'] ?? (i + 1),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
 
       for (var i = 0; i < kanjis.length; i++) {
         final item = kanjis[i];
-        batch.insert(
-          'kanjis',
-          {
-            'id': item['id'],
-            'character': item['character'],
-            'han_viet': item['han_viet'],
-            'meaning_vi': item['meaning_vi'],
-            'on_yomi': jsonEncode(item['on_yomi'] ?? const []),
-            'kun_yomi': jsonEncode(item['kun_yomi'] ?? const []),
-            'stroke_count': item['stroke_count'] ?? 1,
-            'radical': item['radical'],
-            'jlpt_level': item['jlpt_level'] ?? 'N5',
-            'mnemonic_vi': item['mnemonic_vi'],
-            'examples': jsonEncode(item['examples'] ?? const []),
-            'sort_order': item['sort_order'] ?? (i + 1),
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        batch.insert('kanjis', {
+          'id': item['id'],
+          'character': item['character'],
+          'han_viet': item['han_viet'],
+          'meaning_vi': item['meaning_vi'],
+          'on_yomi': jsonEncode(item['on_yomi'] ?? const []),
+          'kun_yomi': jsonEncode(item['kun_yomi'] ?? const []),
+          'stroke_count': item['stroke_count'] ?? 1,
+          'radical': item['radical'],
+          'jlpt_level': item['jlpt_level'] ?? 'N5',
+          'mnemonic_vi': item['mnemonic_vi'],
+          'examples': jsonEncode(item['examples'] ?? const []),
+          'sort_order': item['sort_order'] ?? (i + 1),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
 
       for (var i = 0; i < vocabularies.length; i++) {
         final item = vocabularies[i];
-        batch.insert(
-          'vocabularies',
-          {
-            'id': item['id'],
-            'lesson_number': item['lesson_number'] ?? 1,
-            'topic': item['topic'],
-            'word': item['word'],
-            'reading': item['reading'],
-            'romaji': item['romaji'],
-            'meaning_vi': item['meaning_vi'],
-            'part_of_speech': item['part_of_speech'],
-            'jlpt_level': item['jlpt_level'] ?? 'N5',
-            'kanji_refs': jsonEncode(item['kanji_refs'] ?? const []),
-            'example_ja': item['example_ja'],
-            'example_furigana': item['example_furigana'],
-            'example_vi': item['example_vi'],
-            'sort_order': item['sort_order'] ?? (i + 1),
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        batch.insert('vocabularies', {
+          'id': item['id'],
+          'lesson_number': item['lesson_number'] ?? 1,
+          'topic': item['topic'],
+          'word': item['word'],
+          'reading': item['reading'],
+          'romaji': item['romaji'],
+          'meaning_vi': item['meaning_vi'],
+          'part_of_speech': item['part_of_speech'],
+          'jlpt_level': item['jlpt_level'] ?? 'N5',
+          'kanji_refs': jsonEncode(item['kanji_refs'] ?? const []),
+          'example_ja': item['example_ja'],
+          'example_furigana': item['example_furigana'],
+          'example_vi': item['example_vi'],
+          'sort_order': item['sort_order'] ?? (i + 1),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
 
       for (var i = 0; i < grammars.length; i++) {
         final item = grammars[i];
-        batch.insert(
-          'grammars',
-          {
-            'id': item['id'],
-            'lesson_number': item['lesson_number'] ?? 1,
-            'pattern': item['pattern'],
-            'title_vi': item['title_vi'],
-            'formation': item['formation'],
-            'explanation_vi': item['explanation_vi'],
-            'jlpt_level': item['jlpt_level'] ?? 'N5',
-            'examples': jsonEncode(item['examples'] ?? const []),
-            'sort_order': item['sort_order'] ?? (i + 1),
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
-        );
+        batch.insert('grammars', {
+          'id': item['id'],
+          'lesson_number': item['lesson_number'] ?? 1,
+          'pattern': item['pattern'],
+          'title_vi': item['title_vi'],
+          'formation': item['formation'],
+          'explanation_vi': item['explanation_vi'],
+          'jlpt_level': item['jlpt_level'] ?? 'N5',
+          'examples': jsonEncode(item['examples'] ?? const []),
+          'sort_order': item['sort_order'] ?? (i + 1),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
 
       await batch.commit(noResult: true);
@@ -340,7 +348,10 @@ class AppDatabase {
     return rows.map(KanjiItem.fromMap).toList();
   }
 
-  Future<List<VocabItem>> getVocabularies({int? lessonNumber, String? search}) async {
+  Future<List<VocabItem>> getVocabularies({
+    int? lessonNumber,
+    String? search,
+  }) async {
     final db = await database;
     final whereParts = <String>[];
     final args = <Object?>[];
@@ -351,7 +362,9 @@ class AppDatabase {
     }
     if (search != null && search.trim().isNotEmpty) {
       final q = '%${search.trim()}%';
-      whereParts.add('(word LIKE ? OR reading LIKE ? OR romaji LIKE ? OR meaning_vi LIKE ?)');
+      whereParts.add(
+        '(word LIKE ? OR reading LIKE ? OR romaji LIKE ? OR meaning_vi LIKE ?)',
+      );
       args.addAll([q, q, q, q]);
     }
 
@@ -383,7 +396,8 @@ class AppDatabase {
       whereArgs: [itemType],
     );
     return {
-      for (final row in rows) row['item_id'] as String: SrsCardRecord.fromDb(row),
+      for (final row in rows)
+        row['item_id'] as String: SrsCardRecord.fromDb(row),
     };
   }
 
@@ -465,32 +479,32 @@ class AppDatabase {
     DateTime? now,
   }) async {
     final reviewTime = (now ?? DateTime.now()).toUtc();
-    final nextState = _scheduler.schedule(currentState, rating, now: reviewTime);
+    final nextState = _scheduler.schedule(
+      currentState,
+      rating,
+      now: reviewTime,
+    );
     final isNewCard = currentState.reps == 0;
     final isCorrect = rating != SrsRating.again;
     final localDate = _formatDate(reviewTime.toLocal());
     final db = await database;
 
     await db.transaction((txn) async {
-      await txn.insert(
-        'srs_cards',
-        {
-          'item_type': itemType,
-          'item_id': itemId,
-          'state': nextState.state,
-          'stability': nextState.stability,
-          'difficulty': nextState.difficulty,
-          'elapsed_days': nextState.elapsedDays,
-          'scheduled_days': nextState.scheduledDays,
-          'reps': nextState.reps,
-          'lapses': nextState.lapses,
-          'due_at': nextState.dueAt?.toIso8601String(),
-          'last_reviewed_at': nextState.lastReviewedAt?.toIso8601String(),
-          'client_updated_at': reviewTime.toIso8601String(),
-          'is_dirty': 1,
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      await txn.insert('srs_cards', {
+        'item_type': itemType,
+        'item_id': itemId,
+        'state': nextState.state,
+        'stability': nextState.stability,
+        'difficulty': nextState.difficulty,
+        'elapsed_days': nextState.elapsedDays,
+        'scheduled_days': nextState.scheduledDays,
+        'reps': nextState.reps,
+        'lapses': nextState.lapses,
+        'due_at': nextState.dueAt?.toIso8601String(),
+        'last_reviewed_at': nextState.lastReviewedAt?.toIso8601String(),
+        'client_updated_at': reviewTime.toIso8601String(),
+        'is_dirty': 1,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
 
       await txn.insert('review_logs', {
         'item_type': itemType,
@@ -502,6 +516,7 @@ class AppDatabase {
         'difficulty_after': nextState.difficulty,
         'scheduled_days': nextState.scheduledDays,
         'client_log_uuid': _uuid.v4(),
+        'study_date': localDate,
         'reviewed_at': reviewTime.toIso8601String(),
         'is_synced': 0,
       });
@@ -528,8 +543,10 @@ class AppDatabase {
           'daily_stats',
           {
             'reviews_count': (prev['reviews_count'] as int) + 1,
-            'new_cards_count': (prev['new_cards_count'] as int) + (isNewCard ? 1 : 0),
-            'correct_count': (prev['correct_count'] as int) + (isCorrect ? 1 : 0),
+            'new_cards_count':
+                (prev['new_cards_count'] as int) + (isNewCard ? 1 : 0),
+            'correct_count':
+                (prev['correct_count'] as int) + (isCorrect ? 1 : 0),
             'study_seconds': (prev['study_seconds'] as int) + studySeconds,
             'client_updated_at': reviewTime.toIso8601String(),
             'is_dirty': 1,
@@ -548,47 +565,89 @@ class AppDatabase {
     final nowIso = DateTime.now().toUtc().toIso8601String();
     final today = _formatDate(DateTime.now());
 
-    final totalVocab = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM vocabularies')) ?? 0;
-    final totalKanji = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanjis')) ?? 0;
-    final totalKana = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanas')) ?? 0;
-    final totalGrammar = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM grammars')) ?? 0;
-
-    final startedVocab = Sqflite.firstIntValue(
-          await db.rawQuery("SELECT COUNT(*) FROM srs_cards WHERE item_type = 'vocab'"),
+    final totalVocab =
+        Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM vocabularies'),
         ) ??
         0;
-    final dueVocabCount = Sqflite.firstIntValue(
+    final totalKanji =
+        Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM kanjis'),
+        ) ??
+        0;
+    final totalKana =
+        Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM kanas'),
+        ) ??
+        0;
+    final totalGrammar =
+        Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM grammars'),
+        ) ??
+        0;
+
+    final startedVocab =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            "SELECT COUNT(*) FROM srs_cards WHERE item_type = 'vocab'",
+          ),
+        ) ??
+        0;
+    final dueVocabCount =
+        Sqflite.firstIntValue(
           await db.rawQuery(
             "SELECT COUNT(*) FROM srs_cards WHERE item_type = 'vocab' AND (due_at IS NULL OR due_at <= ?)",
             [nowIso],
           ),
         ) ??
         0;
-    final dueKanjiCount = Sqflite.firstIntValue(
+    final dueKanjiCount =
+        Sqflite.firstIntValue(
           await db.rawQuery(
             "SELECT COUNT(*) FROM srs_cards WHERE item_type = 'kanji' AND (due_at IS NULL OR due_at <= ?)",
             [nowIso],
           ),
         ) ??
         0;
-    final masteredCount = Sqflite.firstIntValue(
+    final masteredCount =
+        Sqflite.firstIntValue(
           await db.rawQuery(
             "SELECT COUNT(*) FROM srs_cards WHERE state = 'review' AND scheduled_days >= 7",
           ),
         ) ??
         0;
 
-    final statRows = await db.query('daily_stats', orderBy: 'study_date DESC', limit: 60);
+    final statRows = await db.query(
+      'daily_stats',
+      orderBy: 'study_date DESC',
+      limit: 60,
+    );
     final countsByDate = <String, int>{};
     for (final row in statRows) {
       countsByDate[row['study_date'] as String] = row['reviews_count'] as int;
     }
 
-    final dirtyCards = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM srs_cards WHERE is_dirty = 1')) ?? 0;
+    final dirtyCards =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM srs_cards WHERE is_dirty = 1',
+          ),
+        ) ??
+        0;
     final unsyncedLogs =
-        Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM review_logs WHERE is_synced = 0')) ?? 0;
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM review_logs WHERE is_synced = 0',
+          ),
+        ) ??
+        0;
     final dirtyStats =
-        Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM daily_stats WHERE is_dirty = 1')) ?? 0;
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM daily_stats WHERE is_dirty = 1',
+          ),
+        ) ??
+        0;
 
     return StudyDashboardSummary(
       totalVocab: totalVocab,
@@ -614,60 +673,146 @@ class AppDatabase {
 
     return {
       'since': ?since,
-      'cards': cardRows.map((r) => SrsCardRecord.fromDb(r).toApiJson()).toList(),
-      'review_logs': logRows.map((r) => ReviewLogRecord.fromDb(r).toApiJson()).toList(),
-      'daily_stats': statRows.map((r) => DailyStatRecord.fromDb(r).toApiJson()).toList(),
+      'cards': cardRows
+          .map((r) => SrsCardRecord.fromDb(r).toApiJson())
+          .toList(),
+      'review_logs': logRows
+          .map((r) => ReviewLogRecord.fromDb(r).toApiJson())
+          .toList(),
+      'daily_stats': statRows
+          .map((r) => DailyStatRecord.fromDb(r).toApiJson())
+          .toList(),
     };
   }
 
-  Future<void> applyServerSyncResponse(Map<String, dynamic> response) async {
+  Future<void> applyServerSyncResponse(
+    Map<String, dynamic> response, {
+    required Map<String, dynamic> submittedPayload,
+  }) async {
     final db = await database;
     await db.transaction((txn) async {
-      await txn.update('srs_cards', {'is_dirty': 0}, where: 'is_dirty = 1');
-      await txn.update('review_logs', {'is_synced': 1}, where: 'is_synced = 0');
-      await txn.update('daily_stats', {'is_dirty': 0}, where: 'is_dirty = 1');
+      for (final raw
+          in submittedPayload['cards'] as List<dynamic>? ?? const []) {
+        final submitted = Map<String, dynamic>.from(raw as Map);
+        await txn.update(
+          'srs_cards',
+          {'is_dirty': 0},
+          where: 'item_type = ? AND item_id = ? AND client_updated_at = ? AND is_dirty = 1',
+          whereArgs: [
+            submitted['item_type'],
+            submitted['item_id'],
+            submitted['client_updated_at'],
+          ],
+        );
+      }
+
+      final submittedLogs =
+          (submittedPayload['review_logs'] as List<dynamic>? ?? const [])
+              .map(
+                (raw) =>
+                    Map<String, dynamic>.from(raw as Map)['client_log_uuid']
+                        as String,
+              )
+              .toList();
+      if (submittedLogs.isNotEmpty) {
+        final placeholders = List.filled(submittedLogs.length, '?').join(', ');
+        await txn.update(
+          'review_logs',
+          {'is_synced': 1},
+          where: 'client_log_uuid IN ($placeholders) AND is_synced = 0',
+          whereArgs: submittedLogs,
+        );
+      }
+
+      for (final raw
+          in submittedPayload['daily_stats'] as List<dynamic>? ?? const []) {
+        final submitted = Map<String, dynamic>.from(raw as Map);
+        await txn.update(
+          'daily_stats',
+          {'is_dirty': 0},
+          where: 'study_date = ? AND client_updated_at = ? AND is_dirty = 1',
+          whereArgs: [submitted['study_date'], submitted['client_updated_at']],
+        );
+      }
 
       final serverCards = (response['cards'] as List<dynamic>? ?? const []);
       for (final raw in serverCards) {
         final card = Map<String, dynamic>.from(raw as Map);
-        await txn.insert(
+        final localRows = await txn.query(
           'srs_cards',
-          {
-            'item_type': card['item_type'],
-            'item_id': card['item_id'],
-            'state': card['state'],
-            'stability': (card['stability'] as num).toDouble(),
-            'difficulty': (card['difficulty'] as num).toDouble(),
-            'elapsed_days': (card['elapsed_days'] as num?)?.toInt() ?? 0,
-            'scheduled_days': (card['scheduled_days'] as num?)?.toInt() ?? 0,
-            'reps': (card['reps'] as num?)?.toInt() ?? 0,
-            'lapses': (card['lapses'] as num?)?.toInt() ?? 0,
-            'due_at': card['due_at'],
-            'last_reviewed_at': card['last_reviewed_at'],
-            'client_updated_at': card['client_updated_at'] ?? DateTime.now().toUtc().toIso8601String(),
-            'is_dirty': 0,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
+          where: 'item_type = ? AND item_id = ?',
+          whereArgs: [card['item_type'], card['item_id']],
+          limit: 1,
         );
+        if (localRows.isNotEmpty) {
+          final local = localRows.first;
+          final localUpdatedAt = DateTime.tryParse(
+            local['client_updated_at'] as String? ?? '',
+          );
+          final serverUpdatedAt = DateTime.tryParse(
+            card['client_updated_at'] as String? ?? '',
+          );
+          if (localUpdatedAt != null &&
+              serverUpdatedAt != null &&
+              localUpdatedAt.isAfter(serverUpdatedAt)) {
+            continue;
+          }
+        }
+        await txn.insert('srs_cards', {
+          'item_type': card['item_type'],
+          'item_id': card['item_id'],
+          'state': card['state'],
+          'stability': (card['stability'] as num).toDouble(),
+          'difficulty': (card['difficulty'] as num).toDouble(),
+          'elapsed_days': (card['elapsed_days'] as num?)?.toInt() ?? 0,
+          'scheduled_days': (card['scheduled_days'] as num?)?.toInt() ?? 0,
+          'reps': (card['reps'] as num?)?.toInt() ?? 0,
+          'lapses': (card['lapses'] as num?)?.toInt() ?? 0,
+          'due_at': card['due_at'],
+          'last_reviewed_at': card['last_reviewed_at'],
+          'client_updated_at':
+              card['client_updated_at'] ??
+              DateTime.now().toUtc().toIso8601String(),
+          'is_dirty': 0,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
 
-      final serverStats = (response['daily_stats'] as List<dynamic>? ?? const []);
+      final serverStats =
+          (response['daily_stats'] as List<dynamic>? ?? const []);
       for (final raw in serverStats) {
         final stat = Map<String, dynamic>.from(raw as Map);
         final dateStr = (stat['study_date'] as String).split('T').first;
-        await txn.insert(
+        final localRows = await txn.query(
           'daily_stats',
-          {
-            'study_date': dateStr,
-            'reviews_count': (stat['reviews_count'] as num?)?.toInt() ?? 0,
-            'new_cards_count': (stat['new_cards_count'] as num?)?.toInt() ?? 0,
-            'correct_count': (stat['correct_count'] as num?)?.toInt() ?? 0,
-            'study_seconds': (stat['study_seconds'] as num?)?.toInt() ?? 0,
-            'client_updated_at': stat['client_updated_at'] ?? DateTime.now().toUtc().toIso8601String(),
-            'is_dirty': 0,
-          },
-          conflictAlgorithm: ConflictAlgorithm.replace,
+          where: 'study_date = ?',
+          whereArgs: [dateStr],
+          limit: 1,
         );
+        if (localRows.isNotEmpty) {
+          final local = localRows.first;
+          final localUpdatedAt = DateTime.tryParse(
+            local['client_updated_at'] as String? ?? '',
+          );
+          final serverUpdatedAt = DateTime.tryParse(
+            stat['client_updated_at'] as String? ?? '',
+          );
+          if (localUpdatedAt != null &&
+              serverUpdatedAt != null &&
+              localUpdatedAt.isAfter(serverUpdatedAt)) {
+            continue;
+          }
+        }
+        await txn.insert('daily_stats', {
+          'study_date': dateStr,
+          'reviews_count': (stat['reviews_count'] as num?)?.toInt() ?? 0,
+          'new_cards_count': (stat['new_cards_count'] as num?)?.toInt() ?? 0,
+          'correct_count': (stat['correct_count'] as num?)?.toInt() ?? 0,
+          'study_seconds': (stat['study_seconds'] as num?)?.toInt() ?? 0,
+          'client_updated_at':
+              stat['client_updated_at'] ??
+              DateTime.now().toUtc().toIso8601String(),
+          'is_dirty': 0,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
     });
   }

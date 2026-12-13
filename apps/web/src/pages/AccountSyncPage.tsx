@@ -1,15 +1,21 @@
 import React, { useState } from 'react';
-import { Cloud, Download, LogOut, RefreshCw, RotateCcw, UserCheck } from 'lucide-react';
+import { Cloud, Download, LogOut, RefreshCw, RotateCcw, Trash2, UserCheck } from 'lucide-react';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { useApp } from '../context/AppContext';
+import { apiClient, DEFAULT_API_URL } from '../lib/api';
 
 export const AccountSyncPage: React.FC = () => {
   const {
     settings,
     summary,
+    googleClientId,
     updateSettings,
     login,
     register,
+    googleLogin,
     logout,
+    sendVerification,
+    deleteAccount,
     syncNow,
     refreshContentFromServer,
     resetProgress,
@@ -20,6 +26,7 @@ export const AccountSyncPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [forgotPassword, setForgotPassword] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const showNotice = (type: 'ok' | 'err', text: string) => setNotice({ type, text });
@@ -29,6 +36,18 @@ export const AccountSyncPage: React.FC = () => {
     setBusy(true);
     try {
       const msg = isRegister ? await register(name, email, password) : await login(email, password);
+      showNotice('ok', msg);
+    } catch (err) {
+      showNotice('err', err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleGoogleToken = async (idToken: string) => {
+    setBusy(true);
+    try {
+      const msg = await googleLogin(idToken);
       showNotice('ok', msg);
     } catch (err) {
       showNotice('err', err instanceof Error ? err.message : String(err));
@@ -63,9 +82,17 @@ export const AccountSyncPage: React.FC = () => {
         <div className="rounded-3xl border border-[#EAE3D5] bg-white p-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#14213D] text-white">
-                <UserCheck className="h-5 w-5" />
-              </div>
+              {settings.user.avatar_url ? (
+                <img
+                  src={settings.user.avatar_url}
+                  alt={settings.user.name}
+                  className="h-12 w-12 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#14213D] text-white">
+                  <UserCheck className="h-5 w-5" />
+                </div>
+              )}
               <div>
                 <div className="text-base font-black text-[#14213D]">{settings.user.name}</div>
                 <div className="text-xs text-[#647084]">{settings.user.email}</div>
@@ -79,6 +106,22 @@ export const AccountSyncPage: React.FC = () => {
           {settings.lastSyncedAt && (
             <div className="mt-3 text-xs text-[#647084]">
               Đồng bộ gần nhất: {new Date(settings.lastSyncedAt).toLocaleString('vi-VN')}
+            </div>
+          )}
+
+          {!settings.user.email_verified && (
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+              <span>Email chưa được xác minh.</span>
+              <button
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try { showNotice('ok', await sendVerification()); }
+                  catch (err) { showNotice('err', String(err)); }
+                  finally { setBusy(false); }
+                }}
+                className="font-bold underline"
+              >Gửi lại liên kết</button>
             </div>
           )}
 
@@ -127,63 +170,126 @@ export const AccountSyncPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <form onSubmit={handleAuth} className="rounded-3xl border border-[#EAE3D5] bg-white p-6 shadow-xs">
-          <div className="mb-4 inline-flex rounded-2xl border border-[#EAE3D5] bg-[#F6F3EC] p-1">
-            {[
-              { val: false, label: 'Đăng nhập' },
-              { val: true, label: 'Đăng ký' },
-            ].map((t) => (
-              <button
-                type="button"
-                key={String(t.val)}
-                onClick={() => setIsRegister(t.val)}
-                className={`cursor-pointer rounded-xl px-5 py-2 text-sm font-bold ${
-                  isRegister === t.val ? 'bg-[#14213D] text-white' : 'text-[#647084]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+        <div className="rounded-3xl border border-[#EAE3D5] bg-white p-6 shadow-xs">
+          {googleClientId && (
+            <div className="mb-5">
+              <GoogleSignInButton clientId={googleClientId} onToken={handleGoogleToken} />
+              <div className="my-4 flex items-center gap-3 text-xs font-semibold text-[#647084]">
+                <div className="h-px flex-1 bg-[#EAE3D5]" />
+                <span>hoặc dùng email</span>
+                <div className="h-px flex-1 bg-[#EAE3D5]" />
+              </div>
+            </div>
+          )}
 
-          <div className="space-y-3">
-            {isRegister && (
+          <form onSubmit={handleAuth}>
+            <div className="mb-4 inline-flex rounded-2xl border border-[#EAE3D5] bg-[#F6F3EC] p-1">
+              {[
+                { val: false, label: 'Đăng nhập' },
+                { val: true, label: 'Đăng ký' },
+              ].map((t) => (
+                <button
+                  type="button"
+                  key={String(t.val)}
+                  onClick={() => setIsRegister(t.val)}
+                  className={`cursor-pointer rounded-xl px-5 py-2 text-sm font-bold ${
+                    isRegister === t.val ? 'bg-[#14213D] text-white' : 'text-[#647084]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-3">
+              {isRegister && (
+                <input
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Họ tên"
+                  className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
+                />
+              )}
               <input
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Họ tên"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email"
                 className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
               />
-            )}
-            <input
-              required
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email"
-              className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
-            />
-            <input
-              required
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mật khẩu"
-              className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
-            />
-          </div>
+              <input
+                required
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Mật khẩu"
+                className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
+              />
+            </div>
 
-          <div className="mt-4">
-            <button
-              disabled={busy}
-              type="submit"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#D94E41] px-6 py-3 text-sm font-extrabold text-white"
-            >
-              <Cloud className="h-4 w-4" /> {isRegister ? 'Tạo tài khoản' : 'Đăng nhập'}
-            </button>
-          </div>
-        </form>
+            <div className="mt-4">
+              <button
+                disabled={busy}
+                type="submit"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#D94E41] px-6 py-3 text-sm font-extrabold text-white"
+              >
+                <Cloud className="h-4 w-4" /> {isRegister ? 'Tạo tài khoản' : 'Đăng nhập'}
+              </button>
+            </div>
+            {!isRegister && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  if (!email) { showNotice('err', 'Nhập email trước khi yêu cầu đặt lại mật khẩu.'); return; }
+                  setBusy(true);
+                  try {
+                    const result = await apiClient.sendPasswordResetLink(DEFAULT_API_URL, email);
+                    showNotice('ok', result.message);
+                  } catch (err) { showNotice('err', String(err)); }
+                  finally { setBusy(false); }
+                }}
+                className="mt-3 block text-sm font-bold text-[#D94E41] underline"
+              >Quên mật khẩu?</button>
+            )}
+          </form>
+        </div>
+      )}
+
+      {settings.token && settings.user && (
+        <div className="flex flex-wrap gap-3 rounded-3xl border border-[#EAE3D5] bg-white p-5">
+          <button
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                const data = await apiClient.exportAccount(DEFAULT_API_URL, settings.token!);
+                const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'nihongo-flow-data.json';
+                link.click();
+                URL.revokeObjectURL(url);
+                showNotice('ok', 'Đã tải bản sao dữ liệu tài khoản.');
+              } catch (err) { showNotice('err', String(err)); }
+              finally { setBusy(false); }
+            }}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#EAE3D5] px-4 py-2 text-sm font-bold"
+          ><Download className="h-4 w-4" /> Xuất dữ liệu</button>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              if (!window.confirm('Xóa tài khoản và toàn bộ tiến độ đã đồng bộ? Thao tác này không thể hoàn tác.')) return;
+              setBusy(true);
+              try { await deleteAccount(); showNotice('ok', 'Tài khoản đã được xóa.'); }
+              catch (err) { showNotice('err', String(err)); }
+              finally { setBusy(false); }
+            }}
+            className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-700"
+          ><Trash2 className="h-4 w-4" /> Xóa tài khoản</button>
+        </div>
       )}
 
       {/* Study Preferences */}

@@ -32,7 +32,7 @@ class SrsSyncController extends Controller
     {
         $validated = $request->validate([
             'since' => ['nullable', 'date'],
-            'cards' => ['sometimes', 'array'],
+            'cards' => ['sometimes', 'array', 'max:200'],
             'cards.*.item_type' => ['required_with:cards', 'string', 'in:vocab,kanji,kana,grammar'],
             'cards.*.item_id' => ['required_with:cards', 'string', 'max:64'],
             'cards.*.state' => ['required_with:cards', 'string', 'in:new,learning,review,relearning'],
@@ -46,7 +46,7 @@ class SrsSyncController extends Controller
             'cards.*.last_reviewed_at' => ['nullable', 'date'],
             'cards.*.client_updated_at' => ['required_with:cards', 'date'],
 
-            'review_logs' => ['sometimes', 'array'],
+            'review_logs' => ['sometimes', 'array', 'max:300'],
             'review_logs.*.item_type' => ['required_with:review_logs', 'string', 'in:vocab,kanji,kana,grammar'],
             'review_logs.*.item_id' => ['required_with:review_logs', 'string', 'max:64'],
             'review_logs.*.rating' => ['required_with:review_logs', 'integer', 'min:1', 'max:4'],
@@ -56,9 +56,10 @@ class SrsSyncController extends Controller
             'review_logs.*.difficulty_after' => ['sometimes', 'numeric', 'min:0'],
             'review_logs.*.scheduled_days' => ['sometimes', 'integer', 'min:0'],
             'review_logs.*.client_log_uuid' => ['required_with:review_logs', 'string', 'max:64'],
+            'review_logs.*.study_date' => ['sometimes', 'date_format:Y-m-d'],
             'review_logs.*.reviewed_at' => ['required_with:review_logs', 'date'],
 
-            'daily_stats' => ['sometimes', 'array'],
+            'daily_stats' => ['sometimes', 'array', 'max:90'],
             'daily_stats.*.study_date' => ['required_with:daily_stats', 'date_format:Y-m-d'],
             'daily_stats.*.reviews_count' => ['required_with:daily_stats', 'integer', 'min:0'],
             'daily_stats.*.new_cards_count' => ['sometimes', 'integer', 'min:0'],
@@ -121,6 +122,7 @@ class SrsSyncController extends Controller
                         'stability_after' => $logData['stability_after'] ?? 0,
                         'difficulty_after' => $logData['difficulty_after'] ?? 5.0,
                         'scheduled_days' => $logData['scheduled_days'] ?? 0,
+                        'study_date' => $logData['study_date'] ?? Carbon::parse($logData['reviewed_at'])->toDateString(),
                         'reviewed_at' => Carbon::parse($logData['reviewed_at']),
                     ]
                 );
@@ -182,9 +184,12 @@ class SrsSyncController extends Controller
 
     public function stats(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'today' => ['sometimes', 'date_format:Y-m-d'],
+        ]);
         $user = $request->user();
         $now = now();
-        $today = $now->toDateString();
+        $today = Carbon::parse($validated['today'] ?? $now->toDateString());
 
         $totalStarted = UserSrsCard::where('user_id', $user->id)->count();
         $dueNow = UserSrsCard::where('user_id', $user->id)
@@ -207,26 +212,47 @@ class SrsSyncController extends Controller
             $countsByDate[$stat->study_date->toDateString()] = $stat->reviews_count;
         }
 
-        $streakDays = $this->calculateStreak($countsByDate);
+        $reviewCounts = ReviewLog::query()
+            ->where('user_id', $user->id)
+            ->whereNotNull('study_date')
+            ->selectRaw('study_date, COUNT(*) as reviews_count')
+            ->groupBy('study_date')
+            ->orderByDesc('study_date')
+            ->limit(60)
+            ->get();
+
+        foreach ($reviewCounts as $reviewCount) {
+            $countsByDate[Carbon::parse($reviewCount->study_date)->toDateString()] = (int) $reviewCount->reviews_count;
+        }
+
+        $streakDays = $this->calculateStreak($countsByDate, $today);
+        $recentDays = collect($countsByDate)
+            ->sortKeysDesc()
+            ->take(7)
+            ->map(fn (int $reviewsCount, string $studyDate): array => [
+                'study_date' => $studyDate,
+                'reviews_count' => $reviewsCount,
+            ])
+            ->values();
 
         return response()->json([
             'daily_goal' => $user->daily_goal,
             'total_cards_started' => $totalStarted,
             'due_now' => $dueNow,
             'mastered_count' => $masteredCount,
-            'today_reviews' => $countsByDate[$today] ?? 0,
+            'today_reviews' => $countsByDate[$today->toDateString()] ?? 0,
             'streak_days' => $streakDays,
-            'recent_days' => $recentStats->take(7)->values(),
+            'recent_days' => $recentDays,
         ]);
     }
 
-    private function calculateStreak(array $countsByDate): int
+    private function calculateStreak(array $countsByDate, Carbon $today): int
     {
         $streak = 0;
-        $cursor = today();
+        $cursor = $today->copy();
 
         if (($countsByDate[$cursor->toDateString()] ?? 0) === 0) {
-            $cursor = today()->subDay();
+            $cursor->subDay();
         }
 
         while (($countsByDate[$cursor->toDateString()] ?? 0) > 0) {

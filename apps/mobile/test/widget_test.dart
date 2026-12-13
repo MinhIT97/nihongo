@@ -132,7 +132,10 @@ void main() {
       expect((payload['review_logs'] as List).length, 1);
       expect((payload['daily_stats'] as List).length, 1);
 
-      await db.applyServerSyncResponse({'cards': [], 'daily_stats': []});
+      await db.applyServerSyncResponse(
+        {'cards': [], 'daily_stats': []},
+        submittedPayload: payload,
+      );
       final afterSync = await db.getDashboardSummary();
       expect(afterSync.unsyncedChanges, 0);
     });

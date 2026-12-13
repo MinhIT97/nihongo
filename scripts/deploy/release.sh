@@ -14,6 +14,8 @@ if [[ ! -f "$ENV_FILE" ]]; then
 fi
 
 cp docker-compose.release.yml "${DEPLOY_ROOT}/docker-compose.release.yml"
+cp scripts/deploy/backup.sh "${DEPLOY_ROOT}/backup.sh"
+chmod 700 "${DEPLOY_ROOT}/backup.sh"
 cd "$DEPLOY_ROOT"
 
 docker pull "$DEPLOY_APP_IMAGE"

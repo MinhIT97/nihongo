@@ -101,7 +101,7 @@ export function loadSettings(): AppSettings {
 }
 
 export function saveSettings(settings: AppSettings): void {
-  writeJson(KEYS.settings, settings);
+  writeJson(KEYS.settings, { ...settings, token: null });
 }
 
 export function loadSrsCards(): Record<string, SrsCardRecord> {
@@ -166,6 +166,7 @@ export function recordCardReview(params: {
     difficulty_after: next.difficulty,
     scheduled_days: next.scheduled_days,
     client_log_uuid: uuid,
+    study_date: formatLocalDate(reviewTime),
     reviewed_at: reviewTime.toISOString(),
     is_synced: false,
   });
@@ -252,7 +253,12 @@ export function buildStudyQueue(params: {
 
 export function buildPendingSyncPayload(since?: string | null) {
   const cards = Object.values(loadSrsCards()).filter((c) => c.is_dirty);
-  const logs = loadReviewLogs().filter((l) => !l.is_synced);
+  const logs = loadReviewLogs()
+    .filter((l) => !l.is_synced)
+    .map((log) => ({
+      ...log,
+      study_date: log.study_date || formatLocalDate(new Date(log.reviewed_at)),
+    }));
   const stats = Object.values(loadDailyStats()).filter((s) => s.is_dirty);
 
   return {
@@ -266,13 +272,26 @@ export function buildPendingSyncPayload(since?: string | null) {
 export function applyServerSyncResponse(response: {
   cards: SrsCardRecord[];
   daily_stats: DailyStatRecord[];
-}) {
+}, submittedPayload: ReturnType<typeof buildPendingSyncPayload>) {
   const cards = loadSrsCards();
-  for (const key of Object.keys(cards)) {
-    cards[key] = { ...cards[key], is_dirty: false };
+  const submittedCards = new Map(
+    submittedPayload.cards.map((card) => [cardKey(card.item_type, card.item_id), card.client_updated_at])
+  );
+  for (const [key, submittedUpdatedAt] of submittedCards) {
+    const localCard = cards[key];
+    if (localCard?.client_updated_at === submittedUpdatedAt) {
+      cards[key] = { ...localCard, is_dirty: false };
+    }
   }
   for (const serverCard of response.cards ?? []) {
     const key = cardKey(serverCard.item_type, serverCard.item_id);
+    const localCard = cards[key];
+    if (
+      localCard &&
+      Date.parse(localCard.client_updated_at) > Date.parse(serverCard.client_updated_at || '')
+    ) {
+      continue;
+    }
     cards[key] = {
       ...serverCard,
       client_updated_at: serverCard.client_updated_at || new Date().toISOString(),
@@ -281,15 +300,31 @@ export function applyServerSyncResponse(response: {
   }
   writeJson(KEYS.cards, cards);
 
-  const logs = loadReviewLogs().map((l) => ({ ...l, is_synced: true }));
+  const submittedLogIds = new Set(submittedPayload.review_logs.map((log) => log.client_log_uuid));
+  const logs = loadReviewLogs().map((log) =>
+    submittedLogIds.has(log.client_log_uuid) ? { ...log, is_synced: true } : log
+  );
   writeJson(KEYS.logs, logs);
 
   const stats = loadDailyStats();
-  for (const key of Object.keys(stats)) {
-    stats[key] = { ...stats[key], is_dirty: false };
+  const submittedStats = new Map(
+    submittedPayload.daily_stats.map((stat) => [stat.study_date, stat.client_updated_at])
+  );
+  for (const [date, submittedUpdatedAt] of submittedStats) {
+    const localStat = stats[date];
+    if (localStat?.client_updated_at === submittedUpdatedAt) {
+      stats[date] = { ...localStat, is_dirty: false };
+    }
   }
   for (const s of response.daily_stats ?? []) {
     const dateStr = s.study_date.split('T')[0];
+    const localStat = stats[dateStr];
+    if (
+      localStat &&
+      Date.parse(localStat.client_updated_at) > Date.parse(s.client_updated_at || '')
+    ) {
+      continue;
+    }
     stats[dateStr] = {
       ...s,
       study_date: dateStr,

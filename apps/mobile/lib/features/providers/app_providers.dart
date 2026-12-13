@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/api_config.dart';
@@ -22,7 +24,9 @@ final ttsServiceProvider = Provider<TtsService>((ref) {
   return tts;
 });
 
-final fsrsSchedulerProvider = Provider<FsrsScheduler>((ref) => const FsrsScheduler());
+final fsrsSchedulerProvider = Provider<FsrsScheduler>(
+  (ref) => const FsrsScheduler(),
+);
 
 final apiClientProvider = Provider<ApiClient>((ref) => ApiClient());
 
@@ -31,9 +35,60 @@ final appInitProvider = FutureProvider<void>((ref) async {
   await db.ensureSeededFromAssets();
 });
 
-final dashboardSummaryProvider = FutureProvider<StudyDashboardSummary>((ref) async {
+final dashboardSummaryProvider = FutureProvider<StudyDashboardSummary>((
+  ref,
+) async {
   await ref.watch(appInitProvider.future);
-  return ref.read(appDatabaseProvider).getDashboardSummary();
+  final localSummary = await ref
+      .read(appDatabaseProvider)
+      .getDashboardSummary();
+  final settings = ref.watch(appSettingsProvider);
+  if (!settings.isLoggedIn) return localSummary;
+
+  try {
+    final now = DateTime.now();
+    final today =
+        '${now.year.toString().padLeft(4, '0')}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    final stats = await ref
+        .read(apiClientProvider)
+        .fetchSrsStats(
+          baseUrl: settings.apiBaseUrl,
+          token: settings.token!,
+          today: today,
+        );
+    final recentDays = (stats['recent_days'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((day) => Map<String, dynamic>.from(day))
+        .where(
+          (day) => day['study_date'] is String && day['reviews_count'] is num,
+        )
+        .fold<Map<String, int>>({}, (result, day) {
+          result[day['study_date'] as String] = (day['reviews_count'] as num)
+              .toInt();
+          return result;
+        });
+    return StudyDashboardSummary(
+      totalVocab: localSummary.totalVocab,
+      totalKanji: localSummary.totalKanji,
+      totalKana: localSummary.totalKana,
+      totalGrammar: localSummary.totalGrammar,
+      dueVocabCount: localSummary.dueVocabCount,
+      dueKanjiCount: localSummary.dueKanjiCount,
+      newVocabAvailable: localSummary.newVocabAvailable,
+      masteredCount: localSummary.masteredCount,
+      todayReviews:
+          (stats['today_reviews'] as num?)?.toInt() ??
+          localSummary.todayReviews,
+      streakDays:
+          (stats['streak_days'] as num?)?.toInt() ?? localSummary.streakDays,
+      unsyncedChanges: localSummary.unsyncedChanges,
+      recentDailyReviews: recentDays.isEmpty
+          ? localSummary.recentDailyReviews
+          : recentDays,
+    );
+  } catch (_) {
+    return localSummary;
+  }
 });
 
 class AppSettingsState {
@@ -46,6 +101,7 @@ class AppSettingsState {
     this.token,
     this.user,
     this.lastSyncedAt,
+    this.googleClientId,
   });
 
   final String apiBaseUrl;
@@ -56,6 +112,7 @@ class AppSettingsState {
   final String? token;
   final AuthUser? user;
   final String? lastSyncedAt;
+  final String? googleClientId;
 
   bool get isLoggedIn => token != null && token!.isNotEmpty && user != null;
 
@@ -68,6 +125,7 @@ class AppSettingsState {
     String? token,
     AuthUser? user,
     String? lastSyncedAt,
+    String? googleClientId,
     bool clearAuth = false,
   }) {
     return AppSettingsState(
@@ -79,11 +137,13 @@ class AppSettingsState {
       token: clearAuth ? null : (token ?? this.token),
       user: clearAuth ? null : (user ?? this.user),
       lastSyncedAt: clearAuth ? null : (lastSyncedAt ?? this.lastSyncedAt),
+      googleClientId: googleClientId ?? this.googleClientId,
     );
   }
 }
 
 class AppSettingsNotifier extends Notifier<AppSettingsState> {
+  static const _secureStorage = FlutterSecureStorage();
   static const _kBaseUrl = 'api_base_url';
   static const _kDailyGoal = 'daily_goal';
   static const _kFurigana = 'show_furigana';
@@ -107,24 +167,57 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
+    String? token;
+    try {
+      token = await _secureStorage.read(key: _kToken);
+    } catch (_) {}
+    if (token == null) {
+      final legacyToken = prefs.getString(_kToken);
+      if (legacyToken != null && legacyToken.isNotEmpty) {
+        try {
+          await _secureStorage.write(key: _kToken, value: legacyToken);
+          await prefs.remove(_kToken);
+          token = legacyToken;
+        } catch (_) {}
+      }
+    }
     AuthUser? savedUser;
     final rawUser = prefs.getString(_kUser);
     if (rawUser != null && rawUser.isNotEmpty) {
       try {
-        savedUser = AuthUser.fromJson(jsonDecode(rawUser) as Map<String, dynamic>);
+        savedUser = AuthUser.fromJson(
+          jsonDecode(rawUser) as Map<String, dynamic>,
+        );
       } catch (_) {}
     }
 
     state = AppSettingsState(
-      apiBaseUrl: ApiConfig.defaultBaseUrl,
+      apiBaseUrl: prefs.getString(_kBaseUrl) ?? ApiConfig.defaultBaseUrl,
       dailyGoal: prefs.getInt(_kDailyGoal) ?? 20,
       showFurigana: prefs.getBool(_kFurigana) ?? true,
       showRomaji: prefs.getBool(_kRomaji) ?? true,
       darkMode: prefs.getBool(_kDarkMode) ?? false,
-      token: prefs.getString(_kToken),
+      token: token,
       user: savedUser,
       lastSyncedAt: prefs.getString(_kLastSync),
+      googleClientId: ApiConfig.googleServerClientId.isNotEmpty
+          ? ApiConfig.googleServerClientId
+          : null,
     );
+    _fetchGoogleConfig();
+  }
+
+  Future<void> _fetchGoogleConfig() async {
+    try {
+      final providers = await ref
+          .read(apiClientProvider)
+          .fetchAuthProviders(state.apiBaseUrl);
+      if (providers.googleEnabled &&
+          providers.googleClientId != null &&
+          providers.googleClientId!.isNotEmpty) {
+        state = state.copyWith(googleClientId: providers.googleClientId);
+      }
+    } catch (_) {}
   }
 
   Future<void> setApiBaseUrl(String url) async {
@@ -141,7 +234,9 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     state = state.copyWith(dailyGoal: goal);
     if (state.isLoggedIn) {
       try {
-        final updated = await ref.read(apiClientProvider).updateProfile(
+        final updated = await ref
+            .read(apiClientProvider)
+            .updateProfile(
               baseUrl: state.apiBaseUrl,
               token: state.token!,
               dailyGoal: goal,
@@ -170,17 +265,17 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   }
 
   Future<void> login(String email, String password) async {
-    final result = await ref.read(apiClientProvider).login(
-          baseUrl: state.apiBaseUrl,
-          email: email,
-          password: password,
-        );
+    final result = await ref
+        .read(apiClientProvider)
+        .login(baseUrl: state.apiBaseUrl, email: email, password: password);
     await _persistAuth(result.token, result.user);
     await syncNow();
   }
 
   Future<void> register(String name, String email, String password) async {
-    final result = await ref.read(apiClientProvider).register(
+    final result = await ref
+        .read(apiClientProvider)
+        .register(
           baseUrl: state.apiBaseUrl,
           name: name,
           email: email,
@@ -191,9 +286,86 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     await syncNow();
   }
 
+  Future<void> loginWithGoogle() async {
+    var serverClientId = state.googleClientId;
+    if (serverClientId == null || serverClientId.isEmpty) {
+      final providers = await ref
+          .read(apiClientProvider)
+          .fetchAuthProviders(state.apiBaseUrl);
+      if (!providers.googleEnabled ||
+          providers.googleClientId == null ||
+          providers.googleClientId!.isEmpty) {
+        throw ApiException('Đăng nhập Google hiện chưa được kích hoạt.');
+      }
+      serverClientId = providers.googleClientId;
+      state = state.copyWith(googleClientId: serverClientId);
+    }
+
+    final googleSignIn = GoogleSignIn(
+      scopes: const ['email', 'profile'],
+      serverClientId: serverClientId,
+    );
+
+    final account = await googleSignIn.signIn();
+    if (account == null) {
+      throw ApiException('Đã hủy đăng nhập Google.');
+    }
+
+    final auth = await account.authentication;
+    final idToken = auth.idToken;
+    if (idToken == null || idToken.isEmpty) {
+      throw ApiException('Không lấy được mã xác thực từ Google.');
+    }
+
+    final result = await ref
+        .read(apiClientProvider)
+        .googleLogin(baseUrl: state.apiBaseUrl, idToken: idToken);
+    await _persistAuth(result.token, result.user);
+    await syncNow();
+  }
+
   Future<void> logout() async {
+    if (state.token != null && state.token!.isNotEmpty) {
+      try {
+        await ref
+            .read(apiClientProvider)
+            .logout(baseUrl: state.apiBaseUrl, token: state.token!);
+      } catch (_) {}
+    }
+    try {
+      await GoogleSignIn().signOut();
+    } catch (_) {}
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_kToken);
+    try {
+      await _secureStorage.delete(key: _kToken);
+    } catch (_) {}
+    await prefs.remove(_kUser);
+    await prefs.remove(_kLastSync);
+    state = state.copyWith(clearAuth: true);
+  }
+
+  Future<String> sendVerificationLink() async {
+    if (!state.isLoggedIn) throw ApiException('Vui lòng đăng nhập trước.');
+    return ref
+        .read(apiClientProvider)
+        .sendVerificationLink(baseUrl: state.apiBaseUrl, token: state.token!);
+  }
+
+  Future<String> requestPasswordReset(String email) async {
+    return ref
+        .read(apiClientProvider)
+        .sendPasswordResetLink(baseUrl: state.apiBaseUrl, email: email);
+  }
+
+  Future<void> deleteAccount() async {
+    if (!state.isLoggedIn) throw ApiException('Vui lòng đăng nhập trước.');
+    await ref
+        .read(apiClientProvider)
+        .deleteAccount(baseUrl: state.apiBaseUrl, token: state.token!);
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      await _secureStorage.delete(key: _kToken);
+    } catch (_) {}
     await prefs.remove(_kUser);
     await prefs.remove(_kLastSync);
     state = state.copyWith(clearAuth: true);
@@ -208,14 +380,66 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     final api = ref.read(apiClientProvider);
 
     final payload = await db.buildPendingSyncPayload(since: state.lastSyncedAt);
-    final response = await api.syncSrs(
-      baseUrl: state.apiBaseUrl,
-      token: state.token!,
-      payload: payload,
-    );
-    await db.applyServerSyncResponse(response);
+    late final Map<String, dynamic> response;
+    try {
+      response = await (() async {
+        final cards = (payload['cards'] as List<dynamic>? ?? const []).toList();
+        final logs = (payload['review_logs'] as List<dynamic>? ?? const [])
+            .toList();
+        final stats = (payload['daily_stats'] as List<dynamic>? ?? const [])
+            .toList();
+        final batchCount = [
+          1,
+          (cards.length / 200).ceil(),
+          (logs.length / 300).ceil(),
+          (stats.length / 90).ceil(),
+        ].reduce((a, b) => a > b ? a : b);
+        final totals = {'cards': 0, 'review_logs': 0, 'daily_stats': 0};
+        Map<String, dynamic>? lastResponse;
 
-    final serverTime = response['server_time'] as String? ?? DateTime.now().toUtc().toIso8601String();
+        for (var index = 0; index < batchCount; index++) {
+          final batch = <String, dynamic>{
+            if (payload['since'] != null) 'since': payload['since'],
+            'cards': cards.skip(index * 200).take(200).toList(),
+            'review_logs': logs.skip(index * 300).take(300).toList(),
+            'daily_stats': stats.skip(index * 90).take(90).toList(),
+          };
+          lastResponse = await api.syncSrs(
+            baseUrl: state.apiBaseUrl,
+            token: state.token!,
+            payload: batch,
+          );
+          final accepted =
+              lastResponse['accepted'] as Map<String, dynamic>? ?? const {};
+          totals['cards'] =
+              totals['cards']! + ((accepted['cards'] as num?)?.toInt() ?? 0);
+          totals['review_logs'] =
+              totals['review_logs']! +
+              ((accepted['review_logs'] as num?)?.toInt() ?? 0);
+          totals['daily_stats'] =
+              totals['daily_stats']! +
+              ((accepted['daily_stats'] as num?)?.toInt() ?? 0);
+        }
+
+        if (lastResponse == null)
+          throw ApiException('Không nhận được phản hồi đồng bộ.');
+        return {...lastResponse, 'accepted': totals};
+      })();
+    } on ApiException catch (exception) {
+      if (exception.statusCode == 401) {
+        await logout();
+        throw ApiException(
+          'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+          statusCode: 401,
+        );
+      }
+      rethrow;
+    }
+    await db.applyServerSyncResponse(response, submittedPayload: payload);
+
+    final serverTime =
+        response['server_time'] as String? ??
+        DateTime.now().toUtc().toIso8601String();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kLastSync, serverTime);
     state = state.copyWith(lastSyncedAt: serverTime);
@@ -232,8 +456,10 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     await db.seedFromLists(
       kanas: (bundle['kanas'] as List<dynamic>).cast<Map<String, dynamic>>(),
       kanjis: (bundle['kanjis'] as List<dynamic>).cast<Map<String, dynamic>>(),
-      vocabularies: (bundle['vocabularies'] as List<dynamic>).cast<Map<String, dynamic>>(),
-      grammars: (bundle['grammars'] as List<dynamic>).cast<Map<String, dynamic>>(),
+      vocabularies: (bundle['vocabularies'] as List<dynamic>)
+          .cast<Map<String, dynamic>>(),
+      grammars: (bundle['grammars'] as List<dynamic>)
+          .cast<Map<String, dynamic>>(),
     );
     ref.invalidate(dashboardSummaryProvider);
     return 'Đã cập nhật dữ liệu bài học mới nhất.';
@@ -241,13 +467,15 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
 
   Future<void> _persistAuth(String token, AuthUser user) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_kToken, token);
+    await _secureStorage.write(key: _kToken, value: token);
     await prefs.setString(
       _kUser,
       jsonEncode({
         'id': user.id,
         'name': user.name,
         'email': user.email,
+        'email_verified': user.emailVerified,
+        'avatar_url': user.avatarUrl,
         'daily_goal': user.dailyGoal,
         'preferred_level': user.preferredLevel,
       }),
@@ -257,6 +485,7 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   }
 }
 
-final appSettingsProvider = NotifierProvider<AppSettingsNotifier, AppSettingsState>(
-  AppSettingsNotifier.new,
-);
+final appSettingsProvider =
+    NotifierProvider<AppSettingsNotifier, AppSettingsState>(
+      AppSettingsNotifier.new,
+    );

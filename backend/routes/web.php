@@ -6,6 +6,9 @@ Route::get('/', function () {
     return response()->json(['status' => 'ok']);
 });
 
+Route::get('/reset-password/{token}', fn (string $token) => response()->noContent())
+    ->name('password.reset');
+
 if (app()->isLocal()) {
     Route::get('/apk', function () {
         $apkPath = public_path('downloads/nihongo-flow.apk');

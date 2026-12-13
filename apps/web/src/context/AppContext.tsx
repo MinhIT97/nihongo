@@ -1,9 +1,10 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { apiClient, DEFAULT_API_URL } from '../lib/api';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { ApiError, apiClient, DEFAULT_API_URL } from '../lib/api';
 import {
   applyServerSyncResponse,
   buildPendingSyncPayload,
   computeDashboardSummary,
+  formatLocalDate,
   loadContentBundle,
   loadSettings,
   resetAllLocalProgress,
@@ -18,11 +19,15 @@ interface AppContextValue {
   content: ContentBundle;
   settings: AppSettings;
   summary: DashboardSummary;
+  googleClientId: string | null;
   refreshSummary: () => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   login: (email: string, password: string) => Promise<string>;
   register: (name: string, email: string, password: string) => Promise<string>;
+  googleLogin: (idToken: string) => Promise<string>;
   logout: () => Promise<void>;
+  sendVerification: () => Promise<string>;
+  deleteAccount: () => Promise<void>;
   syncNow: () => Promise<string>;
   refreshContentFromServer: () => Promise<string>;
   resetProgress: () => void;
@@ -34,6 +39,67 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [content, setContent] = useState<ContentBundle>(() => loadContentBundle());
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [summaryTick, setSummaryTick] = useState(0);
+  const [accountStats, setAccountStats] = useState<{
+    today_reviews: number;
+    streak_days: number;
+    recent_days: Array<{ study_date: string; reviews_count: number }>;
+  } | null>(null);
+  const [googleClientId, setGoogleClientId] = useState<string | null>(
+    () => (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || null
+  );
+
+  useEffect(() => {
+    let active = true;
+    apiClient
+      .fetchAuthProviders(DEFAULT_API_URL)
+      .then((res) => {
+        if (active && res.google_enabled && res.google_client_id) {
+          setGoogleClientId(res.google_client_id);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const restoreSession = async () => {
+      try {
+        const current =
+          settings.token && settings.token !== 'session'
+            ? await apiClient.exchangeSession(DEFAULT_API_URL, settings.token)
+            : await apiClient.sessionMe(DEFAULT_API_URL);
+        if (!active) return;
+        const next = {
+          ...settings,
+          token: 'session',
+          user: current.user,
+          dailyGoal: current.user.daily_goal,
+        };
+        saveSettings(next);
+        setSettings(next);
+        try {
+          setAccountStats(await apiClient.fetchSrsStats(DEFAULT_API_URL, 'session', formatLocalDate(new Date())));
+        } catch {}
+      } catch {
+        if (!active) return;
+        setAccountStats(null);
+        setSettings((prev) => {
+          const next = { ...prev, token: null, user: null, lastSyncedAt: null };
+          saveSettings(next);
+          return next;
+        });
+      }
+    };
+    void restoreSession();
+    return () => {
+      active = false;
+    };
+    // Restore once from the browser's session cookie or migrate a prior bearer token.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const refreshSummary = useCallback(() => {
     setSummaryTick((t) => t + 1);
@@ -41,8 +107,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const summary = useMemo(() => {
     void summaryTick;
-    return computeDashboardSummary(content);
-  }, [content, summaryTick]);
+    const localSummary = computeDashboardSummary(content);
+    if (!accountStats) return localSummary;
+    return {
+      ...localSummary,
+      todayReviews: accountStats.today_reviews,
+      streakDays: accountStats.streak_days,
+      recentDailyReviews: Object.fromEntries(
+        accountStats.recent_days.map((day) => [day.study_date, day.reviews_count])
+      ),
+    };
+  }, [accountStats, content, summaryTick]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => {
@@ -60,13 +135,55 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const runSyncWithAuth = useCallback(
     async (token: string, since: string | null) => {
       const payload = buildPendingSyncPayload(since);
-      const res = await apiClient.syncSrs(DEFAULT_API_URL, token, payload);
-      applyServerSyncResponse(res);
+      let res: Awaited<ReturnType<typeof apiClient.syncSrs>>;
+      try {
+        res = await (async () => {
+          const batchCount = Math.max(
+            1,
+            Math.ceil(payload.cards.length / 200),
+            Math.ceil(payload.review_logs.length / 300),
+            Math.ceil(payload.daily_stats.length / 90)
+          );
+          const totals = { cards: 0, review_logs: 0, daily_stats: 0 };
+          let lastResponse: Awaited<ReturnType<typeof apiClient.syncSrs>> | null = null;
+
+          for (let index = 0; index < batchCount; index += 1) {
+            const batch = {
+              ...(payload.since ? { since: payload.since } : {}),
+              cards: payload.cards.slice(index * 200, (index + 1) * 200),
+              review_logs: payload.review_logs.slice(index * 300, (index + 1) * 300),
+              daily_stats: payload.daily_stats.slice(index * 90, (index + 1) * 90),
+            };
+            lastResponse = await apiClient.syncSrs(DEFAULT_API_URL, token, batch);
+            totals.cards += lastResponse.accepted.cards;
+            totals.review_logs += lastResponse.accepted.review_logs;
+            totals.daily_stats += lastResponse.accepted.daily_stats;
+          }
+
+          if (!lastResponse) throw new Error('Không nhận được phản hồi đồng bộ.');
+          return { ...lastResponse, accepted: totals };
+        })();
+      } catch (error) {
+        if (error instanceof ApiError && error.statusCode === 401) {
+          setSettings((prev) => {
+            const next = { ...prev, token: null, user: null, lastSyncedAt: null };
+            saveSettings(next);
+            return next;
+          });
+          setAccountStats(null);
+          throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+        }
+        throw error;
+      }
+      applyServerSyncResponse(res, payload);
       setSettings((prev) => {
         const next = { ...prev, lastSyncedAt: res.server_time };
         saveSettings(next);
         return next;
       });
+      try {
+        setAccountStats(await apiClient.fetchSrsStats(DEFAULT_API_URL, token, formatLocalDate(new Date())));
+      } catch {}
       refreshSummary();
       return `Đã đồng bộ ${res.accepted.cards} thẻ, ${res.accepted.review_logs} lượt ôn.`;
     },
@@ -78,13 +195,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const res = await apiClient.login(DEFAULT_API_URL, { email, password });
       const nextSettings: AppSettings = {
         ...settings,
-        token: res.token,
+        token: 'session',
         user: res.user,
         dailyGoal: res.user.daily_goal,
       };
       saveSettings(nextSettings);
       setSettings(nextSettings);
-      return await runSyncWithAuth(res.token, nextSettings.lastSyncedAt);
+      return await runSyncWithAuth('session', nextSettings.lastSyncedAt);
     },
     [settings, runSyncWithAuth]
   );
@@ -99,13 +216,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       const nextSettings: AppSettings = {
         ...settings,
-        token: res.token,
+        token: 'session',
         user: res.user,
         dailyGoal: res.user.daily_goal,
       };
       saveSettings(nextSettings);
       setSettings(nextSettings);
-      return await runSyncWithAuth(res.token, null);
+      return await runSyncWithAuth('session', null);
+    },
+    [settings, runSyncWithAuth]
+  );
+
+  const googleLogin = useCallback(
+    async (idToken: string) => {
+      const res = await apiClient.googleLogin(DEFAULT_API_URL, idToken);
+      const nextSettings: AppSettings = {
+        ...settings,
+        token: 'session',
+        user: res.user,
+        dailyGoal: res.user.daily_goal,
+      };
+      saveSettings(nextSettings);
+      setSettings(nextSettings);
+      return await runSyncWithAuth('session', nextSettings.lastSyncedAt);
     },
     [settings, runSyncWithAuth]
   );
@@ -122,6 +255,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     saveSettings(next);
     setSettings(next);
+    setAccountStats(null);
   }, [settings]);
 
   const syncNow = useCallback(async () => {
@@ -130,6 +264,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return await runSyncWithAuth(settings.token, settings.lastSyncedAt);
   }, [settings, runSyncWithAuth]);
+
+  const sendVerification = useCallback(async () => {
+    if (!settings.token) throw new Error('Vui lòng đăng nhập trước.');
+    const response = await apiClient.sendVerificationLink(DEFAULT_API_URL, settings.token);
+    return response.message;
+  }, [settings.token]);
+
+  const deleteAccount = useCallback(async () => {
+    if (!settings.token) throw new Error('Vui lòng đăng nhập trước.');
+    await apiClient.deleteAccount(DEFAULT_API_URL, settings.token);
+    const next: AppSettings = { ...settings, token: null, user: null, lastSyncedAt: null };
+    saveSettings(next);
+    setSettings(next);
+    setAccountStats(null);
+  }, [settings]);
 
   const refreshContentFromServer = useCallback(async () => {
     const bundle = await apiClient.fetchContentBundle(DEFAULT_API_URL);
@@ -156,11 +305,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         content,
         settings,
         summary,
+        googleClientId,
         refreshSummary,
         updateSettings,
         login,
         register,
+        googleLogin,
         logout,
+        sendVerification,
+        deleteAccount,
         syncNow,
         refreshContentFromServer,
         resetProgress,

@@ -30,12 +30,20 @@ async function requestJson<T>(
   options: RequestInit & { token?: string } = {}
 ): Promise<T> {
   const { token, headers, ...rest } = options;
+  const xsrfCookie = document.cookie
+    .split('; ')
+    .find((cookie) => cookie.startsWith('XSRF-TOKEN='))
+    ?.slice('XSRF-TOKEN='.length);
   const res = await fetch(buildUrl(baseUrl, path), {
     ...rest,
+    credentials: 'include',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(token && token !== 'session' ? { Authorization: `Bearer ${token}` } : {}),
+      ...(xsrfCookie && rest.method && rest.method !== 'GET'
+        ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrfCookie) }
+        : {}),
       ...(headers ?? {}),
     },
   });
@@ -57,27 +65,99 @@ async function requestJson<T>(
   return data as T;
 }
 
+async function initializeCsrf(baseUrl: string): Promise<void> {
+  await fetch(buildUrl(baseUrl, '/sanctum/csrf-cookie'), {
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  });
+}
+
 export const apiClient = {
   async checkHealth(baseUrl: string): Promise<boolean> {
     const res = await requestJson<{ status: string }>(baseUrl, '/api/v1/health');
     return res.status === 'ok';
   },
 
+  fetchAuthProviders(baseUrl: string) {
+    return requestJson<{ google_enabled: boolean; google_client_id: string | null }>(
+      baseUrl,
+      '/api/v1/auth/providers'
+    );
+  },
+
+  googleLogin(baseUrl: string, idToken: string) {
+    return initializeCsrf(baseUrl).then(() => requestJson<{ user: AuthUser }>(baseUrl, '/api/v1/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ id_token: idToken, session: true }),
+    }));
+  },
+
   register(
     baseUrl: string,
     payload: { name: string; email: string; password: string; daily_goal?: number }
   ) {
-    return requestJson<{ token: string; user: AuthUser }>(baseUrl, '/api/v1/auth/register', {
+    return initializeCsrf(baseUrl).then(() => requestJson<{ user: AuthUser }>(baseUrl, '/api/v1/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ ...payload, device_name: 'react-web' }),
-    });
+      body: JSON.stringify({ ...payload, session: true }),
+    }));
   },
 
   login(baseUrl: string, payload: { email: string; password: string }) {
-    return requestJson<{ token: string; user: AuthUser }>(baseUrl, '/api/v1/auth/login', {
+    return initializeCsrf(baseUrl).then(() => requestJson<{ user: AuthUser }>(baseUrl, '/api/v1/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ ...payload, device_name: 'react-web' }),
+      body: JSON.stringify({ ...payload, session: true }),
+    }));
+  },
+
+  sessionMe(baseUrl: string) {
+    return requestJson<{ user: AuthUser }>(baseUrl, '/api/v1/auth/me');
+  },
+
+  sendPasswordResetLink(baseUrl: string, email: string) {
+    return initializeCsrf(baseUrl).then(() => requestJson<{ message: string }>(baseUrl, '/api/v1/auth/password/email', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }));
+  },
+
+  resetPassword(baseUrl: string, payload: { token: string; email: string; password: string; password_confirmation: string }) {
+    return initializeCsrf(baseUrl).then(() => requestJson<{ message: string }>(baseUrl, '/api/v1/auth/password/reset', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }));
+  },
+
+  sendVerificationLink(baseUrl: string, token: string) {
+    return requestJson<{ message: string }>(baseUrl, '/api/v1/auth/email/verification-notification', {
+      method: 'POST',
+      token,
     });
+  },
+
+  exportAccount(baseUrl: string, token: string) {
+    return requestJson<Record<string, unknown>>(baseUrl, '/api/v1/auth/export', { token });
+  },
+
+  fetchSrsStats(baseUrl: string, token: string, today: string) {
+    return requestJson<{
+      today_reviews: number;
+      streak_days: number;
+      recent_days: Array<{ study_date: string; reviews_count: number }>;
+    }>(baseUrl, `/api/v1/srs/stats?today=${encodeURIComponent(today)}`, { token });
+  },
+
+  deleteAccount(baseUrl: string, token: string) {
+    return requestJson<{ message: string }>(baseUrl, '/api/v1/auth/me', {
+      method: 'DELETE',
+      token,
+    });
+  },
+
+  exchangeSession(baseUrl: string, token: string) {
+    return initializeCsrf(baseUrl).then(() => requestJson<{ user: AuthUser }>(baseUrl, '/api/v1/auth/session', {
+      method: 'POST',
+      token,
+    }));
   },
 
   logout(baseUrl: string, token: string) {

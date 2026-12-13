@@ -16,6 +16,7 @@ class ReviewLog extends Model
             'stability_after' => 'float',
             'difficulty_after' => 'float',
             'scheduled_days' => 'integer',
+            'study_date' => 'date:Y-m-d',
             'reviewed_at' => 'datetime',
         ];
     }

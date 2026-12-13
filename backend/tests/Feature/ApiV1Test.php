@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Database\Seeders\JapaneseDatasetSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class ApiV1Test extends TestCase
@@ -114,5 +115,53 @@ class ApiV1Test extends TestCase
             ->assertJsonPath('mastered_count', 1)
             ->assertJsonPath('today_reviews', 12)
             ->assertJsonPath('streak_days', 1);
+    }
+
+    public function test_google_login_verifies_id_token_and_creates_sanctum_session(): void
+    {
+        config([
+            'services.google.client_id' => 'test-web-client-id.apps.googleusercontent.com',
+            'services.google.allowed_client_ids' => ['test-web-client-id.apps.googleusercontent.com'],
+        ]);
+
+        $this->getJson('/api/v1/auth/providers')
+            ->assertOk()
+            ->assertJsonPath('google_enabled', true)
+            ->assertJsonPath('google_client_id', 'test-web-client-id.apps.googleusercontent.com');
+
+        Http::fake([
+            'https://oauth2.googleapis.com/tokeninfo*' => Http::sequence()
+                ->push([
+                    'aud' => 'test-web-client-id.apps.googleusercontent.com',
+                    'iss' => 'https://accounts.google.com',
+                    'sub' => 'google-sub-123',
+                    'email' => 'sakura@gmail.com',
+                    'email_verified' => 'true',
+                    'name' => 'Sakura Tanaka',
+                    'picture' => 'https://example.com/avatar.png',
+                ], 200)
+                ->push([
+                    'aud' => 'wrong-client-id',
+                    'iss' => 'https://accounts.google.com',
+                    'sub' => 'google-sub-999',
+                    'email' => 'evil@gmail.com',
+                    'email_verified' => 'true',
+                ], 200),
+        ]);
+
+        $res = $this->postJson('/api/v1/auth/google', [
+            'id_token' => 'valid-google-token',
+            'device_name' => 'react-web',
+        ])->assertOk();
+
+        $res->assertJsonPath('user.email', 'sakura@gmail.com')
+            ->assertJsonPath('user.avatar_url', 'https://example.com/avatar.png');
+
+        $this->assertNotEmpty($res->json('token'));
+
+        // Wrong audience must be rejected
+        $this->postJson('/api/v1/auth/google', [
+            'id_token' => 'wrong-aud-token',
+        ])->assertUnauthorized();
     }
 }

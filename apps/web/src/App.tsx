@@ -5,6 +5,7 @@ import { AccountSyncPage } from './pages/AccountSyncPage';
 import { DashboardPage, type NavTab } from './pages/DashboardPage';
 import { GrammarQuizPage } from './pages/GrammarQuizPage';
 import { KanaPage } from './pages/KanaPage';
+import { PasswordResetPage } from './pages/PasswordResetPage';
 import { StudyPage } from './pages/StudyPage';
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -167,6 +168,10 @@ const AppShell: React.FC = () => {
 };
 
 export function App() {
+  if (window.location.pathname.startsWith('/reset-password/')) {
+    return <PasswordResetPage />;
+  }
+
   return (
     <AppProvider>
       <AppShell />

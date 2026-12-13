@@ -93,6 +93,7 @@ export interface ReviewLogRecord {
   difficulty_after: number;
   scheduled_days: number;
   client_log_uuid: string;
+  study_date: string;
   reviewed_at: string;
   is_synced?: boolean;
 }
@@ -111,6 +112,8 @@ export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  email_verified?: boolean;
+  avatar_url?: string | null;
   daily_goal: number;
   preferred_level: string;
 }
