@@ -26,7 +26,6 @@ export const AccountSyncPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [forgotPassword, setForgotPassword] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const showNotice = (type: 'ok' | 'err', text: string) => setNotice({ type, text });

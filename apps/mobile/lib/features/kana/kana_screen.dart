@@ -93,6 +93,8 @@ class _KanaScreenState extends ConsumerState<KanaScreen> {
                 _buildCategoryChip('dakuon', 'Âm đục (Dakuon)'),
                 const SizedBox(width: 8),
                 _buildCategoryChip('handakuon', 'Âm bán đục'),
+                const SizedBox(width: 8),
+                _buildCategoryChip('yoon', 'Âm ghép (Yoon)'),
               ],
             ),
           ),
@@ -129,9 +131,15 @@ class _KanaScreenState extends ConsumerState<KanaScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(
-                            item.char,
-                            style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              item.char,
+                              style: TextStyle(
+                                fontSize: item.char.length > 1 ? 20 : 25,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                           if (showRomaji) ...[
                             const SizedBox(height: 2),

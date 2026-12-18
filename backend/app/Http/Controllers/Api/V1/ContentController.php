@@ -15,7 +15,7 @@ class ContentController extends Controller
     public function summary(): JsonResponse
     {
         return response()->json([
-            'version' => '2026.12.13-n5',
+            'version' => '2026.12.18-n5-full',
             'counts' => [
                 'kanas' => Kana::count(),
                 'kanjis' => Kanji::count(),
@@ -46,6 +46,9 @@ class ContentController extends Controller
         if ($request->filled('level')) {
             $query->where('jlpt_level', $request->string('level')->toString());
         }
+        if ($request->filled('topic')) {
+            $query->where('topic', $request->string('topic')->toString());
+        }
         if ($request->filled('q')) {
             $q = '%'.$request->string('q')->toString().'%';
             $query->where(function ($sub) use ($q): void {
@@ -65,8 +68,14 @@ class ContentController extends Controller
         if ($request->filled('level')) {
             $query->where('jlpt_level', $request->string('level')->toString());
         }
+        if ($request->filled('topic')) {
+            $query->where('topic', $request->string('topic')->toString());
+        }
         if ($request->filled('lesson')) {
             $query->where('lesson_number', $request->integer('lesson'));
+        }
+        if ($request->filled('topic')) {
+            $query->where('topic', $request->string('topic')->toString());
         }
         if ($request->filled('q')) {
             $q = '%'.$request->string('q')->toString().'%';
@@ -88,8 +97,14 @@ class ContentController extends Controller
         if ($request->filled('level')) {
             $query->where('jlpt_level', $request->string('level')->toString());
         }
+        if ($request->filled('topic')) {
+            $query->where('topic', $request->string('topic')->toString());
+        }
         if ($request->filled('lesson')) {
             $query->where('lesson_number', $request->integer('lesson'));
+        }
+        if ($request->filled('topic')) {
+            $query->where('topic', $request->string('topic')->toString());
         }
 
         return response()->json(['data' => $query->get()]);
@@ -98,7 +113,7 @@ class ContentController extends Controller
     public function bundle(): JsonResponse
     {
         return response()->json([
-            'version' => '2026.12.13-n5',
+            'version' => '2026.12.18-n5-full',
             'kanas' => Kana::query()->orderBy('sort_order')->get(),
             'kanjis' => Kanji::query()->orderBy('sort_order')->get(),
             'vocabularies' => Vocabulary::query()->orderBy('sort_order')->get(),

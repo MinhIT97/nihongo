@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/gamification/gamification_engine.dart';
 import '../../core/srs/fsrs_scheduler.dart';
 import '../models/grammar_item.dart';
 import '../models/kana_item.dart';
@@ -26,6 +27,24 @@ class StudyQueueItem {
   final SrsScheduleState scheduleState;
   final VocabItem? vocab;
   final KanjiItem? kanji;
+}
+
+class TopicProgressSummary {
+  const TopicProgressSummary({
+    required this.topic,
+    this.lessonNumber,
+    required this.totalCount,
+    required this.startedCount,
+    required this.dueCount,
+    required this.sampleChar,
+  });
+
+  final String topic;
+  final int? lessonNumber;
+  final int totalCount;
+  final int startedCount;
+  final int dueCount;
+  final String sampleChar;
 }
 
 class AppDatabase {
@@ -52,7 +71,7 @@ class AppDatabase {
     _db = await openFn(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       ),
@@ -93,6 +112,7 @@ class AppDatabase {
         stroke_count INTEGER NOT NULL,
         radical TEXT,
         jlpt_level TEXT NOT NULL,
+        topic TEXT,
         mnemonic_vi TEXT,
         examples TEXT,
         sort_order INTEGER NOT NULL
@@ -122,6 +142,7 @@ class AppDatabase {
       CREATE TABLE grammars (
         id TEXT PRIMARY KEY,
         lesson_number INTEGER NOT NULL,
+        topic TEXT,
         pattern TEXT NOT NULL,
         title_vi TEXT NOT NULL,
         formation TEXT NOT NULL,
@@ -192,17 +213,14 @@ class AppDatabase {
         'CREATE INDEX review_logs_study_date_idx ON review_logs(study_date)',
       );
     }
+    if (oldVersion < 3) {
+      await db.execute('ALTER TABLE kanjis ADD COLUMN topic TEXT');
+      await db.execute('ALTER TABLE grammars ADD COLUMN topic TEXT');
+    }
   }
 
   Future<void> ensureSeededFromAssets([AssetBundle? bundle]) async {
     final db = await database;
-    final count =
-        Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM vocabularies'),
-        ) ??
-        0;
-    if (count > 0) return;
-
     final loader = bundle ?? rootBundle;
     final kanas = jsonDecode(
       await loader.loadString('assets/datasets/kana.json'),
@@ -216,6 +234,27 @@ class AppDatabase {
     final grammars = jsonDecode(
       await loader.loadString('assets/datasets/grammar_n5.json'),
     ) as List<dynamic>;
+
+    final kanaCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanas')) ?? 0;
+    final kanjiCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanjis')) ?? 0;
+    final vocabCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM vocabularies')) ?? 0;
+    final grammarCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM grammars')) ?? 0;
+
+    final kanjiNullTopic = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanjis WHERE topic IS NULL')) ?? 0;
+    final grammarNullTopic = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM grammars WHERE topic IS NULL')) ?? 0;
+    final sampleGrammar = await db.query('grammars', columns: ['examples'], limit: 1);
+    final hasGrammarChunks = sampleGrammar.isNotEmpty &&
+        (sampleGrammar.first['examples'] as String? ?? '').contains('"chunks"');
+
+    if (kanaCount >= kanas.length &&
+        kanjiCount >= kanjis.length &&
+        vocabCount >= vocabs.length &&
+        grammarCount >= grammars.length &&
+        kanjiNullTopic == 0 &&
+        grammarNullTopic == 0 &&
+        hasGrammarChunks) {
+      return;
+    }
 
     await seedFromLists(
       kanas: kanas.cast<Map<String, dynamic>>(),
@@ -264,6 +303,7 @@ class AppDatabase {
           'stroke_count': item['stroke_count'] ?? 1,
           'radical': item['radical'],
           'jlpt_level': item['jlpt_level'] ?? 'N5',
+          'topic': item['topic'],
           'mnemonic_vi': item['mnemonic_vi'],
           'examples': jsonEncode(item['examples'] ?? const []),
           'sort_order': item['sort_order'] ?? (i + 1),
@@ -295,6 +335,7 @@ class AppDatabase {
         batch.insert('grammars', {
           'id': item['id'],
           'lesson_number': item['lesson_number'] ?? 1,
+          'topic': item['topic'],
           'pattern': item['pattern'],
           'title_vi': item['title_vi'],
           'formation': item['formation'],
@@ -332,17 +373,25 @@ class AppDatabase {
     return rows.map(KanaItem.fromMap).toList();
   }
 
-  Future<List<KanjiItem>> getKanjis({String? search}) async {
+  Future<List<KanjiItem>> getKanjis({String? search, String? topic}) async {
     final db = await database;
-    if (search == null || search.trim().isEmpty) {
-      final rows = await db.query('kanjis', orderBy: 'sort_order ASC');
-      return rows.map(KanjiItem.fromMap).toList();
+    final whereParts = <String>[];
+    final args = <Object?>[];
+
+    if (topic != null && topic.isNotEmpty) {
+      whereParts.add('topic = ?');
+      args.add(topic);
     }
-    final q = '%${search.trim()}%';
+    if (search != null && search.trim().isNotEmpty) {
+      final q = '%${search.trim()}%';
+      whereParts.add('(character LIKE ? OR han_viet LIKE ? OR meaning_vi LIKE ? OR topic LIKE ?)');
+      args.addAll([q, q, q, q]);
+    }
+
     final rows = await db.query(
       'kanjis',
-      where: 'character LIKE ? OR han_viet LIKE ? OR meaning_vi LIKE ?',
-      whereArgs: [q, q, q],
+      where: whereParts.isEmpty ? null : whereParts.join(' AND '),
+      whereArgs: args.isEmpty ? null : args,
       orderBy: 'sort_order ASC',
     );
     return rows.map(KanjiItem.fromMap).toList();
@@ -350,6 +399,7 @@ class AppDatabase {
 
   Future<List<VocabItem>> getVocabularies({
     int? lessonNumber,
+    String? topic,
     String? search,
   }) async {
     final db = await database;
@@ -360,12 +410,16 @@ class AppDatabase {
       whereParts.add('lesson_number = ?');
       args.add(lessonNumber);
     }
+    if (topic != null && topic.isNotEmpty) {
+      whereParts.add('topic = ?');
+      args.add(topic);
+    }
     if (search != null && search.trim().isNotEmpty) {
       final q = '%${search.trim()}%';
       whereParts.add(
-        '(word LIKE ? OR reading LIKE ? OR romaji LIKE ? OR meaning_vi LIKE ?)',
+        '(word LIKE ? OR reading LIKE ? OR romaji LIKE ? OR meaning_vi LIKE ? OR topic LIKE ?)',
       );
-      args.addAll([q, q, q, q]);
+      args.addAll([q, q, q, q, q]);
     }
 
     final rows = await db.query(
@@ -377,15 +431,75 @@ class AppDatabase {
     return rows.map(VocabItem.fromMap).toList();
   }
 
-  Future<List<GrammarItem>> getGrammars({int? lessonNumber}) async {
+  Future<List<GrammarItem>> getGrammars({int? lessonNumber, String? topic}) async {
     final db = await database;
+    final whereParts = <String>[];
+    final args = <Object?>[];
+    if (lessonNumber != null) {
+      whereParts.add('lesson_number = ?');
+      args.add(lessonNumber);
+    }
+    if (topic != null && topic.isNotEmpty) {
+      whereParts.add('topic = ?');
+      args.add(topic);
+    }
     final rows = await db.query(
       'grammars',
-      where: lessonNumber != null ? 'lesson_number = ?' : null,
-      whereArgs: lessonNumber != null ? [lessonNumber] : null,
+      where: whereParts.isEmpty ? null : whereParts.join(' AND '),
+      whereArgs: args.isEmpty ? null : args,
       orderBy: 'sort_order ASC',
     );
     return rows.map(GrammarItem.fromMap).toList();
+  }
+
+  Future<List<TopicProgressSummary>> getTopicSummaries(String itemType) async {
+    final now = DateTime.now().toUtc();
+    final cardMap = await getSrsCardMap(itemType);
+    final grouped = <String, _MutableTopicSummary>{};
+
+    if (itemType == 'vocab') {
+      final items = await getVocabularies();
+      for (final item in items) {
+        final g = grouped.putIfAbsent(
+          item.topic,
+          () => _MutableTopicSummary(
+            topic: item.topic,
+            lessonNumber: item.lessonNumber,
+            sampleChar: String.fromCharCodes(item.word.runes.take(2)),
+          ),
+        );
+        g.totalCount++;
+        final card = cardMap[item.id];
+        if (card != null) {
+          g.startedCount++;
+          if (card.dueAt == null || !card.dueAt!.isAfter(now)) {
+            g.dueCount++;
+          }
+        }
+      }
+    } else {
+      final items = await getKanjis();
+      for (final item in items) {
+        final t = item.topic ?? 'Khác';
+        final g = grouped.putIfAbsent(
+          t,
+          () => _MutableTopicSummary(
+            topic: t,
+            sampleChar: item.character,
+          ),
+        );
+        g.totalCount++;
+        final card = cardMap[item.id];
+        if (card != null) {
+          g.startedCount++;
+          if (card.dueAt == null || !card.dueAt!.isAfter(now)) {
+            g.dueCount++;
+          }
+        }
+      }
+    }
+
+    return grouped.values.map((g) => g.toImmutable()).toList();
   }
 
   Future<Map<String, SrsCardRecord>> getSrsCardMap(String itemType) async {
@@ -405,6 +519,7 @@ class AppDatabase {
     required String itemType,
     int newLimit = 10,
     int? lessonNumber,
+    String? topic,
     bool dueOnly = false,
   }) async {
     final now = DateTime.now().toUtc();
@@ -414,7 +529,7 @@ class AppDatabase {
     final newQueue = <StudyQueueItem>[];
 
     if (itemType == 'vocab') {
-      final items = await getVocabularies(lessonNumber: lessonNumber);
+      final items = await getVocabularies(lessonNumber: lessonNumber, topic: topic);
       for (final item in items) {
         final existing = cardMap[item.id];
         if (existing == null) {
@@ -440,7 +555,7 @@ class AppDatabase {
         }
       }
     } else if (itemType == 'kanji') {
-      final items = await getKanjis();
+      final items = await getKanjis(topic: topic);
       for (final item in items) {
         final existing = cardMap[item.id];
         if (existing == null) {
@@ -468,6 +583,147 @@ class AppDatabase {
     }
 
     return [...dueQueue, ...newQueue];
+  }
+
+  Future<List<StudyQueueItem>> getWeakStudyQueue({int limit = 15}) async {
+    final db = await database;
+    final weakRows = await db.query(
+      'srs_cards',
+      where:
+          "item_type IN ('vocab', 'kanji') AND (lapses > 0 OR state = 'relearning' OR (reps > 0 AND difficulty >= 6.5))",
+      orderBy: 'lapses DESC, difficulty DESC',
+      limit: limit,
+    );
+    if (weakRows.isEmpty) return const [];
+
+    final vocabs = {for (final v in await getVocabularies()) v.id: v};
+    final kanjis = {for (final k in await getKanjis()) k.id: k};
+    final queue = <StudyQueueItem>[];
+
+    for (final row in weakRows) {
+      final card = SrsCardRecord.fromDb(row);
+      if (card.itemType == 'vocab') {
+        final v = vocabs[card.itemId];
+        if (v == null) continue;
+        queue.add(
+          StudyQueueItem(
+            itemType: 'vocab',
+            itemId: card.itemId,
+            scheduleState: card.toScheduleState(),
+            vocab: v,
+          ),
+        );
+      } else if (card.itemType == 'kanji') {
+        final k = kanjis[card.itemId];
+        if (k == null) continue;
+        queue.add(
+          StudyQueueItem(
+            itemType: 'kanji',
+            itemId: card.itemId,
+            scheduleState: card.toScheduleState(),
+            kanji: k,
+          ),
+        );
+      }
+    }
+    return queue;
+  }
+
+  Future<GamificationSnapshot> getGamificationSnapshot({
+    int bonusXp = 0,
+    int? streakOverride,
+    int? masteredOverride,
+  }) async {
+    final db = await database;
+    final summary = await getDashboardSummary();
+    final statRows = await db.query('daily_stats');
+    var totalReviews = 0;
+    var srsXp = 0;
+    for (final row in statRows) {
+      final reviews = (row['reviews_count'] as num?)?.toInt() ?? 0;
+      final correct = ((row['correct_count'] as num?)?.toInt() ?? 0).clamp(0, reviews);
+      final lapsed = (reviews - correct).clamp(0, reviews);
+      totalReviews += reviews;
+      srsXp += correct * 12 + lapsed * 5;
+    }
+
+    final totalXp = srsXp + bonusXp;
+    final rank = GamificationSnapshot.rankForXp(totalXp);
+    final rankProgress = rank.nextXp != null
+        ? ((totalXp - rank.minXp) / (rank.nextXp! - rank.minXp)).clamp(0.0, 1.0)
+        : 1.0;
+    final xpToNext = rank.nextXp != null ? (rank.nextXp! - totalXp).clamp(0, 999999) : 0;
+
+    final vocabTopics = await getTopicSummaries('vocab');
+    final kanjiTopics = await getTopicSummaries('kanji');
+    final completedTopics = [...vocabTopics, ...kanjiTopics]
+        .where((t) => t.totalCount > 0 && t.startedCount >= t.totalCount)
+        .length;
+
+    final streak = streakOverride ?? summary.streakDays;
+    final mastered = masteredOverride ?? summary.masteredCount;
+
+    final badges = [
+      HankoBadge(
+        id: 'first_step',
+        title: 'Khởi hành',
+        stampChar: '初',
+        description: 'Hoàn thành lượt ôn tập SRS đầu tiên',
+        unlocked: totalReviews >= 1,
+        progressText: '${totalReviews.clamp(0, 1)}/1 thẻ',
+      ),
+      HankoBadge(
+        id: 'streak_3',
+        title: 'Giữ lửa',
+        stampChar: '火',
+        description: 'Duy trì chuỗi học 3 ngày liên tiếp',
+        unlocked: streak >= 3,
+        progressText: '${streak.clamp(0, 3)}/3 ngày',
+      ),
+      HankoBadge(
+        id: 'streak_7',
+        title: 'Bền bỉ',
+        stampChar: '七',
+        description: 'Duy trì chuỗi học 7 ngày liên tiếp',
+        unlocked: streak >= 7,
+        progressText: '${streak.clamp(0, 7)}/7 ngày',
+      ),
+      HankoBadge(
+        id: 'master_25',
+        title: 'Tinh thông',
+        stampChar: '極',
+        description: 'Thuộc vững từ 25 thẻ SRS trở lên',
+        unlocked: mastered >= 25,
+        progressText: '${mastered.clamp(0, 25)}/25 thẻ',
+      ),
+      HankoBadge(
+        id: 'topic_1',
+        title: 'Trọn chủ đề',
+        stampChar: '満',
+        description: 'Học qua toàn bộ 1 chủ đề Từ vựng hoặc Kanji',
+        unlocked: completedTopics >= 1,
+        progressText: '${completedTopics.clamp(0, 1)}/1 chủ đề',
+      ),
+      HankoBadge(
+        id: 'topic_3',
+        title: 'Bậc thầy',
+        stampChar: '達',
+        description: 'Hoàn thành từ 3 chủ đề trở lên',
+        unlocked: completedTopics >= 3,
+        progressText: '${completedTopics.clamp(0, 3)}/3 chủ đề',
+      ),
+    ];
+
+    return GamificationSnapshot(
+      totalXp: totalXp,
+      srsXp: srsXp,
+      bonusXp: bonusXp,
+      rank: rank,
+      rankProgress: rankProgress,
+      xpToNext: xpToNext,
+      completedTopicsCount: completedTopics,
+      badges: badges,
+    );
   }
 
   Future<SrsScheduleState> recordReview({
@@ -609,6 +865,13 @@ class AppDatabase {
           ),
         ) ??
         0;
+    final weakCount =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            "SELECT COUNT(*) FROM srs_cards WHERE item_type IN ('vocab', 'kanji') AND (lapses > 0 OR state = 'relearning' OR (reps > 0 AND difficulty >= 6.5))",
+          ),
+        ) ??
+        0;
     final masteredCount =
         Sqflite.firstIntValue(
           await db.rawQuery(
@@ -656,6 +919,7 @@ class AppDatabase {
       totalGrammar: totalGrammar,
       dueVocabCount: dueVocabCount,
       dueKanjiCount: dueKanjiCount,
+      weakCount: weakCount,
       newVocabAvailable: (totalVocab - startedVocab).clamp(0, totalVocab),
       masteredCount: masteredCount,
       todayReviews: countsByDate[today] ?? 0,
@@ -845,4 +1109,28 @@ class AppDatabase {
     final d = dt.day.toString().padLeft(2, '0');
     return '$y-$m-$d';
   }
+}
+
+class _MutableTopicSummary {
+  _MutableTopicSummary({
+    required this.topic,
+    this.lessonNumber,
+    required this.sampleChar,
+  });
+
+  final String topic;
+  final int? lessonNumber;
+  final String sampleChar;
+  int totalCount = 0;
+  int startedCount = 0;
+  int dueCount = 0;
+
+  TopicProgressSummary toImmutable() => TopicProgressSummary(
+        topic: topic,
+        lessonNumber: lessonNumber,
+        totalCount: totalCount,
+        startedCount: startedCount,
+        dueCount: dueCount,
+        sampleChar: sampleChar,
+      );
 }

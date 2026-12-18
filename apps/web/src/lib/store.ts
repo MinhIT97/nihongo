@@ -1,3 +1,4 @@
+import dialoguesSeed from '../datasets/dialogues_n5.json';
 import grammarSeed from '../datasets/grammar_n5.json';
 import kanaSeed from '../datasets/kana.json';
 import kanjiSeed from '../datasets/kanji_n5.json';
@@ -5,6 +6,7 @@ import vocabSeed from '../datasets/vocab_n5.json';
 import type {
   AuthUser,
   DailyStatRecord,
+  DialogueItem,
   GrammarItem,
   KanaItem,
   KanjiItem,
@@ -37,6 +39,7 @@ export interface ContentBundle {
   kanjis: KanjiItem[];
   vocabularies: VocabItem[];
   grammars: GrammarItem[];
+  dialogues: DialogueItem[];
 }
 
 export interface DashboardSummary {
@@ -46,6 +49,7 @@ export interface DashboardSummary {
   totalGrammar: number;
   dueVocabCount: number;
   dueKanjiCount: number;
+  weakCount: number;
   newVocabAvailable: number;
   masteredCount: number;
   todayReviews: number;
@@ -75,14 +79,29 @@ function writeJson(key: string, value: unknown): void {
 }
 
 export function loadContentBundle(): ContentBundle {
-  const cached = readJson<ContentBundle | null>(KEYS.content, null);
-  if (cached && cached.vocabularies?.length > 0) return cached;
-  return {
+  const fallback: ContentBundle = {
     kanas: kanaSeed as KanaItem[],
     kanjis: kanjiSeed as KanjiItem[],
     vocabularies: vocabSeed as VocabItem[],
     grammars: grammarSeed as GrammarItem[],
+    dialogues: dialoguesSeed as DialogueItem[],
   };
+  const cached = readJson<ContentBundle | null>(KEYS.content, null);
+  if (
+    cached &&
+    (cached.kanas?.length ?? 0) >= fallback.kanas.length &&
+    (cached.kanjis?.length ?? 0) >= fallback.kanjis.length &&
+    Boolean(cached.kanjis?.[0]?.topic) &&
+    (cached.vocabularies?.length ?? 0) >= fallback.vocabularies.length &&
+    (cached.grammars?.length ?? 0) >= fallback.grammars.length &&
+    Boolean(cached.grammars?.[0]?.topic) &&
+    (cached.grammars?.[0]?.examples?.[0]?.chunks?.length ?? 0) > 0 &&
+    (cached.dialogues?.length ?? 0) >= fallback.dialogues.length
+  ) {
+    return cached;
+  }
+  saveContentBundle(fallback);
+  return fallback;
 }
 
 export function saveContentBundle(bundle: ContentBundle): void {
@@ -197,6 +216,7 @@ export function buildStudyQueue(params: {
   itemType: 'vocab' | 'kanji';
   newLimit?: number;
   lessonNumber?: number | null;
+  topic?: string | null;
 }) {
   const now = Date.now();
   const cards = loadSrsCards();
@@ -211,9 +231,11 @@ export function buildStudyQueue(params: {
   const fresh: typeof due = [];
 
   if (params.itemType === 'vocab') {
-    const items = params.lessonNumber
-      ? params.content.vocabularies.filter((v) => v.lesson_number === params.lessonNumber)
-      : params.content.vocabularies;
+    const items = params.content.vocabularies.filter((v) => {
+      if (params.lessonNumber && v.lesson_number !== params.lessonNumber) return false;
+      if (params.topic && v.topic !== params.topic) return false;
+      return true;
+    });
 
     for (const v of items) {
       const existing = cards[cardKey('vocab', v.id)];
@@ -231,7 +253,11 @@ export function buildStudyQueue(params: {
       }
     }
   } else {
-    for (const k of params.content.kanjis) {
+    const items = params.topic
+      ? params.content.kanjis.filter((k) => k.topic === params.topic)
+      : params.content.kanjis;
+
+    for (const k of items) {
       const existing = cards[cardKey('kanji', k.id)];
       if (!existing) {
         if (fresh.length < newLimit) {
@@ -249,6 +275,120 @@ export function buildStudyQueue(params: {
   }
 
   return [...due, ...fresh];
+}
+
+export function isWeakSrsCard(card: SrsCardRecord): boolean {
+  return (
+    card.lapses > 0 ||
+    card.state === 'relearning' ||
+    (card.reps > 0 && card.difficulty >= 6.5)
+  );
+}
+
+export function buildWeakStudyQueue(content: ContentBundle, limit = 15) {
+  const cards = Object.values(loadSrsCards())
+    .filter((c) => (c.item_type === 'vocab' || c.item_type === 'kanji') && isWeakSrsCard(c))
+    .sort((a, b) => {
+      if (b.lapses !== a.lapses) return b.lapses - a.lapses;
+      return b.difficulty - a.difficulty;
+    });
+
+  const vocabById = new Map(content.vocabularies.map((v) => [v.id, v]));
+  const kanjiById = new Map(content.kanjis.map((k) => [k.id, k]));
+
+  const queue: Array<{
+    itemType: 'vocab' | 'kanji';
+    itemId: string;
+    scheduleState: SrsScheduleState;
+    vocab?: VocabItem;
+    kanji?: KanjiItem;
+  }> = [];
+
+  for (const card of cards) {
+    if (queue.length >= limit) break;
+    if (card.item_type === 'vocab') {
+      const vocab = vocabById.get(card.item_id);
+      if (!vocab) continue;
+      queue.push({ itemType: 'vocab', itemId: card.item_id, scheduleState: card, vocab });
+    } else if (card.item_type === 'kanji') {
+      const kanji = kanjiById.get(card.item_id);
+      if (!kanji) continue;
+      queue.push({ itemType: 'kanji', itemId: card.item_id, scheduleState: card, kanji });
+    }
+  }
+
+  return queue;
+}
+
+export interface TopicProgressSummary {
+  topic: string;
+  lessonNumber?: number;
+  totalCount: number;
+  startedCount: number;
+  dueCount: number;
+  masteredCount: number;
+  sampleChar: string;
+}
+
+export function computeTopicSummaries(
+  content: ContentBundle,
+  itemType: 'vocab' | 'kanji'
+): TopicProgressSummary[] {
+  const now = Date.now();
+  const cards = loadSrsCards();
+  const grouped = new Map<string, TopicProgressSummary>();
+
+  if (itemType === 'vocab') {
+    for (const v of content.vocabularies) {
+      const existingGroup = grouped.get(v.topic) ?? {
+        topic: v.topic,
+        lessonNumber: v.lesson_number,
+        totalCount: 0,
+        startedCount: 0,
+        dueCount: 0,
+        masteredCount: 0,
+        sampleChar: v.word.slice(0, 2),
+      };
+      existingGroup.totalCount += 1;
+      const card = cards[cardKey('vocab', v.id)];
+      if (card) {
+        existingGroup.startedCount += 1;
+        if (!card.due_at || new Date(card.due_at).getTime() <= now) {
+          existingGroup.dueCount += 1;
+        }
+        if (card.state === 'review' && card.scheduled_days >= 7) {
+          existingGroup.masteredCount += 1;
+        }
+      }
+      grouped.set(v.topic, existingGroup);
+    }
+  } else {
+    for (const k of content.kanjis) {
+      const topic = k.topic ?? 'Khác';
+      const existingGroup = grouped.get(topic) ?? {
+        topic,
+        totalCount: 0,
+        startedCount: 0,
+        dueCount: 0,
+        masteredCount: 0,
+        sampleChar: k.character,
+      };
+      existingGroup.totalCount += 1;
+      const card = cards[cardKey('kanji', k.id)];
+      if (card) {
+        existingGroup.startedCount += 1;
+        if (!card.due_at || new Date(card.due_at).getTime() <= now) {
+          existingGroup.dueCount += 1;
+        }
+        if (card.state === 'review' && card.scheduled_days >= 7) {
+          existingGroup.masteredCount += 1;
+        }
+      }
+      grouped.set(topic, existingGroup);
+    }
+  }
+
+  return Array.from(grouped.values());
 }
 
 export function buildPendingSyncPayload(since?: string | null) {
@@ -347,6 +487,9 @@ export function computeDashboardSummary(content: ContentBundle): DashboardSummar
 
   const dueVocabCount = vocabCards.filter((c) => !c.due_at || new Date(c.due_at).getTime() <= now).length;
   const dueKanjiCount = kanjiCards.filter((c) => !c.due_at || new Date(c.due_at).getTime() <= now).length;
+  const weakCount = cards.filter(
+    (c) => (c.item_type === 'vocab' || c.item_type === 'kanji') && isWeakSrsCard(c)
+  ).length;
   const masteredCount = cards.filter((c) => c.state === 'review' && c.scheduled_days >= 7).length;
 
   const recentDailyReviews: Record<string, number> = {};
@@ -375,6 +518,7 @@ export function computeDashboardSummary(content: ContentBundle): DashboardSummar
     totalGrammar: content.grammars.length,
     dueVocabCount,
     dueKanjiCount,
+    weakCount,
     newVocabAvailable: Math.max(0, content.vocabularies.length - vocabCards.length),
     masteredCount,
     todayReviews: recentDailyReviews[today] ?? 0,
@@ -388,4 +532,5 @@ export function resetAllLocalProgress(): void {
   localStorage.removeItem(KEYS.cards);
   localStorage.removeItem(KEYS.logs);
   localStorage.removeItem(KEYS.stats);
+  localStorage.removeItem('nf_bonus_xp_v1');
 }

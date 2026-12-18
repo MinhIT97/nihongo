@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/premium_widgets.dart';
+import '../../data/local/app_database.dart';
 import '../../data/models/kanji_item.dart';
 import '../../data/models/vocab_item.dart';
 import '../providers/app_providers.dart';
@@ -18,22 +19,43 @@ class VocabKanjiHubScreen extends ConsumerStatefulWidget {
 
 class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
   String _mode = 'vocab';
+  bool _topicView = true;
   String _search = '';
   int? _selectedLesson;
+  String? _selectedKanjiTopic;
   String? _expandedVocabId;
 
-  Future<void> _startSrsSession(String itemType) async {
+  Future<void> _startSrsSession(
+    String itemType, {
+    int? lessonNumber,
+    String? topic,
+    String? title,
+  }) async {
     final db = ref.read(appDatabaseProvider);
     final queue = await db.getStudyQueue(
       itemType: itemType,
-      newLimit: 10,
-      lessonNumber: itemType == 'vocab' ? _selectedLesson : null,
+      newLimit: 12,
+      lessonNumber: lessonNumber,
+      topic: topic,
     );
     if (!mounted) return;
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => FlashcardSessionScreen(
-          title: itemType == 'vocab' ? 'Ôn Từ vựng SRS' : 'Ôn Kanji SRS',
+          title: title ?? (itemType == 'vocab' ? 'Ôn Từ vựng SRS' : 'Ôn Kanji SRS'),
+          queue: queue,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _startWeakSession() async {
+    final queue = await ref.read(appDatabaseProvider).getWeakStudyQueue(limit: 15);
+    if (!mounted) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => FlashcardSessionScreen(
+          title: 'Ôn thẻ hay quên',
           queue: queue,
         ),
       ),
@@ -48,7 +70,22 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Từ vựng & Kanji N5')),
+      appBar: AppBar(
+        title: const Text('Từ vựng & Kanji N5'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: ActionChip(
+              avatar: Icon(
+                _topicView ? Icons.list_alt_rounded : Icons.grid_view_rounded,
+                size: 16,
+              ),
+              label: Text(_topicView ? 'Danh sách' : 'Chủ đề'),
+              onPressed: () => setState(() => _topicView = !_topicView),
+            ),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -77,38 +114,12 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: TextField(
-              decoration: InputDecoration(
-                hintText: _mode == 'vocab'
-                    ? 'Tìm từ tiếng Nhật, romaji hoặc nghĩa...'
-                    : 'Tìm Kanji, âm Hán-Việt hoặc nghĩa...',
-                prefixIcon: const Icon(Icons.search_rounded),
-              ),
-              onChanged: (value) => setState(() => _search = value),
-            ),
-          ),
-          if (_mode == 'vocab')
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  _lessonChip(null, 'Tất cả bài'),
-                  for (var i = 1; i <= 6; i++) ...[
-                    const SizedBox(width: 8),
-                    _lessonChip(i, 'Bài $i'),
-                  ],
-                ],
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: PressableScale(
               onTap: () => _startSrsSession(_mode),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [AppTheme.sakuraAccent, Color(0xFFE66558)],
@@ -116,9 +127,9 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: AppTheme.sakuraAccent.withValues(alpha: 0.30),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
+                      color: AppTheme.sakuraAccent.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
                     ),
                   ],
                 ),
@@ -130,214 +141,425 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                     Text(
                       summaryAsync.when(
                         data: (s) => _mode == 'vocab'
-                            ? 'Học / Ôn Từ vựng SRS (${s.dueVocabCount} đến hạn)'
-                            : 'Học / Ôn Kanji SRS (${s.dueKanjiCount} đến hạn)',
+                            ? 'Ôn toàn bộ Từ vựng (${s.dueVocabCount} đến hạn)'
+                            : 'Ôn toàn bộ Kanji (${s.dueKanjiCount} đến hạn)',
                         loading: () => 'Bắt đầu học SRS',
                         error: (_, _) => 'Bắt đầu học SRS',
                       ),
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14.5),
                     ),
                   ],
                 ),
               ),
             ),
           ),
-          Expanded(
-            child: _mode == 'vocab'
-                ? FutureBuilder<List<VocabItem>>(
-                    future: db.getVocabularies(lessonNumber: _selectedLesson, search: _search),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final items = snapshot.data ?? const [];
-                      if (items.isEmpty) {
-                        return const Center(child: Text('Không tìm thấy từ vựng phù hợp.'));
-                      }
-                      return ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                        itemCount: items.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) {
-                          final v = items[index];
-                          final expanded = _expandedVocabId == v.id;
-                          return PremiumSurfaceCard(
-                            radius: 18,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                            onTap: () {
-                              setState(() => _expandedVocabId = expanded ? null : v.id);
-                              ref.read(ttsServiceProvider).speak(v.reading);
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+          summaryAsync.maybeWhen(
+            data: (s) {
+              if (s.weakCount <= 0) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _startWeakSession,
+                    icon: const Icon(Icons.replay_circle_filled_rounded, color: AppTheme.warmAmber),
+                    label: Text(
+                      'Ôn cấp tốc ${s.weakCount} thẻ hay quên',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              );
+            },
+            orElse: () => const SizedBox.shrink(),
+          ),
+          if (_topicView)
+            Expanded(
+              child: FutureBuilder<List<TopicProgressSummary>>(
+                future: db.getTopicSummaries(_mode),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final topics = snapshot.data ?? const [];
+                  if (topics.isEmpty) {
+                    return const Center(child: Text('Chưa có chủ đề nào.'));
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                    itemCount: topics.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final t = topics[index];
+                      final pct = t.totalCount == 0 ? 0.0 : (t.startedCount / t.totalCount).clamp(0.0, 1.0);
+                      return PremiumSurfaceCard(
+                        radius: 20,
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
+                                Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.primaryIndigo.withValues(alpha: 0.09),
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      t.sampleChar,
+                                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        t.topic,
+                                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5),
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Row(
+                                        children: [
+                                          if (t.lessonNumber != null) ...[
+                                            SoftBadge(label: 'Bài ${t.lessonNumber}', color: AppTheme.primaryIndigo),
+                                            const SizedBox(width: 6),
+                                          ],
+                                          Text(
+                                            '${t.startedCount}/${t.totalCount} ${_mode == 'vocab' ? 'từ' : 'chữ'}',
+                                            style: Theme.of(context).textTheme.bodySmall,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (t.dueCount > 0)
+                                  SoftBadge(label: '${t.dueCount} ôn', color: AppTheme.sakuraAccent),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(999),
+                              child: LinearProgressIndicator(
+                                value: pct,
+                                minHeight: 6,
+                                backgroundColor: AppTheme.primaryIndigo.withValues(alpha: 0.08),
+                                valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.matchaGreen),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    style: OutlinedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(vertical: 10),
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        if (_mode == 'vocab') {
+                                          _selectedLesson = t.lessonNumber;
+                                        } else {
+                                          _selectedKanjiTopic = t.topic;
+                                        }
+                                        _search = '';
+                                        _topicView = false;
+                                      });
+                                    },
+                                    child: Text(_mode == 'vocab' ? 'Xem từ' : 'Xem chữ'),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: AppTheme.primaryIndigo,
+                                      padding: const EdgeInsets.symmetric(vertical: 10),
+                                    ),
+                                    onPressed: () => _startSrsSession(
+                                      _mode,
+                                      lessonNumber: _mode == 'vocab' ? t.lessonNumber : null,
+                                      topic: t.topic,
+                                      title: t.topic,
+                                    ),
+                                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                                    label: const Text('Học chủ đề'),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            )
+          else ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: _mode == 'vocab'
+                      ? 'Tìm từ tiếng Nhật, chủ đề hoặc nghĩa...'
+                      : 'Tìm Kanji, chủ đề, âm Hán-Việt hoặc nghĩa...',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                ),
+                onChanged: (value) => setState(() => _search = value),
+              ),
+            ),
+            if (_mode == 'vocab')
+              FutureBuilder<List<TopicProgressSummary>>(
+                future: db.getTopicSummaries('vocab'),
+                builder: (context, snapshot) {
+                  final topics = snapshot.data ?? const [];
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Row(
+                      children: [
+                        _lessonChip(null, 'Tất cả chủ đề'),
+                        for (final t in topics) ...[
+                          const SizedBox(width: 8),
+                          _lessonChip(
+                            t.lessonNumber,
+                            t.lessonNumber != null ? 'Bài ${t.lessonNumber} • ${t.topic}' : t.topic,
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              )
+            else
+              FutureBuilder<List<TopicProgressSummary>>(
+                future: db.getTopicSummaries('kanji'),
+                builder: (context, snapshot) {
+                  final topics = snapshot.data ?? const [];
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    child: Row(
+                      children: [
+                        _kanjiTopicChip(null, 'Tất cả chủ đề'),
+                        for (final t in topics) ...[
+                          const SizedBox(width: 8),
+                          _kanjiTopicChip(t.topic, t.topic),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+            Expanded(
+              child: _mode == 'vocab'
+                  ? FutureBuilder<List<VocabItem>>(
+                      future: db.getVocabularies(lessonNumber: _selectedLesson, search: _search),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        final items = snapshot.data ?? const [];
+                        if (items.isEmpty) {
+                          return const Center(child: Text('Không tìm thấy từ vựng phù hợp.'));
+                        }
+                        return ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final v = items[index];
+                            final expanded = _expandedVocabId == v.id;
+                            return PremiumSurfaceCard(
+                              radius: 18,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              onTap: () {
+                                setState(() => _expandedVocabId = expanded ? null : v.id);
+                                ref.read(ttsServiceProvider).speak(v.reading);
+                              },
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    v.word,
+                                                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                                                  ),
+                                                ),
+                                                if (settings.showFurigana && v.reading != v.word) ...[
+                                                  const SizedBox(width: 8),
+                                                  Flexible(
+                                                    child: Text(
+                                                      v.reading,
+                                                      style: TextStyle(
+                                                        fontSize: 13,
+                                                        color: isDark ? Colors.white60 : AppTheme.mutedTextLight,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              v.meaningVi,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                color: AppTheme.sakuraAccent,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 5),
+                                            Wrap(
+                                              spacing: 6,
+                                              runSpacing: 4,
+                                              crossAxisAlignment: WrapCrossAlignment.center,
+                                              children: [
+                                                SoftBadge(label: v.topic, color: AppTheme.primaryIndigo),
+                                                Text(
+                                                  v.partOfSpeech,
+                                                  style: Theme.of(context).textTheme.bodySmall,
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      IconButton.filledTonal(
+                                        icon: const Icon(Icons.volume_up_rounded),
+                                        onPressed: () => ref.read(ttsServiceProvider).speak(v.reading),
+                                      ),
+                                    ],
+                                  ),
+                                  if (expanded && v.exampleJa != null) ...[
+                                    const SizedBox(height: 10),
+                                    Container(
+                                      width: double.infinity,
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.primaryIndigo.withValues(alpha: 0.05),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
-                                              Flexible(
-                                                child: Text(
-                                                  v.word,
-                                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                                                ),
+                                              Expanded(
+                                                child: Text(v.exampleJa!,
+                                                    style: const TextStyle(fontWeight: FontWeight.w700)),
                                               ),
-                                              if (settings.showFurigana && v.reading != v.word) ...[
-                                                const SizedBox(width: 8),
-                                                Flexible(
-                                                  child: Text(
-                                                    v.reading,
-                                                    style: TextStyle(
-                                                      fontSize: 13,
-                                                      color: isDark ? Colors.white60 : AppTheme.mutedTextLight,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            v.meaningVi,
-                                            style: const TextStyle(
-                                              fontWeight: FontWeight.w700,
-                                              color: AppTheme.sakuraAccent,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 5),
-                                          Row(
-                                            children: [
-                                              SoftBadge(label: 'Bài ${v.lessonNumber}', color: AppTheme.primaryIndigo),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                v.partOfSpeech,
-                                                style: Theme.of(context).textTheme.bodySmall,
+                                              IconButton(
+                                                icon: const Icon(Icons.volume_up_outlined, size: 18),
+                                                onPressed: () => ref.read(ttsServiceProvider).speak(v.exampleJa!),
                                               ),
                                             ],
                                           ),
+                                          if (v.exampleVi != null)
+                                            Text(v.exampleVi!, style: Theme.of(context).textTheme.bodySmall),
                                         ],
                                       ),
                                     ),
-                                    IconButton.filledTonal(
-                                      icon: const Icon(Icons.volume_up_rounded),
-                                      onPressed: () => ref.read(ttsServiceProvider).speak(v.reading),
-                                    ),
                                   ],
-                                ),
-                                if (expanded && v.exampleJa != null) ...[
-                                  const SizedBox(height: 10),
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      color: AppTheme.primaryIndigo.withValues(alpha: 0.05),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(v.exampleJa!,
-                                                  style: const TextStyle(fontWeight: FontWeight.w700)),
-                                            ),
-                                            IconButton(
-                                              icon: const Icon(Icons.volume_up_outlined, size: 18),
-                                              onPressed: () => ref.read(ttsServiceProvider).speak(v.exampleJa!),
-                                            ),
-                                          ],
-                                        ),
-                                        if (v.exampleVi != null)
-                                          Text(v.exampleVi!, style: Theme.of(context).textTheme.bodySmall),
-                                      ],
-                                    ),
-                                  ),
                                 ],
-                              ],
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  )
-                : FutureBuilder<List<KanjiItem>>(
-                    future: db.getKanjis(search: _search),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      final items = snapshot.data ?? const [];
-                      if (items.isEmpty) {
-                        return const Center(child: Text('Không tìm thấy Kanji phù hợp.'));
-                      }
-                      return GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 10,
-                          crossAxisSpacing: 10,
-                          childAspectRatio: 0.85,
-                        ),
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final k = items[index];
-                          return PremiumSurfaceCard(
-                            radius: 18,
-                            padding: const EdgeInsets.all(10),
-                            onTap: () => showKanjiDetailSheet(context, ref, k),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      k.jlptLevel,
-                                      style: const TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w800,
-                                        color: AppTheme.primaryIndigo,
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    )
+                  : FutureBuilder<List<KanjiItem>>(
+                      future: db.getKanjis(search: _search, topic: _selectedKanjiTopic),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        final items = snapshot.data ?? const [];
+                        if (items.isEmpty) {
+                          return const Center(child: Text('Không tìm thấy Kanji phù hợp.'));
+                        }
+                        return GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10,
+                            childAspectRatio: 0.85,
+                          ),
+                          itemCount: items.length,
+                          itemBuilder: (context, index) {
+                            final k = items[index];
+                            return PremiumSurfaceCard(
+                              radius: 18,
+                              padding: const EdgeInsets.all(10),
+                              onTap: () => showKanjiDetailSheet(context, ref, k, playlist: items),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        k.jlptLevel,
+                                        style: const TextStyle(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: AppTheme.primaryIndigo,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${k.strokeCount}画',
+                                        style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+                                      ),
+                                    ],
+                                  ),
+                                  Expanded(
+                                    child: Center(
+                                      child: Text(
+                                        k.character,
+                                        style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
                                       ),
                                     ),
-                                    Text(
-                                      '${k.strokeCount}画',
-                                      style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
-                                    ),
-                                  ],
-                                ),
-                                Expanded(
-                                  child: Center(
-                                    child: Text(
-                                      k.character,
-                                      style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
-                                    ),
                                   ),
-                                ),
-                                Text(
-                                  k.hanViet,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppTheme.sakuraAccent,
+                                  Text(
+                                    k.hanViet,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppTheme.sakuraAccent,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  k.meaningVi,
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      );
-                    },
-                  ),
-          ),
+                                  Text(
+                                    k.meaningVi,
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+            ),
+          ],
         ],
       ),
     );
@@ -354,6 +576,20 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
       selected: selected,
       selectedColor: AppTheme.primaryIndigo,
       onSelected: (_) => setState(() => _selectedLesson = lesson),
+    );
+  }
+
+  Widget _kanjiTopicChip(String? topic, String label) {
+    final selected = _selectedKanjiTopic == topic;
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: TextStyle(color: selected ? Colors.white : null, fontWeight: FontWeight.w700),
+      ),
+      showCheckmark: false,
+      selected: selected,
+      selectedColor: AppTheme.primaryIndigo,
+      onSelected: (_) => setState(() => _selectedKanjiTopic = topic),
     );
   }
 }

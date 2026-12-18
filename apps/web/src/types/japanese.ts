@@ -3,7 +3,7 @@ export interface KanaItem {
   char: string;
   romaji: string;
   type: 'hiragana' | 'katakana';
-  category: 'seion' | 'dakuon' | 'handakuon';
+  category: 'seion' | 'dakuon' | 'handakuon' | 'yoon';
   row_group: string;
   stroke_count: number;
   mnemonic?: string;
@@ -27,6 +27,7 @@ export interface KanjiItem {
   stroke_count: number;
   radical?: string;
   jlpt_level: string;
+  topic?: string;
   mnemonic_vi?: string;
   examples: KanjiExample[];
 }
@@ -51,17 +52,37 @@ export interface GrammarExample {
   ja: string;
   furigana: string;
   vi: string;
+  chunks?: string[];
 }
 
 export interface GrammarItem {
   id: string;
   lesson_number: number;
+  topic?: string;
   pattern: string;
   title_vi: string;
   formation: string;
   explanation_vi: string;
   jlpt_level: string;
   examples: GrammarExample[];
+}
+
+export interface DialogueLine {
+  speaker: string;
+  ja: string;
+  furigana: string;
+  vi: string;
+}
+
+export interface DialogueItem {
+  id: string;
+  lesson_number: number;
+  topic: string;
+  title_vi: string;
+  context_vi: string;
+  jlpt_level: string;
+  key_pattern: string;
+  lines: DialogueLine[];
 }
 
 export type SrsItemType = 'vocab' | 'kanji' | 'kana' | 'grammar';

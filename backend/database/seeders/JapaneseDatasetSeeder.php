@@ -65,6 +65,7 @@ class JapaneseDatasetSeeder extends Seeder
                     'stroke_count' => $row['stroke_count'] ?? 1,
                     'radical' => $row['radical'] ?? null,
                     'jlpt_level' => $row['jlpt_level'] ?? 'N5',
+                    'topic' => $row['topic'] ?? null,
                     'mnemonic_vi' => $row['mnemonic_vi'] ?? null,
                     'examples' => $row['examples'] ?? [],
                     'sort_order' => $index + 1,
@@ -104,6 +105,7 @@ class JapaneseDatasetSeeder extends Seeder
                 ['id' => $row['id']],
                 [
                     'lesson_number' => $row['lesson_number'] ?? 1,
+                    'topic' => $row['topic'] ?? null,
                     'pattern' => $row['pattern'],
                     'title_vi' => $row['title_vi'],
                     'formation' => $row['formation'],

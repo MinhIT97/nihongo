@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nihongo_flow/core/srs/fsrs_scheduler.dart';
 import 'package:nihongo_flow/data/local/app_database.dart';
+import 'package:nihongo_flow/data/models/dialogue_item.dart';
+import 'package:nihongo_flow/data/models/grammar_item.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -75,6 +77,19 @@ void main() {
             'kun_yomi': ['ひ'],
             'stroke_count': 4,
             'jlpt_level': 'N5',
+            'topic': 'Thời gian & Lịch',
+            'examples': [],
+          },
+          {
+            'id': 'kanji_2',
+            'character': '一',
+            'han_viet': 'NHẤT',
+            'meaning_vi': 'Số một',
+            'on_yomi': ['イチ'],
+            'kun_yomi': ['ひと'],
+            'stroke_count': 1,
+            'jlpt_level': 'N5',
+            'topic': 'Số đếm & Tiền tệ',
             'examples': [],
           },
         ],
@@ -96,10 +111,22 @@ void main() {
           {
             'id': 'gram_1',
             'lesson_number': 1,
+            'topic': 'Giới thiệu & Khẳng định',
             'pattern': 'N1 は N2 です',
             'title_vi': 'N1 là N2',
             'formation': 'N1 + は + N2 + です',
             'explanation_vi': 'Câu khẳng định lịch sự',
+            'jlpt_level': 'N5',
+            'examples': [],
+          },
+          {
+            'id': 'gram_2',
+            'lesson_number': 2,
+            'topic': 'Chỉ thị & Sở hữu',
+            'pattern': 'これ / それ / あれ',
+            'title_vi': 'Đại từ chỉ thị vật',
+            'formation': 'これ + は + N + です',
+            'explanation_vi': 'Chỉ vật gần người nói/nghe',
             'jlpt_level': 'N5',
             'examples': [],
           },
@@ -138,6 +165,79 @@ void main() {
       );
       final afterSync = await db.getDashboardSummary();
       expect(afterSync.unsyncedChanges, 0);
+    });
+
+    test('filters kanjis, grammars, study queue, and computes topic summaries', () async {
+      final filteredKanjis = await db.getKanjis(topic: 'Thời gian & Lịch');
+      expect(filteredKanjis.map((k) => k.id), ['kanji_1']);
+
+      final filteredGrammars = await db.getGrammars(topic: 'Chỉ thị & Sở hữu');
+      expect(filteredGrammars.map((g) => g.id), ['gram_2']);
+
+      final kanjiQueue = await db.getStudyQueue(
+        itemType: 'kanji',
+        topic: 'Số đếm & Tiền tệ',
+      );
+      expect(kanjiQueue.length, 1);
+      expect(kanjiQueue.first.itemId, 'kanji_2');
+
+      await db.recordReview(
+        itemType: kanjiQueue.first.itemType,
+        itemId: kanjiQueue.first.itemId,
+        currentState: kanjiQueue.first.scheduleState,
+        rating: SrsRating.good,
+      );
+
+      final summaries = await db.getTopicSummaries('kanji');
+      expect(summaries.length, 2);
+      final numSummary = summaries.firstWhere(
+        (s) => s.topic == 'Số đếm & Tiền tệ',
+      );
+      expect(numSummary.totalCount, 1);
+      expect(numSummary.startedCount, 1);
+    });
+
+    test('tracks weak cards and computes XP, rank, and unlocked Hanko badges', () async {
+      final vocabQueue = await db.getStudyQueue(itemType: 'vocab');
+      expect(vocabQueue.length, 1);
+
+      await db.recordReview(
+        itemType: vocabQueue.first.itemType,
+        itemId: vocabQueue.first.itemId,
+        currentState: vocabQueue.first.scheduleState,
+        rating: SrsRating.again,
+      );
+
+      final summary = await db.getDashboardSummary();
+      expect(summary.weakCount, 1);
+
+      final weakQueue = await db.getWeakStudyQueue();
+      expect(weakQueue.map((q) => q.itemId), ['voc_1']);
+
+      final gamification = await db.getGamificationSnapshot(bonusXp: 210);
+      expect(gamification.totalXp, 215); // 5 XP from lapsed review + 210 bonus XP
+      expect(gamification.rank.title, 'Hạ nhẫn');
+      final firstStep = gamification.badges.firstWhere((b) => b.id == 'first_step');
+      final topicOne = gamification.badges.firstWhere((b) => b.id == 'topic_1');
+      expect(firstStep.unlocked, isTrue);
+      expect(topicOne.unlocked, isTrue);
+    });
+
+    test('loads all 12 Mini Kaiwa dialogues from bundled assets and splits grammar chunks', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final dialogues = await DialogueItem.loadFromAssets();
+      expect(dialogues.length, 12);
+      for (final d in dialogues) {
+        expect(d.lines.length, greaterThanOrEqualTo(4));
+      }
+
+      const example = GrammarExample(
+        ja: '私はミンです。',
+        furigana: 'わたしはミンです。',
+        vi: 'Tôi là Minh.',
+        chunks: ['私は', 'ミン', 'です。'],
+      );
+      expect(example.resolvedChunks(), ['私は', 'ミン', 'です。']);
     });
   });
 }

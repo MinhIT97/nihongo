@@ -3,7 +3,7 @@ import { BookOpen, Cloud, Home, Languages, Layers } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AccountSyncPage } from './pages/AccountSyncPage';
 import { DashboardPage, type NavTab } from './pages/DashboardPage';
-import { GrammarQuizPage } from './pages/GrammarQuizPage';
+import { GrammarQuizPage, type QuizMode } from './pages/GrammarQuizPage';
 import { KanaPage } from './pages/KanaPage';
 import { PasswordResetPage } from './pages/PasswordResetPage';
 import { StudyPage } from './pages/StudyPage';
@@ -19,8 +19,8 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ 
 const AppShell: React.FC = () => {
   const { settings, summary } = useApp();
   const [tab, setTab] = useState<NavTab>('dashboard');
-  const [studySessionType, setStudySessionType] = useState<'vocab' | 'kanji' | null>(null);
-  const [openQuiz, setOpenQuiz] = useState(false);
+  const [studySessionType, setStudySessionType] = useState<'vocab' | 'kanji' | 'weak' | null>(null);
+  const [openQuiz, setOpenQuiz] = useState<QuizMode | null>(null);
 
   return (
     <div className="min-h-screen bg-[#F6F3EC] text-[#14213D]">
@@ -45,7 +45,7 @@ const AppShell: React.FC = () => {
                     key={item.id}
                     onClick={() => {
                       setStudySessionType(null);
-                      setOpenQuiz(false);
+                      setOpenQuiz(null);
                       setTab(item.id);
                     }}
                     className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition ${
@@ -115,8 +115,8 @@ const AppShell: React.FC = () => {
                 setStudySessionType(type);
                 setTab('study');
               }}
-              onOpenQuiz={() => {
-                setOpenQuiz(true);
+              onOpenQuiz={(mode = 'vocab') => {
+                setOpenQuiz(mode);
                 setTab('grammar');
               }}
             />
@@ -130,8 +130,8 @@ const AppShell: React.FC = () => {
           )}
           {tab === 'grammar' && (
             <GrammarQuizPage
-              initialQuizOpen={openQuiz}
-              onClearQuizOpen={() => setOpenQuiz(false)}
+              initialQuizMode={openQuiz}
+              onClearQuizOpen={() => setOpenQuiz(null)}
             />
           )}
           {tab === 'sync' && <AccountSyncPage />}
@@ -149,7 +149,7 @@ const AppShell: React.FC = () => {
                 key={item.id}
                 onClick={() => {
                   setStudySessionType(null);
-                  setOpenQuiz(false);
+                  setOpenQuiz(null);
                   setTab(item.id);
                 }}
                 className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl py-2 text-[10px] font-bold transition ${

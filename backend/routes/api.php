@@ -12,6 +12,12 @@ Route::prefix('v1')->group(function (): void {
         'timestamp' => now()->toIso8601String(),
     ]));
 
+    Route::get('/app/version', fn () => response()->json([
+        'latest_version' => '1.2.0',
+        'min_version' => '1.0.0',
+        'dataset_version' => '2026.12.18-n5-full',
+    ]));
+
     // Auth
     Route::get('/auth/providers', [AuthController::class, 'providers']);
     Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:5,1');

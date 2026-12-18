@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/api_config.dart';
+import '../../core/gamification/gamification_engine.dart';
 import '../../core/services/tts_service.dart';
 import '../../core/srs/fsrs_scheduler.dart';
 import '../../data/local/app_database.dart';
@@ -74,6 +75,7 @@ final dashboardSummaryProvider = FutureProvider<StudyDashboardSummary>((
       totalGrammar: localSummary.totalGrammar,
       dueVocabCount: localSummary.dueVocabCount,
       dueKanjiCount: localSummary.dueKanjiCount,
+      weakCount: localSummary.weakCount,
       newVocabAvailable: localSummary.newVocabAvailable,
       masteredCount: localSummary.masteredCount,
       todayReviews:
@@ -91,6 +93,16 @@ final dashboardSummaryProvider = FutureProvider<StudyDashboardSummary>((
   }
 });
 
+final gamificationProvider = FutureProvider<GamificationSnapshot>((ref) async {
+  final summary = await ref.watch(dashboardSummaryProvider.future);
+  final bonusXp = ref.watch(appSettingsProvider.select((s) => s.bonusXp));
+  return ref.read(appDatabaseProvider).getGamificationSnapshot(
+        bonusXp: bonusXp,
+        streakOverride: summary.streakDays,
+        masteredOverride: summary.masteredCount,
+      );
+});
+
 class AppSettingsState {
   const AppSettingsState({
     required this.apiBaseUrl,
@@ -98,6 +110,7 @@ class AppSettingsState {
     required this.showFurigana,
     required this.showRomaji,
     required this.darkMode,
+    this.bonusXp = 0,
     this.token,
     this.user,
     this.lastSyncedAt,
@@ -109,6 +122,7 @@ class AppSettingsState {
   final bool showFurigana;
   final bool showRomaji;
   final bool darkMode;
+  final int bonusXp;
   final String? token;
   final AuthUser? user;
   final String? lastSyncedAt;
@@ -122,6 +136,7 @@ class AppSettingsState {
     bool? showFurigana,
     bool? showRomaji,
     bool? darkMode,
+    int? bonusXp,
     String? token,
     AuthUser? user,
     String? lastSyncedAt,
@@ -134,6 +149,7 @@ class AppSettingsState {
       showFurigana: showFurigana ?? this.showFurigana,
       showRomaji: showRomaji ?? this.showRomaji,
       darkMode: darkMode ?? this.darkMode,
+      bonusXp: bonusXp ?? this.bonusXp,
       token: clearAuth ? null : (token ?? this.token),
       user: clearAuth ? null : (user ?? this.user),
       lastSyncedAt: clearAuth ? null : (lastSyncedAt ?? this.lastSyncedAt),
@@ -149,6 +165,7 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   static const _kFurigana = 'show_furigana';
   static const _kRomaji = 'show_romaji';
   static const _kDarkMode = 'dark_mode';
+  static const _kBonusXp = 'bonus_xp';
   static const _kToken = 'auth_token';
   static const _kUser = 'auth_user';
   static const _kLastSync = 'last_synced_at';
@@ -197,6 +214,7 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
       showFurigana: prefs.getBool(_kFurigana) ?? true,
       showRomaji: prefs.getBool(_kRomaji) ?? true,
       darkMode: prefs.getBool(_kDarkMode) ?? false,
+      bonusXp: prefs.getInt(_kBonusXp) ?? 0,
       token: token,
       user: savedUser,
       lastSyncedAt: prefs.getString(_kLastSync),
@@ -256,6 +274,14 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kRomaji, value);
     state = state.copyWith(showRomaji: value);
+  }
+
+  Future<void> addBonusXp(int delta) async {
+    if (delta <= 0) return;
+    final prefs = await SharedPreferences.getInstance();
+    final next = state.bonusXp + delta;
+    await prefs.setInt(_kBonusXp, next);
+    state = state.copyWith(bonusXp: next);
   }
 
   Future<void> toggleDarkMode(bool value) async {
@@ -403,6 +429,7 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
             'cards': cards.skip(index * 200).take(200).toList(),
             'review_logs': logs.skip(index * 300).take(300).toList(),
             'daily_stats': stats.skip(index * 90).take(90).toList(),
+            if (index == 0) 'bonus_xp': state.bonusXp,
           };
           lastResponse = await api.syncSrs(
             baseUrl: state.apiBaseUrl,
@@ -421,8 +448,9 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
               ((accepted['daily_stats'] as num?)?.toInt() ?? 0);
         }
 
-        if (lastResponse == null)
+        if (lastResponse == null) {
           throw ApiException('Không nhận được phản hồi đồng bộ.');
+        }
         return {...lastResponse, 'accepted': totals};
       })();
     } on ApiException catch (exception) {
@@ -440,9 +468,15 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     final serverTime =
         response['server_time'] as String? ??
         DateTime.now().toUtc().toIso8601String();
+    final serverBonusXp = (response['bonus_xp'] as num?)?.toInt();
+    final syncedBonusXp =
+        serverBonusXp != null && serverBonusXp > state.bonusXp
+            ? serverBonusXp
+            : state.bonusXp;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kLastSync, serverTime);
-    state = state.copyWith(lastSyncedAt: serverTime);
+    await prefs.setInt(_kBonusXp, syncedBonusXp);
+    state = state.copyWith(lastSyncedAt: serverTime, bonusXp: syncedBonusXp);
     ref.invalidate(dashboardSummaryProvider);
 
     final accepted = response['accepted'] as Map<String, dynamic>? ?? const {};

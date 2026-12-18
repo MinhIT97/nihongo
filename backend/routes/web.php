@@ -1,15 +1,21 @@
 <?php
 
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 Route::get('/', function () {
     return response()->json(['status' => 'ok']);
 });
 
-Route::get('/reset-password/{token}', fn (string $token) => response()->noContent())
-    ->name('password.reset');
-
 if (app()->isLocal()) {
+    $statelessWeb = [
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ];
+
     Route::get('/apk', function () {
         $apkPath = public_path('downloads/nihongo-flow.apk');
         $exists = file_exists($apkPath);
@@ -31,14 +37,14 @@ if (app()->isLocal()) {
 <body>
   <div class="card">
     <h2>Nihongo Flow (Android)</h2>
-    <p>File cài đặt debug APK ({$sizeMb} MB)</p>
+    <p>File cài đặt APK ({$sizeMb} MB)</p>
     <a class="btn" href="/download-apk">Tải file APK về điện thoại</a>
   </div>
 </body>
 </html>
 HTML
         );
-    });
+    })->withoutMiddleware($statelessWeb);
 
     Route::get('/download-apk', function () {
         $path = public_path('downloads/nihongo-flow.apk');
@@ -47,5 +53,5 @@ HTML
         return response()->download($path, 'nihongo-flow.apk', [
             'Content-Type' => 'application/vnd.android.package-archive',
         ]);
-    });
+    })->withoutMiddleware($statelessWeb);
 }

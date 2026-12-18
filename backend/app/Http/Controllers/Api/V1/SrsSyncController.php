@@ -66,6 +66,7 @@ class SrsSyncController extends Controller
             'daily_stats.*.correct_count' => ['sometimes', 'integer', 'min:0'],
             'daily_stats.*.study_seconds' => ['sometimes', 'integer', 'min:0'],
             'daily_stats.*.client_updated_at' => ['nullable', 'date'],
+            'bonus_xp' => ['sometimes', 'integer', 'min:0', 'max:10000000'],
         ]);
 
         $user = $request->user();
@@ -159,6 +160,13 @@ class SrsSyncController extends Controller
                 );
                 $acceptedStats++;
             }
+
+            if (isset($validated['bonus_xp'])) {
+                $incomingXp = (int) $validated['bonus_xp'];
+                if ($incomingXp > (int) ($user->bonus_xp ?? 0)) {
+                    $user->forceFill(['bonus_xp' => $incomingXp])->save();
+                }
+            }
         });
 
         $cardsQuery = UserSrsCard::where('user_id', $user->id);
@@ -172,6 +180,8 @@ class SrsSyncController extends Controller
 
         return response()->json([
             'server_time' => now()->toIso8601String(),
+            'bonus_xp' => (int) ($user->fresh()->bonus_xp ?? 0),
+            'streak_freeze_count' => (int) ($user->fresh()->streak_freeze_count ?? 1),
             'accepted' => [
                 'cards' => $acceptedCards,
                 'review_logs' => $acceptedLogs,
@@ -222,7 +232,8 @@ class SrsSyncController extends Controller
             ->get();
 
         foreach ($reviewCounts as $reviewCount) {
-            $countsByDate[Carbon::parse($reviewCount->study_date)->toDateString()] = (int) $reviewCount->reviews_count;
+            $dateKey = Carbon::parse($reviewCount->study_date)->toDateString();
+            $countsByDate[$dateKey] = max($countsByDate[$dateKey] ?? 0, (int) $reviewCount->reviews_count);
         }
 
         $streakDays = $this->calculateStreak($countsByDate, $today);
@@ -242,6 +253,8 @@ class SrsSyncController extends Controller
             'mastered_count' => $masteredCount,
             'today_reviews' => $countsByDate[$today->toDateString()] ?? 0,
             'streak_days' => $streakDays,
+            'bonus_xp' => (int) ($user->bonus_xp ?? 0),
+            'streak_freeze_count' => (int) ($user->streak_freeze_count ?? 1),
             'recent_days' => $recentDays,
         ]);
     }

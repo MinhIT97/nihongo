@@ -5,8 +5,14 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/premium_widgets.dart';
 import '../../data/models/kanji_item.dart';
 import '../providers/app_providers.dart';
+import 'kanji_practice_canvas.dart';
 
-void showKanjiDetailSheet(BuildContext context, WidgetRef ref, KanjiItem kanji) {
+void showKanjiDetailSheet(
+  BuildContext context,
+  WidgetRef ref,
+  KanjiItem kanji, {
+  List<KanjiItem>? playlist,
+}) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -67,7 +73,38 @@ void showKanjiDetailSheet(BuildContext context, WidgetRef ref, KanjiItem kanji) 
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.sakuraAccent,
+                      ),
+                      onPressed: () {
+                        final list = playlist != null && playlist.isNotEmpty
+                            ? playlist
+                            : [kanji];
+                        final idx = list
+                            .indexWhere((element) => element.id == kanji.id)
+                            .clamp(0, list.length - 1);
+                        Navigator.of(ctx).pop();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => KanjiPracticeCanvasScreen(
+                              items: list,
+                              initialIndex: idx,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.brush_rounded, size: 18),
+                      label: const Text('Tập viết nét Kanji'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               if (kanji.onYomi.isNotEmpty || kanji.kunYomi.isNotEmpty)
                 PremiumSurfaceCard(
                   radius: 16,

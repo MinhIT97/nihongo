@@ -8,7 +8,7 @@ import type { KanaItem } from '../types/japanese';
 export const KanaPage: React.FC = () => {
   const { content, settings } = useApp();
   const [kanaType, setKanaType] = useState<'hiragana' | 'katakana'>('hiragana');
-  const [category, setCategory] = useState<'seion' | 'dakuon' | 'handakuon'>('seion');
+  const [category, setCategory] = useState<'seion' | 'dakuon' | 'handakuon' | 'yoon'>('seion');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [quizOpen, setQuizOpen] = useState(false);
 
@@ -62,6 +62,7 @@ export const KanaPage: React.FC = () => {
             { id: 'seion', label: 'Cơ bản (Seion)' },
             { id: 'dakuon', label: 'Âm đục (Dakuon)' },
             { id: 'handakuon', label: 'Âm bán đục' },
+            { id: 'yoon', label: 'Âm ghép (Yoon)' },
           ].map((c) => (
             <button
               key={c.id}
@@ -92,7 +93,13 @@ export const KanaPage: React.FC = () => {
             }}
             className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-[#EAE3D5] bg-white py-4 shadow-xs transition hover:-translate-y-0.5 hover:border-[#D94E41]/50 hover:shadow-md active:scale-95"
           >
-            <span className="font-jp text-3xl font-extrabold text-[#14213D]">{item.char}</span>
+            <span
+              className={`font-jp font-extrabold text-[#14213D] ${
+                item.char.length > 1 ? 'text-xl sm:text-2xl' : 'text-3xl'
+              }`}
+            >
+              {item.char}
+            </span>
             {settings.showRomaji && (
               <span className="mt-1 text-xs font-extrabold text-[#D94E41]">{item.romaji}</span>
             )}

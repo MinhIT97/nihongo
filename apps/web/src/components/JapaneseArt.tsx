@@ -128,3 +128,63 @@ export const WeeklyStreakStrip: React.FC<{ countsByDate: Record<string, number> 
     </div>
   );
 };
+
+export const ActivityHeatmap12Weeks: React.FC<{ countsByDate: Record<string, number> }> = ({
+  countsByDate,
+}) => {
+  const weeks = React.useMemo(() => {
+    const end = new Date();
+    const cols: Array<Array<{ key: string; count: number }>> = [];
+    const totalDays = 84; // 12 weeks * 7 days
+    const start = new Date(end);
+    start.setDate(end.getDate() - (totalDays - 1));
+
+    for (let w = 0; w < 12; w++) {
+      const col: Array<{ key: string; count: number }> = [];
+      for (let d = 0; d < 7; d++) {
+        const dt = new Date(start);
+        dt.setDate(start.getDate() + w * 7 + d);
+        const key = formatLocalDate(dt);
+        col.push({ key, count: countsByDate[key] ?? 0 });
+      }
+      cols.push(col);
+    }
+    return cols;
+  }, [countsByDate]);
+
+  const tileColor = (count: number) => {
+    if (count <= 0) return 'bg-[#14213D]/6';
+    if (count < 6) return 'bg-[#237A57]/30';
+    if (count < 16) return 'bg-[#237A57]/65';
+    return 'bg-[#237A57]';
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="grid grid-cols-12 gap-1.5">
+        {weeks.map((col, wIdx) => (
+          <div key={wIdx} className="grid gap-1.5">
+            {col.map((cell) => (
+              <div
+                key={cell.key}
+                title={`${cell.key}: ${cell.count} lượt ôn`}
+                className={`aspect-square w-full rounded-[4px] ${tileColor(cell.count)}`}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-between text-[10px] font-bold text-[#647084]">
+        <span>12 tuần gần nhất</span>
+        <div className="flex items-center gap-1">
+          <span>Ít</span>
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-[#14213D]/6" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-[#237A57]/30" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-[#237A57]/65" />
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-[#237A57]" />
+          <span>Nhiều</span>
+        </div>
+      </div>
+    </div>
+  );
+};

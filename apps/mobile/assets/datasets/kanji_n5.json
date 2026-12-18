@@ -1,50 +1,3188 @@
 [
-  {"id":"kanji_1","character":"一","han_viet":"NHẤT","meaning_vi":"Một","on_yomi":["イチ","イツ"],"kun_yomi":["ひと-つ"],"stroke_count":1,"radical":"一","jlpt_level":"N5","mnemonic_vi":"Một nét ngang duy nhất tượng trưng cho số 1.","examples":[{"word":"一つ","reading":"ひとつ","meaning_vi":"Một cái"},{"word":"一日","reading":"ついたち","meaning_vi":"Ngày mùng 1"}]},
-  {"id":"kanji_2","character":"二","han_viet":"NHỊ","meaning_vi":"Hai","on_yomi":["ニ"],"kun_yomi":["ふた-つ"],"stroke_count":2,"radical":"二","jlpt_level":"N5","mnemonic_vi":"Hai nét ngang song song tượng trưng cho số 2.","examples":[{"word":"二つ","reading":"ふたつ","meaning_vi":"Hai cái"},{"word":"二月","reading":"にがつ","meaning_vi":"Tháng 2"}]},
-  {"id":"kanji_3","character":"三","han_viet":"TAM","meaning_vi":"Ba","on_yomi":["サン"],"kun_yomi":["みっ-つ"],"stroke_count":3,"radical":"一","jlpt_level":"N5","mnemonic_vi":"Ba nét ngang tượng trưng cho số 3.","examples":[{"word":"三つ","reading":"みっつ","meaning_vi":"Ba cái"},{"word":"三月","reading":"さんがつ","meaning_vi":"Tháng 3"}]},
-  {"id":"kanji_4","character":"四","han_viet":"TỨ","meaning_vi":"Bốn","on_yomi":["シ"],"kun_yomi":["よっ-つ","よん"],"stroke_count":5,"radical":"囗","jlpt_level":"N5","mnemonic_vi":"Khung vuông có 4 góc bao quanh 2 nét bên trong.","examples":[{"word":"四つ","reading":"よっつ","meaning_vi":"Bốn cái"},{"word":"四月","reading":"しがつ","meaning_vi":"Tháng 4"}]},
-  {"id":"kanji_5","character":"五","han_viet":"NGŨ","meaning_vi":"Năm","on_yomi":["ゴ"],"kun_yomi":["いつ-つ"],"stroke_count":4,"radical":"二","jlpt_level":"N5","mnemonic_vi":"Gồm 4 nét đan xen tạo thành số 5.","examples":[{"word":"五つ","reading":"いつつ","meaning_vi":"Năm cái"},{"word":"五月","reading":"ごがつ","meaning_vi":"Tháng 5"}]},
-  {"id":"kanji_6","character":"六","han_viet":"LỤC","meaning_vi":"Sáu","on_yomi":["ロク"],"kun_yomi":["むっ-つ"],"stroke_count":4,"radical":"八","jlpt_level":"N5","mnemonic_vi":"Đầu đội nón, hai chân bước đi.","examples":[{"word":"六つ","reading":"むっつ","meaning_vi":"Sáu cái"},{"word":"六月","reading":"ろくがつ","meaning_vi":"Tháng 6"}]},
-  {"id":"kanji_7","character":"七","han_viet":"THẤT","meaning_vi":"Bảy","on_yomi":["シチ"],"kun_yomi":["なな-つ"],"stroke_count":2,"radical":"一","jlpt_level":"N5","mnemonic_vi":"Giống số 7 lộn ngược.","examples":[{"word":"七つ","reading":"ななつ","meaning_vi":"Bảy cái"},{"word":"七月","reading":"しちがつ","meaning_vi":"Tháng 7"}]},
-  {"id":"kanji_8","character":"八","han_viet":"BÁT","meaning_vi":"Tám","on_yomi":["ハチ"],"kun_yomi":["やっ-つ"],"stroke_count":2,"radical":"八","jlpt_level":"N5","mnemonic_vi":"Hai nét tách ra hai bên như mái nhà mở rộng.","examples":[{"word":"八つ","reading":"やっつ","meaning_vi":"Tám cái"},{"word":"八月","reading":"はちがつ","meaning_vi":"Tháng 8"}]},
-  {"id":"kanji_9","character":"九","han_viet":"CỬU","meaning_vi":"Chín","on_yomi":["キュウ","ク"],"kun_yomi":["ここの-つ"],"stroke_count":2,"radical":"乙","jlpt_level":"N5","mnemonic_vi":"Chữ Hán biến thể giống số 9 uốn móc.","examples":[{"word":"九つ","reading":"ここのつ","meaning_vi":"Chín cái"},{"word":"九月","reading":"くがつ","meaning_vi":"Tháng 9"}]},
-  {"id":"kanji_10","character":"十","han_viet":"THẬP","meaning_vi":"Mười","on_yomi":["ジュウ"],"kun_yomi":["とお"],"stroke_count":2,"radical":"十","jlpt_level":"N5","mnemonic_vi":"Hình chữ thập (+) tượng trưng cho số 10.","examples":[{"word":"十","reading":"じゅう","meaning_vi":"Số 10"},{"word":"十月","reading":"じゅうがつ","meaning_vi":"Tháng 10"}]},
-  {"id":"kanji_11","character":"百","han_viet":"BÁCH","meaning_vi":"Một trăm","on_yomi":["ヒャク"],"kun_yomi":[],"stroke_count":6,"radical":"白","jlpt_level":"N5","mnemonic_vi":"Chữ 一 (nhất) nằm trên chữ 白 (bạch - trắng).","examples":[{"word":"百円","reading":"ひゃくえん","meaning_vi":"100 Yên"},{"word":"三百","reading":"さんびゃく","meaning_vi":"300"}]},
-  {"id":"kanji_12","character":"千","han_viet":"THIÊN","meaning_vi":"Một nghìn","on_yomi":["セン"],"kun_yomi":["ち"],"stroke_count":3,"radical":"十","jlpt_level":"N5","mnemonic_vi":"Chữ 十 có thêm nét phẩy trên đầu.","examples":[{"word":"千円","reading":"せんえん","meaning_vi":"1.000 Yên"},{"word":"三千","reading":"さんぜん","meaning_vi":"3.000"}]},
-  {"id":"kanji_13","character":"万","han_viet":"VẠN","meaning_vi":"Mười nghìn","on_yomi":["マン","バン"],"kun_yomi":[],"stroke_count":3,"radical":"一","jlpt_level":"N5","mnemonic_vi":"Đơn vị đếm 10.000 đặc trưng trong tiếng Nhật.","examples":[{"word":"一万","reading":"いちまん","meaning_vi":"10.000"},{"word":"万年筆","reading":"まんねんひつ","meaning_vi":"Bút máy"}]},
-  {"id":"kanji_14","character":"日","han_viet":"NHẬT","meaning_vi":"Ngày / Mặt trời","on_yomi":["ニチ","ジツ"],"kun_yomi":["ひ","か"],"stroke_count":4,"radical":"日","jlpt_level":"N5","mnemonic_vi":"Hình mặt trời vuông có một chấm ở giữa.","examples":[{"word":"日本","reading":"にほん","meaning_vi":"Nhật Bản"},{"word":"毎日","reading":"まいにち","meaning_vi":"Mỗi ngày"}]},
-  {"id":"kanji_15","character":"月","han_viet":"NGUYỆT","meaning_vi":"Tháng / Mặt trăng","on_yomi":["ゲツ","ガツ"],"kun_yomi":["つき"],"stroke_count":4,"radical":"月","jlpt_level":"N5","mnemonic_vi":"Hình vầng trăng khuyết có 2 nét ngang.","examples":[{"word":"月曜日","reading":"げつようび","meaning_vi":"Thứ Hai"},{"word":"一月","reading":"いちがつ","meaning_vi":"Tháng 1"}]},
-  {"id":"kanji_16","character":"火","han_viet":"HỎA","meaning_vi":"Lửa","on_yomi":["カ"],"kun_yomi":["ひ"],"stroke_count":4,"radical":"火","jlpt_level":"N5","mnemonic_vi":"Hình người dang tay chạy khỏi ngọn lửa cháy.","examples":[{"word":"火曜日","reading":"かようび","meaning_vi":"Thứ Ba"},{"word":"火事","reading":"かじ","meaning_vi":"Hỏa hoạn"}]},
-  {"id":"kanji_17","character":"水","han_viet":"THỦY","meaning_vi":"Nước","on_yomi":["スイ"],"kun_yomi":["みず"],"stroke_count":4,"radical":"水","jlpt_level":"N5","mnemonic_vi":"Dòng suối chảy ở giữa với bọt nước bắn hai bên.","examples":[{"word":"水曜日","reading":"すいようび","meaning_vi":"Thứ Tư"},{"word":"お水","reading":"おみず","meaning_vi":"Nước uống"}]},
-  {"id":"kanji_18","character":"木","han_viet":"MỘC","meaning_vi":"Cây / Gỗ","on_yomi":["モク","ボク"],"kun_yomi":["き"],"stroke_count":4,"radical":"木","jlpt_level":"N5","mnemonic_vi":"Cái cây có thân thẳng, cành ngang và rễ tỏa hai bên.","examples":[{"word":"木曜日","reading":"もくようび","meaning_vi":"Thứ Năm"},{"word":"木","reading":"き","meaning_vi":"Cái cây"}]},
-  {"id":"kanji_19","character":"金","han_viet":"KIM","meaning_vi":"Vàng / Tiền","on_yomi":["キン","コン"],"kun_yomi":["かね"],"stroke_count":8,"radical":"金","jlpt_level":"N5","mnemonic_vi":"Mái nhà che phủ thỏi vàng lấp lánh dưới đất.","examples":[{"word":"金曜日","reading":"きんようび","meaning_vi":"Thứ Sáu"},{"word":"お金","reading":"おかね","meaning_vi":"Tiền bạc"}]},
-  {"id":"kanji_20","character":"土","han_viet":"THỔ","meaning_vi":"Đất","on_yomi":["ド","ト"],"kun_yomi":["つち"],"stroke_count":3,"radical":"土","jlpt_level":"N5","mnemonic_vi":"Cây thập giá cắm trên mặt đất.","examples":[{"word":"土曜日","reading":"どようび","meaning_vi":"Thứ Bảy"},{"word":"土","reading":"つち","meaning_vi":"Đất"}]},
-  {"id":"kanji_21","character":"人","han_viet":"NHÂN","meaning_vi":"Người","on_yomi":["ジン","ニン"],"kun_yomi":["ひと"],"stroke_count":2,"radical":"人","jlpt_level":"N5","mnemonic_vi":"Hình dáng người đang bước đi bằng hai chân.","examples":[{"word":"日本人","reading":"にほんじん","meaning_vi":"Người Nhật"},{"word":"一人","reading":"ひとり","meaning_vi":"Một người"}]},
-  {"id":"kanji_22","character":"子","han_viet":"TỬ","meaning_vi":"Con / Trẻ em","on_yomi":["シ","ス"],"kun_yomi":["こ"],"stroke_count":3,"radical":"子","jlpt_level":"N5","mnemonic_vi":"Hình em bé đang quấn tã và giơ hai tay.","examples":[{"word":"子供","reading":"こども","meaning_vi":"Trẻ em"},{"word":"女の子","reading":"おんなのこ","meaning_vi":"Bé gái"}]},
-  {"id":"kanji_23","character":"女","han_viet":"NỮ","meaning_vi":"Phụ nữ","on_yomi":["ジョ"],"kun_yomi":["おんな"],"stroke_count":3,"radical":"女","jlpt_level":"N5","mnemonic_vi":"Người phụ nữ ngồi quỳ duyên dáng.","examples":[{"word":"女の人","reading":"おんなのひと","meaning_vi":"Người phụ nữ"},{"word":"彼女","reading":"かのじょ","meaning_vi":"Bạn gái / Cô ấy"}]},
-  {"id":"kanji_24","character":"男","han_viet":"NAM","meaning_vi":"Đàn ông","on_yomi":["ダン","ナン"],"kun_yomi":["おとこ"],"stroke_count":7,"radical":"田","jlpt_level":"N5","mnemonic_vi":"Người có sức lực (力) làm việc trên ruộng (田).","examples":[{"word":"男の人","reading":"おとこのひと","meaning_vi":"Người đàn ông"},{"word":"男の子","reading":"おとこのこ","meaning_vi":"Bé trai"}]},
-  {"id":"kanji_25","character":"口","han_viet":"KHẨU","meaning_vi":"Miệng","on_yomi":["コウ"],"kun_yomi":["くち"],"stroke_count":3,"radical":"口","jlpt_level":"N5","mnemonic_vi":"Hình cái miệng đang mở rộng.","examples":[{"word":"入口","reading":"いりぐち","meaning_vi":"Lối vào"},{"word":"出口","reading":"でぐち","meaning_vi":"Lối ra"}]},
-  {"id":"kanji_26","character":"目","han_viet":"MỤC","meaning_vi":"Mắt","on_yomi":["モク"],"kun_yomi":["め"],"stroke_count":5,"radical":"目","jlpt_level":"N5","mnemonic_vi":"Con mắt dựng đứng với hai vạch con ngươi.","examples":[{"word":"目","reading":"め","meaning_vi":"Đôi mắt"},{"word":"一番目","reading":"いちばんめ","meaning_vi":"Thứ nhất"}]},
-  {"id":"kanji_27","character":"手","han_viet":"THỦ","meaning_vi":"Tay","on_yomi":["シュ"],"kun_yomi":["て"],"stroke_count":4,"radical":"手","jlpt_level":"N5","mnemonic_vi":"Bàn tay xòe 5 ngón.","examples":[{"word":"手紙","reading":"てがみ","meaning_vi":"Bức thư"},{"word":"上手","reading":"じょうず","meaning_vi":"Giỏi / Khéo"}]},
-  {"id":"kanji_28","character":"山","han_viet":"SƠN","meaning_vi":"Núi","on_yomi":["サン"],"kun_yomi":["やま"],"stroke_count":3,"radical":"山","jlpt_level":"N5","mnemonic_vi":"Ba ngọn núi nhô cao, đỉnh ở giữa cao nhất.","examples":[{"word":"山","reading":"やま","meaning_vi":"Ngọn núi"},{"word":"富士山","reading":"ふじさん","meaning_vi":"Núi Phú Sĩ"}]},
-  {"id":"kanji_29","character":"川","han_viet":"XUYÊN","meaning_vi":"Sông","on_yomi":["セン"],"kun_yomi":["かわ"],"stroke_count":3,"radical":"川","jlpt_level":"N5","mnemonic_vi":"Ba dòng nước chảy song song tạo thành con sông.","examples":[{"word":"川","reading":"かわ","meaning_vi":"Con sông"}]},
-  {"id":"kanji_30","character":"本","han_viet":"BẢN","meaning_vi":"Sách / Gốc","on_yomi":["ホン"],"kun_yomi":["もと"],"stroke_count":5,"radical":"木","jlpt_level":"N5","mnemonic_vi":"Cái cây (木) có vạch chỉ vào phần gốc rễ (一).","examples":[{"word":"本","reading":"ほん","meaning_vi":"Quyển sách"},{"word":"日本","reading":"にほん","meaning_vi":"Nhật Bản"}]},
-  {"id":"kanji_31","character":"学","han_viet":"HỌC","meaning_vi":"Học tập","on_yomi":["ガク"],"kun_yomi":["まな-ぶ"],"stroke_count":8,"radical":"子","jlpt_level":"N5","mnemonic_vi":"Đứa trẻ (子) ngồi học dưới mái trường sáng đèn.","examples":[{"word":"学生","reading":"がくせい","meaning_vi":"Học sinh / Sinh viên"},{"word":"大学","reading":"だいがく","meaning_vi":"Đại học"}]},
-  {"id":"kanji_32","character":"生","han_viet":"SINH","meaning_vi":"Sinh sống / Tươi","on_yomi":["セイ","ショウ"],"kun_yomi":["い-きる","う-まれる"],"stroke_count":5,"radical":"生","jlpt_level":"N5","mnemonic_vi":"Mầm cây nhú lên từ mặt đất tượng trưng cho sự sống.","examples":[{"word":"先生","reading":"せんせい","meaning_vi":"Giáo viên"},{"word":"誕生日","reading":"たんじょうび","meaning_vi":"Sinh nhật"}]},
-  {"id":"kanji_33","character":"先","han_viet":"TIÊN","meaning_vi":"Trước","on_yomi":["セン"],"kun_yomi":["さき"],"stroke_count":6,"radical":"儿","jlpt_level":"N5","mnemonic_vi":"Đôi chân bước đi về phía trước.","examples":[{"word":"先生","reading":"せんせい","meaning_vi":"Giáo viên"},{"word":"先週","reading":"せんしゅう","meaning_vi":"Tuần trước"}]},
-  {"id":"kanji_34","character":"名","han_viet":"DANH","meaning_vi":"Tên","on_yomi":["メイ","ミョウ"],"kun_yomi":["な"],"stroke_count":6,"radical":"口","jlpt_level":"N5","mnemonic_vi":"Buổi tối (夕) phải gọi tên bằng miệng (口) để nhận ra nhau.","examples":[{"word":"名前","reading":"なまえ","meaning_vi":"Tên"},{"word":"有名","reading":"ゆうめい","meaning_vi":"Nổi tiếng"}]},
-  {"id":"kanji_35","character":"国","han_viet":"QUỐC","meaning_vi":"Đất nước","on_yomi":["コク"],"kun_yomi":["くに"],"stroke_count":8,"radical":"囗","jlpt_level":"N5","mnemonic_vi":"Biên giới (囗) bảo vệ viên ngọc quý (玉) bên trong.","examples":[{"word":"国","reading":"くに","meaning_vi":"Đất nước"},{"word":"外国","reading":"がいこく","meaning_vi":"Nước ngoài"}]},
-  {"id":"kanji_36","character":"語","han_viet":"NGỮ","meaning_vi":"Ngôn ngữ","on_yomi":["ゴ"],"kun_yomi":["かた-る"],"stroke_count":14,"radical":"言","jlpt_level":"N5","mnemonic_vi":"Lời nói (言) và bản thân (吾) tạo thành ngôn ngữ.","examples":[{"word":"日本語","reading":"にほんご","meaning_vi":"Tiếng Nhật"},{"word":"英語","reading":"えいご","meaning_vi":"Tiếng Anh"}]},
-  {"id":"kanji_37","character":"時","han_viet":"THỜI","meaning_vi":"Thời gian / Giờ","on_yomi":["ジ"],"kun_yomi":["とき"],"stroke_count":10,"radical":"日","jlpt_level":"N5","mnemonic_vi":"Mặt trời (日) và ngôi chùa (寺) đo thời gian.","examples":[{"word":"時間","reading":"じかん","meaning_vi":"Thời gian"},{"word":"一時","reading":"いちじ","meaning_vi":"1 giờ"}]},
-  {"id":"kanji_38","character":"今","han_viet":"KIM","meaning_vi":"Bây giờ","on_yomi":["コン","キン"],"kun_yomi":["いま"],"stroke_count":4,"radical":"人","jlpt_level":"N5","mnemonic_vi":"Chiếc đồng hồ cát chỉ khoảnh khắc hiện tại.","examples":[{"word":"今","reading":"いま","meaning_vi":"Bây giờ"},{"word":"今日","reading":"きょう","meaning_vi":"Hôm nay"}]},
-  {"id":"kanji_39","character":"食","han_viet":"THỰC","meaning_vi":"Ăn","on_yomi":["ショク"],"kun_yomi":["た-べる"],"stroke_count":9,"radical":"食","jlpt_level":"N5","mnemonic_vi":"Mái nhà che bàn ăn thơm ngon.","examples":[{"word":"食べる","reading":"たべる","meaning_vi":"Ăn"},{"word":"食事","reading":"しょくじ","meaning_vi":"Bữa ăn"}]},
-  {"id":"kanji_40","character":"飲","han_viet":"ẨM","meaning_vi":"Uống","on_yomi":["イン"],"kun_yomi":["の-む"],"stroke_count":12,"radical":"食","jlpt_level":"N5","mnemonic_vi":"Bên trái là bộ thực (食), bên phải là người há miệng uống (欠).","examples":[{"word":"飲む","reading":"のむ","meaning_vi":"Uống"},{"word":"飲み物","reading":"のみもの","meaning_vi":"Đồ uống"}]},
-  {"id":"kanji_41","character":"見","han_viet":"KIẾN","meaning_vi":"Nhìn / Xem","on_yomi":["ケン"],"kun_yomi":["み-る"],"stroke_count":7,"radical":"見","jlpt_level":"N5","mnemonic_vi":"Con mắt (目) đặt trên đôi chân (儿) đi quan sát.","examples":[{"word":"見る","reading":"みる","meaning_vi":"Nhìn / Xem"},{"word":"見せる","reading":"みせる","meaning_vi":"Cho xem"}]},
-  {"id":"kanji_42","character":"聞","han_viet":"VĂN","meaning_vi":"Nghe / Hỏi","on_yomi":["ブン","モン"],"kun_yomi":["き-く"],"stroke_count":14,"radical":"耳","jlpt_level":"N5","mnemonic_vi":"Cái tai (耳) áp vào cánh cửa (門) để nghe.","examples":[{"word":"聞く","reading":"きく","meaning_vi":"Nghe / Hỏi"},{"word":"新聞","reading":"しんぶん","meaning_vi":"Báo chí"}]},
-  {"id":"kanji_43","character":"書","han_viet":"THƯ","meaning_vi":"Viết","on_yomi":["ショ"],"kun_yomi":["か-く"],"stroke_count":10,"radical":"曰","jlpt_level":"N5","mnemonic_vi":"Bàn tay cầm bút viết lên trang giấy (日).","examples":[{"word":"書く","reading":"かく","meaning_vi":"Viết"},{"word":"辞書","reading":"じしょ","meaning_vi":"Từ điển"}]},
-  {"id":"kanji_44","character":"読","han_viet":"ĐỘC","meaning_vi":"Đọc","on_yomi":["ドク"],"kun_yomi":["よ-む"],"stroke_count":14,"radical":"言","jlpt_level":"N5","mnemonic_vi":"Lời nói (言) được bán (売) trong sách để đọc.","examples":[{"word":"読む","reading":"よむ","meaning_vi":"Đọc"},{"word":"読書","reading":"どくしょ","meaning_vi":"Đọc sách"}]},
-  {"id":"kanji_45","character":"話","han_viet":"THOẠI","meaning_vi":"Nói chuyện","on_yomi":["ワ"],"kun_yomi":["はな-す","はなし"],"stroke_count":13,"radical":"言","jlpt_level":"N5","mnemonic_vi":"Lời nói (言) phát ra từ cái lưỡi (舌).","examples":[{"word":"話す","reading":"はなす","meaning_vi":"Nói chuyện"},{"word":"電話","reading":"でんわ","meaning_vi":"Điện thoại"}]},
-  {"id":"kanji_46","character":"行","han_viet":"HÀNH","meaning_vi":"Đi","on_yomi":["コウ","ギョウ"],"kun_yomi":["い-く"],"stroke_count":6,"radical":"行","jlpt_level":"N5","mnemonic_vi":"Ngã tư đường phố để đi lại.","examples":[{"word":"行く","reading":"いく","meaning_vi":"Đi"},{"word":"銀行","reading":"ぎんこう","meaning_vi":"Ngân hàng"}]},
-  {"id":"kanji_47","character":"来","han_viet":"LAI","meaning_vi":"Đến","on_yomi":["ライ"],"kun_yomi":["く-る"],"stroke_count":7,"radical":"木","jlpt_level":"N5","mnemonic_vi":"Cây lúa chín mang đến mùa màng.","examples":[{"word":"来る","reading":"くる","meaning_vi":"Đến"},{"word":"来年","reading":"らいねん","meaning_vi":"Năm sau"}]},
-  {"id":"kanji_48","character":"帰","han_viet":"QUY","meaning_vi":"Về","on_yomi":["キ"],"kun_yomi":["かえ-る"],"stroke_count":10,"radical":"止","jlpt_level":"N5","mnemonic_vi":"Cầm chổi quét dọn khi trở về nhà.","examples":[{"word":"帰る","reading":"かえる","meaning_vi":"Trở về"},{"word":"帰国","reading":"きこく","meaning_vi":"Về nước"}]}
+  {
+    "id": "kanji_1",
+    "character": "一",
+    "han_viet": "NHẤT",
+    "meaning_vi": "Một",
+    "on_yomi": [
+      "イチ",
+      "イツ"
+    ],
+    "kun_yomi": [
+      "ひと-つ"
+    ],
+    "stroke_count": 1,
+    "radical": "一",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Một nét ngang duy nhất tượng trưng cho số 1.",
+    "examples": [
+      {
+        "word": "一つ",
+        "reading": "ひとつ",
+        "meaning_vi": "Một cái"
+      },
+      {
+        "word": "一日",
+        "reading": "ついたち",
+        "meaning_vi": "Ngày mùng 1"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_2",
+    "character": "二",
+    "han_viet": "NHỊ",
+    "meaning_vi": "Hai",
+    "on_yomi": [
+      "ニ"
+    ],
+    "kun_yomi": [
+      "ふた-つ"
+    ],
+    "stroke_count": 2,
+    "radical": "二",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hai nét ngang song song tượng trưng cho số 2.",
+    "examples": [
+      {
+        "word": "二つ",
+        "reading": "ふたつ",
+        "meaning_vi": "Hai cái"
+      },
+      {
+        "word": "二月",
+        "reading": "にがつ",
+        "meaning_vi": "Tháng 2"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_3",
+    "character": "三",
+    "han_viet": "TAM",
+    "meaning_vi": "Ba",
+    "on_yomi": [
+      "サン"
+    ],
+    "kun_yomi": [
+      "みっ-つ"
+    ],
+    "stroke_count": 3,
+    "radical": "一",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Ba nét ngang tượng trưng cho số 3.",
+    "examples": [
+      {
+        "word": "三つ",
+        "reading": "みっつ",
+        "meaning_vi": "Ba cái"
+      },
+      {
+        "word": "三月",
+        "reading": "さんがつ",
+        "meaning_vi": "Tháng 3"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_4",
+    "character": "四",
+    "han_viet": "TỨ",
+    "meaning_vi": "Bốn",
+    "on_yomi": [
+      "シ"
+    ],
+    "kun_yomi": [
+      "よっ-つ",
+      "よん"
+    ],
+    "stroke_count": 5,
+    "radical": "囗",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Khung vuông có 4 góc bao quanh 2 nét bên trong.",
+    "examples": [
+      {
+        "word": "四つ",
+        "reading": "よっつ",
+        "meaning_vi": "Bốn cái"
+      },
+      {
+        "word": "四月",
+        "reading": "しがつ",
+        "meaning_vi": "Tháng 4"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_5",
+    "character": "五",
+    "han_viet": "NGŨ",
+    "meaning_vi": "Năm",
+    "on_yomi": [
+      "ゴ"
+    ],
+    "kun_yomi": [
+      "いつ-つ"
+    ],
+    "stroke_count": 4,
+    "radical": "二",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Gồm 4 nét đan xen tạo thành số 5.",
+    "examples": [
+      {
+        "word": "五つ",
+        "reading": "いつつ",
+        "meaning_vi": "Năm cái"
+      },
+      {
+        "word": "五月",
+        "reading": "ごがつ",
+        "meaning_vi": "Tháng 5"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_6",
+    "character": "六",
+    "han_viet": "LỤC",
+    "meaning_vi": "Sáu",
+    "on_yomi": [
+      "ロク"
+    ],
+    "kun_yomi": [
+      "むっ-つ"
+    ],
+    "stroke_count": 4,
+    "radical": "八",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Đầu đội nón, hai chân bước đi.",
+    "examples": [
+      {
+        "word": "六つ",
+        "reading": "むっつ",
+        "meaning_vi": "Sáu cái"
+      },
+      {
+        "word": "六月",
+        "reading": "ろくがつ",
+        "meaning_vi": "Tháng 6"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_7",
+    "character": "七",
+    "han_viet": "THẤT",
+    "meaning_vi": "Bảy",
+    "on_yomi": [
+      "シチ"
+    ],
+    "kun_yomi": [
+      "なな-つ"
+    ],
+    "stroke_count": 2,
+    "radical": "一",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Giống số 7 lộn ngược.",
+    "examples": [
+      {
+        "word": "七つ",
+        "reading": "ななつ",
+        "meaning_vi": "Bảy cái"
+      },
+      {
+        "word": "七月",
+        "reading": "しちがつ",
+        "meaning_vi": "Tháng 7"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_8",
+    "character": "八",
+    "han_viet": "BÁT",
+    "meaning_vi": "Tám",
+    "on_yomi": [
+      "ハチ"
+    ],
+    "kun_yomi": [
+      "やっ-つ"
+    ],
+    "stroke_count": 2,
+    "radical": "八",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hai nét tách ra hai bên như mái nhà mở rộng.",
+    "examples": [
+      {
+        "word": "八つ",
+        "reading": "やっつ",
+        "meaning_vi": "Tám cái"
+      },
+      {
+        "word": "八月",
+        "reading": "はちがつ",
+        "meaning_vi": "Tháng 8"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_9",
+    "character": "九",
+    "han_viet": "CỬU",
+    "meaning_vi": "Chín",
+    "on_yomi": [
+      "キュウ",
+      "ク"
+    ],
+    "kun_yomi": [
+      "ここの-つ"
+    ],
+    "stroke_count": 2,
+    "radical": "乙",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chữ Hán biến thể giống số 9 uốn móc.",
+    "examples": [
+      {
+        "word": "九つ",
+        "reading": "ここのつ",
+        "meaning_vi": "Chín cái"
+      },
+      {
+        "word": "九月",
+        "reading": "くがつ",
+        "meaning_vi": "Tháng 9"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_10",
+    "character": "十",
+    "han_viet": "THẬP",
+    "meaning_vi": "Mười",
+    "on_yomi": [
+      "ジュウ"
+    ],
+    "kun_yomi": [
+      "とお"
+    ],
+    "stroke_count": 2,
+    "radical": "十",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình chữ thập (+) tượng trưng cho số 10.",
+    "examples": [
+      {
+        "word": "十",
+        "reading": "じゅう",
+        "meaning_vi": "Số 10"
+      },
+      {
+        "word": "十月",
+        "reading": "じゅうがつ",
+        "meaning_vi": "Tháng 10"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_11",
+    "character": "百",
+    "han_viet": "BÁCH",
+    "meaning_vi": "Một trăm",
+    "on_yomi": [
+      "ヒャク"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 6,
+    "radical": "白",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chữ 一 (nhất) nằm trên chữ 白 (bạch - trắng).",
+    "examples": [
+      {
+        "word": "百円",
+        "reading": "ひゃくえん",
+        "meaning_vi": "100 Yên"
+      },
+      {
+        "word": "三百",
+        "reading": "さんびゃく",
+        "meaning_vi": "300"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_12",
+    "character": "千",
+    "han_viet": "THIÊN",
+    "meaning_vi": "Một nghìn",
+    "on_yomi": [
+      "セン"
+    ],
+    "kun_yomi": [
+      "ち"
+    ],
+    "stroke_count": 3,
+    "radical": "十",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chữ 十 có thêm nét phẩy trên đầu.",
+    "examples": [
+      {
+        "word": "千円",
+        "reading": "せんえん",
+        "meaning_vi": "1.000 Yên"
+      },
+      {
+        "word": "三千",
+        "reading": "さんぜん",
+        "meaning_vi": "3.000"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_13",
+    "character": "万",
+    "han_viet": "VẠN",
+    "meaning_vi": "Mười nghìn",
+    "on_yomi": [
+      "マン",
+      "バン"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 3,
+    "radical": "一",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Đơn vị đếm 10.000 đặc trưng trong tiếng Nhật.",
+    "examples": [
+      {
+        "word": "一万",
+        "reading": "いちまん",
+        "meaning_vi": "10.000"
+      },
+      {
+        "word": "万年筆",
+        "reading": "まんねんひつ",
+        "meaning_vi": "Bút máy"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_14",
+    "character": "日",
+    "han_viet": "NHẬT",
+    "meaning_vi": "Ngày / Mặt trời",
+    "on_yomi": [
+      "ニチ",
+      "ジツ"
+    ],
+    "kun_yomi": [
+      "ひ",
+      "か"
+    ],
+    "stroke_count": 4,
+    "radical": "日",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình mặt trời vuông có một chấm ở giữa.",
+    "examples": [
+      {
+        "word": "日本",
+        "reading": "にほん",
+        "meaning_vi": "Nhật Bản"
+      },
+      {
+        "word": "毎日",
+        "reading": "まいにち",
+        "meaning_vi": "Mỗi ngày"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_15",
+    "character": "月",
+    "han_viet": "NGUYỆT",
+    "meaning_vi": "Tháng / Mặt trăng",
+    "on_yomi": [
+      "ゲツ",
+      "ガツ"
+    ],
+    "kun_yomi": [
+      "つき"
+    ],
+    "stroke_count": 4,
+    "radical": "月",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình vầng trăng khuyết có 2 nét ngang.",
+    "examples": [
+      {
+        "word": "月曜日",
+        "reading": "げつようび",
+        "meaning_vi": "Thứ Hai"
+      },
+      {
+        "word": "一月",
+        "reading": "いちがつ",
+        "meaning_vi": "Tháng 1"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_16",
+    "character": "火",
+    "han_viet": "HỎA",
+    "meaning_vi": "Lửa",
+    "on_yomi": [
+      "カ"
+    ],
+    "kun_yomi": [
+      "ひ"
+    ],
+    "stroke_count": 4,
+    "radical": "火",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình người dang tay chạy khỏi ngọn lửa cháy.",
+    "examples": [
+      {
+        "word": "火曜日",
+        "reading": "かようび",
+        "meaning_vi": "Thứ Ba"
+      },
+      {
+        "word": "火事",
+        "reading": "かじ",
+        "meaning_vi": "Hỏa hoạn"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_17",
+    "character": "水",
+    "han_viet": "THỦY",
+    "meaning_vi": "Nước",
+    "on_yomi": [
+      "スイ"
+    ],
+    "kun_yomi": [
+      "みず"
+    ],
+    "stroke_count": 4,
+    "radical": "水",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Dòng suối chảy ở giữa với bọt nước bắn hai bên.",
+    "examples": [
+      {
+        "word": "水曜日",
+        "reading": "すいようび",
+        "meaning_vi": "Thứ Tư"
+      },
+      {
+        "word": "お水",
+        "reading": "おみず",
+        "meaning_vi": "Nước uống"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_18",
+    "character": "木",
+    "han_viet": "MỘC",
+    "meaning_vi": "Cây / Gỗ",
+    "on_yomi": [
+      "モク",
+      "ボク"
+    ],
+    "kun_yomi": [
+      "き"
+    ],
+    "stroke_count": 4,
+    "radical": "木",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Cái cây có thân thẳng, cành ngang và rễ tỏa hai bên.",
+    "examples": [
+      {
+        "word": "木曜日",
+        "reading": "もくようび",
+        "meaning_vi": "Thứ Năm"
+      },
+      {
+        "word": "木",
+        "reading": "き",
+        "meaning_vi": "Cái cây"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_19",
+    "character": "金",
+    "han_viet": "KIM",
+    "meaning_vi": "Vàng / Tiền",
+    "on_yomi": [
+      "キン",
+      "コン"
+    ],
+    "kun_yomi": [
+      "かね"
+    ],
+    "stroke_count": 8,
+    "radical": "金",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mái nhà che phủ thỏi vàng lấp lánh dưới đất.",
+    "examples": [
+      {
+        "word": "金曜日",
+        "reading": "きんようび",
+        "meaning_vi": "Thứ Sáu"
+      },
+      {
+        "word": "お金",
+        "reading": "おかね",
+        "meaning_vi": "Tiền bạc"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_20",
+    "character": "土",
+    "han_viet": "THỔ",
+    "meaning_vi": "Đất",
+    "on_yomi": [
+      "ド",
+      "ト"
+    ],
+    "kun_yomi": [
+      "つち"
+    ],
+    "stroke_count": 3,
+    "radical": "土",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Cây thập giá cắm trên mặt đất.",
+    "examples": [
+      {
+        "word": "土曜日",
+        "reading": "どようび",
+        "meaning_vi": "Thứ Bảy"
+      },
+      {
+        "word": "土",
+        "reading": "つち",
+        "meaning_vi": "Đất"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_21",
+    "character": "人",
+    "han_viet": "NHÂN",
+    "meaning_vi": "Người",
+    "on_yomi": [
+      "ジン",
+      "ニン"
+    ],
+    "kun_yomi": [
+      "ひと"
+    ],
+    "stroke_count": 2,
+    "radical": "人",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình dáng người đang bước đi bằng hai chân.",
+    "examples": [
+      {
+        "word": "日本人",
+        "reading": "にほんじん",
+        "meaning_vi": "Người Nhật"
+      },
+      {
+        "word": "一人",
+        "reading": "ひとり",
+        "meaning_vi": "Một người"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_22",
+    "character": "子",
+    "han_viet": "TỬ",
+    "meaning_vi": "Con / Trẻ em",
+    "on_yomi": [
+      "シ",
+      "ス"
+    ],
+    "kun_yomi": [
+      "こ"
+    ],
+    "stroke_count": 3,
+    "radical": "子",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình em bé đang quấn tã và giơ hai tay.",
+    "examples": [
+      {
+        "word": "子供",
+        "reading": "こども",
+        "meaning_vi": "Trẻ em"
+      },
+      {
+        "word": "女の子",
+        "reading": "おんなのこ",
+        "meaning_vi": "Bé gái"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_23",
+    "character": "女",
+    "han_viet": "NỮ",
+    "meaning_vi": "Phụ nữ",
+    "on_yomi": [
+      "ジョ"
+    ],
+    "kun_yomi": [
+      "おんな"
+    ],
+    "stroke_count": 3,
+    "radical": "女",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người phụ nữ ngồi quỳ duyên dáng.",
+    "examples": [
+      {
+        "word": "女の人",
+        "reading": "おんなのひと",
+        "meaning_vi": "Người phụ nữ"
+      },
+      {
+        "word": "彼女",
+        "reading": "かのじょ",
+        "meaning_vi": "Bạn gái / Cô ấy"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_24",
+    "character": "男",
+    "han_viet": "NAM",
+    "meaning_vi": "Đàn ông",
+    "on_yomi": [
+      "ダン",
+      "ナン"
+    ],
+    "kun_yomi": [
+      "おとこ"
+    ],
+    "stroke_count": 7,
+    "radical": "田",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người có sức lực (力) làm việc trên ruộng (田).",
+    "examples": [
+      {
+        "word": "男の人",
+        "reading": "おとこのひと",
+        "meaning_vi": "Người đàn ông"
+      },
+      {
+        "word": "男の子",
+        "reading": "おとこのこ",
+        "meaning_vi": "Bé trai"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_25",
+    "character": "口",
+    "han_viet": "KHẨU",
+    "meaning_vi": "Miệng",
+    "on_yomi": [
+      "コウ"
+    ],
+    "kun_yomi": [
+      "くち"
+    ],
+    "stroke_count": 3,
+    "radical": "口",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình cái miệng đang mở rộng.",
+    "examples": [
+      {
+        "word": "入口",
+        "reading": "いりぐち",
+        "meaning_vi": "Lối vào"
+      },
+      {
+        "word": "出口",
+        "reading": "でぐち",
+        "meaning_vi": "Lối ra"
+      }
+    ],
+    "topic": "Cơ thể & Giác quan"
+  },
+  {
+    "id": "kanji_26",
+    "character": "目",
+    "han_viet": "MỤC",
+    "meaning_vi": "Mắt",
+    "on_yomi": [
+      "モク"
+    ],
+    "kun_yomi": [
+      "め"
+    ],
+    "stroke_count": 5,
+    "radical": "目",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Con mắt dựng đứng với hai vạch con ngươi.",
+    "examples": [
+      {
+        "word": "目",
+        "reading": "め",
+        "meaning_vi": "Đôi mắt"
+      },
+      {
+        "word": "一番目",
+        "reading": "いちばんめ",
+        "meaning_vi": "Thứ nhất"
+      }
+    ],
+    "topic": "Cơ thể & Giác quan"
+  },
+  {
+    "id": "kanji_27",
+    "character": "手",
+    "han_viet": "THỦ",
+    "meaning_vi": "Tay",
+    "on_yomi": [
+      "シュ"
+    ],
+    "kun_yomi": [
+      "て"
+    ],
+    "stroke_count": 4,
+    "radical": "手",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Bàn tay xòe 5 ngón.",
+    "examples": [
+      {
+        "word": "手紙",
+        "reading": "てがみ",
+        "meaning_vi": "Bức thư"
+      },
+      {
+        "word": "上手",
+        "reading": "じょうず",
+        "meaning_vi": "Giỏi / Khéo"
+      }
+    ],
+    "topic": "Cơ thể & Giác quan"
+  },
+  {
+    "id": "kanji_28",
+    "character": "山",
+    "han_viet": "SƠN",
+    "meaning_vi": "Núi",
+    "on_yomi": [
+      "サン"
+    ],
+    "kun_yomi": [
+      "やま"
+    ],
+    "stroke_count": 3,
+    "radical": "山",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Ba ngọn núi nhô cao, đỉnh ở giữa cao nhất.",
+    "examples": [
+      {
+        "word": "山",
+        "reading": "やま",
+        "meaning_vi": "Ngọn núi"
+      },
+      {
+        "word": "富士山",
+        "reading": "ふじさん",
+        "meaning_vi": "Núi Phú Sĩ"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_29",
+    "character": "川",
+    "han_viet": "XUYÊN",
+    "meaning_vi": "Sông",
+    "on_yomi": [
+      "セン"
+    ],
+    "kun_yomi": [
+      "かわ"
+    ],
+    "stroke_count": 3,
+    "radical": "川",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Ba dòng nước chảy song song tạo thành con sông.",
+    "examples": [
+      {
+        "word": "川",
+        "reading": "かわ",
+        "meaning_vi": "Con sông"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_30",
+    "character": "本",
+    "han_viet": "BẢN",
+    "meaning_vi": "Sách / Gốc",
+    "on_yomi": [
+      "ホン"
+    ],
+    "kun_yomi": [
+      "もと"
+    ],
+    "stroke_count": 5,
+    "radical": "木",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Cái cây (木) có vạch chỉ vào phần gốc rễ (一).",
+    "examples": [
+      {
+        "word": "本",
+        "reading": "ほん",
+        "meaning_vi": "Quyển sách"
+      },
+      {
+        "word": "日本",
+        "reading": "にほん",
+        "meaning_vi": "Nhật Bản"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_31",
+    "character": "学",
+    "han_viet": "HỌC",
+    "meaning_vi": "Học tập",
+    "on_yomi": [
+      "ガク"
+    ],
+    "kun_yomi": [
+      "まな-ぶ"
+    ],
+    "stroke_count": 8,
+    "radical": "子",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Đứa trẻ (子) ngồi học dưới mái trường sáng đèn.",
+    "examples": [
+      {
+        "word": "学生",
+        "reading": "がくせい",
+        "meaning_vi": "Học sinh / Sinh viên"
+      },
+      {
+        "word": "大学",
+        "reading": "だいがく",
+        "meaning_vi": "Đại học"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_32",
+    "character": "生",
+    "han_viet": "SINH",
+    "meaning_vi": "Sinh sống / Tươi",
+    "on_yomi": [
+      "セイ",
+      "ショウ"
+    ],
+    "kun_yomi": [
+      "い-きる",
+      "う-まれる"
+    ],
+    "stroke_count": 5,
+    "radical": "生",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mầm cây nhú lên từ mặt đất tượng trưng cho sự sống.",
+    "examples": [
+      {
+        "word": "先生",
+        "reading": "せんせい",
+        "meaning_vi": "Giáo viên"
+      },
+      {
+        "word": "誕生日",
+        "reading": "たんじょうび",
+        "meaning_vi": "Sinh nhật"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_33",
+    "character": "先",
+    "han_viet": "TIÊN",
+    "meaning_vi": "Trước",
+    "on_yomi": [
+      "セン"
+    ],
+    "kun_yomi": [
+      "さき"
+    ],
+    "stroke_count": 6,
+    "radical": "儿",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Đôi chân bước đi về phía trước.",
+    "examples": [
+      {
+        "word": "先生",
+        "reading": "せんせい",
+        "meaning_vi": "Giáo viên"
+      },
+      {
+        "word": "先週",
+        "reading": "せんしゅう",
+        "meaning_vi": "Tuần trước"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_34",
+    "character": "名",
+    "han_viet": "DANH",
+    "meaning_vi": "Tên",
+    "on_yomi": [
+      "メイ",
+      "ミョウ"
+    ],
+    "kun_yomi": [
+      "な"
+    ],
+    "stroke_count": 6,
+    "radical": "口",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Buổi tối (夕) phải gọi tên bằng miệng (口) để nhận ra nhau.",
+    "examples": [
+      {
+        "word": "名前",
+        "reading": "なまえ",
+        "meaning_vi": "Tên"
+      },
+      {
+        "word": "有名",
+        "reading": "ゆうめい",
+        "meaning_vi": "Nổi tiếng"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_35",
+    "character": "国",
+    "han_viet": "QUỐC",
+    "meaning_vi": "Đất nước",
+    "on_yomi": [
+      "コク"
+    ],
+    "kun_yomi": [
+      "くに"
+    ],
+    "stroke_count": 8,
+    "radical": "囗",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Biên giới (囗) bảo vệ viên ngọc quý (玉) bên trong.",
+    "examples": [
+      {
+        "word": "国",
+        "reading": "くに",
+        "meaning_vi": "Đất nước"
+      },
+      {
+        "word": "外国",
+        "reading": "がいこく",
+        "meaning_vi": "Nước ngoài"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_36",
+    "character": "語",
+    "han_viet": "NGỮ",
+    "meaning_vi": "Ngôn ngữ",
+    "on_yomi": [
+      "ゴ"
+    ],
+    "kun_yomi": [
+      "かた-る"
+    ],
+    "stroke_count": 14,
+    "radical": "言",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Lời nói (言) và bản thân (吾) tạo thành ngôn ngữ.",
+    "examples": [
+      {
+        "word": "日本語",
+        "reading": "にほんご",
+        "meaning_vi": "Tiếng Nhật"
+      },
+      {
+        "word": "英語",
+        "reading": "えいご",
+        "meaning_vi": "Tiếng Anh"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_37",
+    "character": "時",
+    "han_viet": "THỜI",
+    "meaning_vi": "Thời gian / Giờ",
+    "on_yomi": [
+      "ジ"
+    ],
+    "kun_yomi": [
+      "とき"
+    ],
+    "stroke_count": 10,
+    "radical": "日",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mặt trời (日) và ngôi chùa (寺) đo thời gian.",
+    "examples": [
+      {
+        "word": "時間",
+        "reading": "じかん",
+        "meaning_vi": "Thời gian"
+      },
+      {
+        "word": "一時",
+        "reading": "いちじ",
+        "meaning_vi": "1 giờ"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_38",
+    "character": "今",
+    "han_viet": "KIM",
+    "meaning_vi": "Bây giờ",
+    "on_yomi": [
+      "コン",
+      "キン"
+    ],
+    "kun_yomi": [
+      "いま"
+    ],
+    "stroke_count": 4,
+    "radical": "人",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chiếc đồng hồ cát chỉ khoảnh khắc hiện tại.",
+    "examples": [
+      {
+        "word": "今",
+        "reading": "いま",
+        "meaning_vi": "Bây giờ"
+      },
+      {
+        "word": "今日",
+        "reading": "きょう",
+        "meaning_vi": "Hôm nay"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_39",
+    "character": "食",
+    "han_viet": "THỰC",
+    "meaning_vi": "Ăn",
+    "on_yomi": [
+      "ショク"
+    ],
+    "kun_yomi": [
+      "た-べる"
+    ],
+    "stroke_count": 9,
+    "radical": "食",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mái nhà che bàn ăn thơm ngon.",
+    "examples": [
+      {
+        "word": "食べる",
+        "reading": "たべる",
+        "meaning_vi": "Ăn"
+      },
+      {
+        "word": "食事",
+        "reading": "しょくじ",
+        "meaning_vi": "Bữa ăn"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_40",
+    "character": "飲",
+    "han_viet": "ẨM",
+    "meaning_vi": "Uống",
+    "on_yomi": [
+      "イン"
+    ],
+    "kun_yomi": [
+      "の-む"
+    ],
+    "stroke_count": 12,
+    "radical": "食",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Bên trái là bộ thực (食), bên phải là người há miệng uống (欠).",
+    "examples": [
+      {
+        "word": "飲む",
+        "reading": "のむ",
+        "meaning_vi": "Uống"
+      },
+      {
+        "word": "飲み物",
+        "reading": "のみもの",
+        "meaning_vi": "Đồ uống"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_41",
+    "character": "見",
+    "han_viet": "KIẾN",
+    "meaning_vi": "Nhìn / Xem",
+    "on_yomi": [
+      "ケン"
+    ],
+    "kun_yomi": [
+      "み-る"
+    ],
+    "stroke_count": 7,
+    "radical": "見",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Con mắt (目) đặt trên đôi chân (儿) đi quan sát.",
+    "examples": [
+      {
+        "word": "見る",
+        "reading": "みる",
+        "meaning_vi": "Nhìn / Xem"
+      },
+      {
+        "word": "見せる",
+        "reading": "みせる",
+        "meaning_vi": "Cho xem"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_42",
+    "character": "聞",
+    "han_viet": "VĂN",
+    "meaning_vi": "Nghe / Hỏi",
+    "on_yomi": [
+      "ブン",
+      "モン"
+    ],
+    "kun_yomi": [
+      "き-く"
+    ],
+    "stroke_count": 14,
+    "radical": "耳",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Cái tai (耳) áp vào cánh cửa (門) để nghe.",
+    "examples": [
+      {
+        "word": "聞く",
+        "reading": "きく",
+        "meaning_vi": "Nghe / Hỏi"
+      },
+      {
+        "word": "新聞",
+        "reading": "しんぶん",
+        "meaning_vi": "Báo chí"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_43",
+    "character": "書",
+    "han_viet": "THƯ",
+    "meaning_vi": "Viết",
+    "on_yomi": [
+      "ショ"
+    ],
+    "kun_yomi": [
+      "か-く"
+    ],
+    "stroke_count": 10,
+    "radical": "曰",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Bàn tay cầm bút viết lên trang giấy (日).",
+    "examples": [
+      {
+        "word": "書く",
+        "reading": "かく",
+        "meaning_vi": "Viết"
+      },
+      {
+        "word": "辞書",
+        "reading": "じしょ",
+        "meaning_vi": "Từ điển"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_44",
+    "character": "読",
+    "han_viet": "ĐỘC",
+    "meaning_vi": "Đọc",
+    "on_yomi": [
+      "ドク"
+    ],
+    "kun_yomi": [
+      "よ-む"
+    ],
+    "stroke_count": 14,
+    "radical": "言",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Lời nói (言) được bán (売) trong sách để đọc.",
+    "examples": [
+      {
+        "word": "読む",
+        "reading": "よむ",
+        "meaning_vi": "Đọc"
+      },
+      {
+        "word": "読書",
+        "reading": "どくしょ",
+        "meaning_vi": "Đọc sách"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_45",
+    "character": "話",
+    "han_viet": "THOẠI",
+    "meaning_vi": "Nói chuyện",
+    "on_yomi": [
+      "ワ"
+    ],
+    "kun_yomi": [
+      "はな-す",
+      "はなし"
+    ],
+    "stroke_count": 13,
+    "radical": "言",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Lời nói (言) phát ra từ cái lưỡi (舌).",
+    "examples": [
+      {
+        "word": "話す",
+        "reading": "はなす",
+        "meaning_vi": "Nói chuyện"
+      },
+      {
+        "word": "電話",
+        "reading": "でんわ",
+        "meaning_vi": "Điện thoại"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_46",
+    "character": "行",
+    "han_viet": "HÀNH",
+    "meaning_vi": "Đi",
+    "on_yomi": [
+      "コウ",
+      "ギョウ"
+    ],
+    "kun_yomi": [
+      "い-く"
+    ],
+    "stroke_count": 6,
+    "radical": "行",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Ngã tư đường phố để đi lại.",
+    "examples": [
+      {
+        "word": "行く",
+        "reading": "いく",
+        "meaning_vi": "Đi"
+      },
+      {
+        "word": "銀行",
+        "reading": "ぎんこう",
+        "meaning_vi": "Ngân hàng"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_47",
+    "character": "来",
+    "han_viet": "LAI",
+    "meaning_vi": "Đến",
+    "on_yomi": [
+      "ライ"
+    ],
+    "kun_yomi": [
+      "く-る"
+    ],
+    "stroke_count": 7,
+    "radical": "木",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Cây lúa chín mang đến mùa màng.",
+    "examples": [
+      {
+        "word": "来る",
+        "reading": "くる",
+        "meaning_vi": "Đến"
+      },
+      {
+        "word": "来年",
+        "reading": "らいねん",
+        "meaning_vi": "Năm sau"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_48",
+    "character": "帰",
+    "han_viet": "QUY",
+    "meaning_vi": "Về",
+    "on_yomi": [
+      "キ"
+    ],
+    "kun_yomi": [
+      "かえ-る"
+    ],
+    "stroke_count": 10,
+    "radical": "止",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Cầm chổi quét dọn khi trở về nhà.",
+    "examples": [
+      {
+        "word": "帰る",
+        "reading": "かえる",
+        "meaning_vi": "Trở về"
+      },
+      {
+        "word": "帰国",
+        "reading": "きこく",
+        "meaning_vi": "Về nước"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_49",
+    "character": "円",
+    "han_viet": "VIÊN",
+    "meaning_vi": "Yên / Hình tròn",
+    "on_yomi": [
+      "エン"
+    ],
+    "kun_yomi": [
+      "まる-い"
+    ],
+    "stroke_count": 4,
+    "radical": "囗",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chữ đồng xu hình tròn (tiền Yên Nhật).",
+    "examples": [
+      {
+        "word": "百円",
+        "reading": "ひゃくえん",
+        "meaning_vi": "100 Yên"
+      },
+      {
+        "word": "円い",
+        "reading": "まるい",
+        "meaning_vi": "Tròn"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_50",
+    "character": "年",
+    "han_viet": "NIÊN",
+    "meaning_vi": "Năm",
+    "on_yomi": [
+      "ネン"
+    ],
+    "kun_yomi": [
+      "とし"
+    ],
+    "stroke_count": 6,
+    "radical": "干",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình bông lúa thu hoạch mỗi năm một mùa.",
+    "examples": [
+      {
+        "word": "今年",
+        "reading": "ことし",
+        "meaning_vi": "Năm nay"
+      },
+      {
+        "word": "来年",
+        "reading": "らいねん",
+        "meaning_vi": "Năm sau"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_51",
+    "character": "分",
+    "han_viet": "PHÂN",
+    "meaning_vi": "Phút / Chia",
+    "on_yomi": [
+      "ブン",
+      "フン",
+      "プン"
+    ],
+    "kun_yomi": [
+      "わ-ける",
+      "わ-かる"
+    ],
+    "stroke_count": 4,
+    "radical": "刀",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Dùng dao (刀) chia đôi thành 8 (八) phần.",
+    "examples": [
+      {
+        "word": "五分",
+        "reading": "ごふん",
+        "meaning_vi": "5 phút"
+      },
+      {
+        "word": "半分",
+        "reading": "はんぶん",
+        "meaning_vi": "Một nửa"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_52",
+    "character": "半",
+    "han_viet": "BÁN",
+    "meaning_vi": "Một nửa",
+    "on_yomi": [
+      "ハン"
+    ],
+    "kun_yomi": [
+      "なか-ば"
+    ],
+    "stroke_count": 5,
+    "radical": "十",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Nét chia đôi đều hai bên.",
+    "examples": [
+      {
+        "word": "半分",
+        "reading": "はんぶん",
+        "meaning_vi": "Một nửa"
+      },
+      {
+        "word": "一時半",
+        "reading": "いちじはん",
+        "meaning_vi": "1 giờ rưỡi"
+      }
+    ],
+    "topic": "Số đếm & Tiền tệ"
+  },
+  {
+    "id": "kanji_53",
+    "character": "週",
+    "han_viet": "CHU",
+    "meaning_vi": "Tuần",
+    "on_yomi": [
+      "シュウ"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 11,
+    "radical": "辵",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Vòng tuần hoàn 7 ngày trong một tuần.",
+    "examples": [
+      {
+        "word": "今週",
+        "reading": "こんしゅう",
+        "meaning_vi": "Tuần này"
+      },
+      {
+        "word": "来週",
+        "reading": "らいしゅう",
+        "meaning_vi": "Tuần sau"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_54",
+    "character": "毎",
+    "han_viet": "MỖI",
+    "meaning_vi": "Mỗi / Hàng",
+    "on_yomi": [
+      "マイ"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 6,
+    "radical": "毋",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người mẹ ngày nào cũng chăm lo cho con.",
+    "examples": [
+      {
+        "word": "毎日",
+        "reading": "まいにち",
+        "meaning_vi": "Mỗi ngày"
+      },
+      {
+        "word": "毎週",
+        "reading": "まいしゅう",
+        "meaning_vi": "Mỗi tuần"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_55",
+    "character": "午",
+    "han_viet": "NGỌ",
+    "meaning_vi": "Buổi trưa",
+    "on_yomi": [
+      "ゴ"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 4,
+    "radical": "十",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Thời điểm mặt trời đứng bóng giữa trưa.",
+    "examples": [
+      {
+        "word": "午前",
+        "reading": "ごぜん",
+        "meaning_vi": "Buổi sáng (AM)"
+      },
+      {
+        "word": "午後",
+        "reading": "ごご",
+        "meaning_vi": "Buổi chiều (PM)"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_56",
+    "character": "前",
+    "han_viet": "TIỀN",
+    "meaning_vi": "Trước / Phía trước",
+    "on_yomi": [
+      "ゼン"
+    ],
+    "kun_yomi": [
+      "まえ"
+    ],
+    "stroke_count": 9,
+    "radical": "刀",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Bước đi về phía trước.",
+    "examples": [
+      {
+        "word": "名前",
+        "reading": "なまえ",
+        "meaning_vi": "Tên"
+      },
+      {
+        "word": "午前",
+        "reading": "ごぜん",
+        "meaning_vi": "Buổi sáng"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_57",
+    "character": "後",
+    "han_viet": "HẬU",
+    "meaning_vi": "Sau / Phía sau",
+    "on_yomi": [
+      "ゴ",
+      "コウ"
+    ],
+    "kun_yomi": [
+      "あと",
+      "うし-ろ"
+    ],
+    "stroke_count": 9,
+    "radical": "彳",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Bước chân đi chậm ở phía sau.",
+    "examples": [
+      {
+        "word": "午後",
+        "reading": "ごご",
+        "meaning_vi": "Buổi chiều"
+      },
+      {
+        "word": "後ろ",
+        "reading": "うしろ",
+        "meaning_vi": "Phía sau"
+      }
+    ],
+    "topic": "Thời gian & Lịch"
+  },
+  {
+    "id": "kanji_58",
+    "character": "父",
+    "han_viet": "PHỤ",
+    "meaning_vi": "Bố / Cha",
+    "on_yomi": [
+      "フ"
+    ],
+    "kun_yomi": [
+      "ちち"
+    ],
+    "stroke_count": 4,
+    "radical": "父",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người cha cầm gậy dẫn dắt gia đình.",
+    "examples": [
+      {
+        "word": "お父さん",
+        "reading": "おとうさん",
+        "meaning_vi": "Bố (người khác/kính trọng)"
+      },
+      {
+        "word": "父",
+        "reading": "ちち",
+        "meaning_vi": "Bố tôi"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_59",
+    "character": "母",
+    "han_viet": "MẪU",
+    "meaning_vi": "Mẹ",
+    "on_yomi": [
+      "ボ"
+    ],
+    "kun_yomi": [
+      "はは"
+    ],
+    "stroke_count": 5,
+    "radical": "毋",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người mẹ ôm ấp, nuôi nấng con thơ.",
+    "examples": [
+      {
+        "word": "お母さん",
+        "reading": "おかあさん",
+        "meaning_vi": "Mẹ (kính trọng)"
+      },
+      {
+        "word": "母",
+        "reading": "はは",
+        "meaning_vi": "Mẹ tôi"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_60",
+    "character": "友",
+    "han_viet": "HỮU",
+    "meaning_vi": "Bạn bè",
+    "on_yomi": [
+      "ユウ"
+    ],
+    "kun_yomi": [
+      "とも"
+    ],
+    "stroke_count": 4,
+    "radical": "又",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hai bàn tay nắm lấy nhau kết bạn.",
+    "examples": [
+      {
+        "word": "友達",
+        "reading": "ともだち",
+        "meaning_vi": "Bạn bè"
+      },
+      {
+        "word": "友人",
+        "reading": "ゆうじん",
+        "meaning_vi": "Bạn bè"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_61",
+    "character": "私",
+    "han_viet": "TƯ",
+    "meaning_vi": "Tôi / Riêng tư",
+    "on_yomi": [
+      "シ"
+    ],
+    "kun_yomi": [
+      "わたし"
+    ],
+    "stroke_count": 7,
+    "radical": "禾",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Bản thân mình (cây lúa của riêng tôi).",
+    "examples": [
+      {
+        "word": "私",
+        "reading": "わたし",
+        "meaning_vi": "Tôi"
+      },
+      {
+        "word": "私立",
+        "reading": "しりつ",
+        "meaning_vi": "Tư thục"
+      }
+    ],
+    "topic": "Con người & Gia đình"
+  },
+  {
+    "id": "kanji_62",
+    "character": "耳",
+    "han_viet": "NHĨ",
+    "meaning_vi": "Tai",
+    "on_yomi": [
+      "ジ"
+    ],
+    "kun_yomi": [
+      "みみ"
+    ],
+    "stroke_count": 6,
+    "radical": "耳",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình dáng vành tai người.",
+    "examples": [
+      {
+        "word": "耳",
+        "reading": "みみ",
+        "meaning_vi": "Cái tai"
+      },
+      {
+        "word": "耳鼻科",
+        "reading": "じびか",
+        "meaning_vi": "Khoa Tai Mũi Họng"
+      }
+    ],
+    "topic": "Cơ thể & Giác quan"
+  },
+  {
+    "id": "kanji_63",
+    "character": "足",
+    "han_viet": "TÚC",
+    "meaning_vi": "Chân / Đủ",
+    "on_yomi": [
+      "ソク"
+    ],
+    "kun_yomi": [
+      "あし",
+      "た-りる"
+    ],
+    "stroke_count": 7,
+    "radical": "足",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Đầu gối và bàn chân bước đi.",
+    "examples": [
+      {
+        "word": "足",
+        "reading": "あし",
+        "meaning_vi": "Chân"
+      },
+      {
+        "word": "足りる",
+        "reading": "たりる",
+        "meaning_vi": "Đủ"
+      }
+    ],
+    "topic": "Cơ thể & Giác quan"
+  },
+  {
+    "id": "kanji_64",
+    "character": "気",
+    "han_viet": "KHÍ",
+    "meaning_vi": "Tinh thần / Không khí",
+    "on_yomi": [
+      "キ",
+      "ケ"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 6,
+    "radical": "气",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hơi ấm và khí lực tỏa ra.",
+    "examples": [
+      {
+        "word": "元気",
+        "reading": "げんき",
+        "meaning_vi": "Khỏe mạnh"
+      },
+      {
+        "word": "天気",
+        "reading": "てんき",
+        "meaning_vi": "Thời tiết"
+      }
+    ],
+    "topic": "Cơ thể & Giác quan"
+  },
+  {
+    "id": "kanji_65",
+    "character": "田",
+    "han_viet": "ĐIỀN",
+    "meaning_vi": "Ruộng đồng",
+    "on_yomi": [
+      "デン"
+    ],
+    "kun_yomi": [
+      "た"
+    ],
+    "stroke_count": 5,
+    "radical": "田",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Thửa ruộng vuông chia làm bốn ô.",
+    "examples": [
+      {
+        "word": "田んぼ",
+        "reading": "たんぼ",
+        "meaning_vi": "Cánh đồng lúa"
+      },
+      {
+        "word": "山田",
+        "reading": "やまだ",
+        "meaning_vi": "Họ Yamada"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_66",
+    "character": "天",
+    "han_viet": "THIÊN",
+    "meaning_vi": "Trời",
+    "on_yomi": [
+      "テン"
+    ],
+    "kun_yomi": [
+      "あめ",
+      "あま"
+    ],
+    "stroke_count": 4,
+    "radical": "大",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Vòm trời bao la phía trên đầu người (大).",
+    "examples": [
+      {
+        "word": "天気",
+        "reading": "てんき",
+        "meaning_vi": "Thời tiết"
+      },
+      {
+        "word": "天国",
+        "reading": "てんごく",
+        "meaning_vi": "Thiên đường"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_67",
+    "character": "空",
+    "han_viet": "KHÔNG",
+    "meaning_vi": "Bầu trời / Trống",
+    "on_yomi": [
+      "クウ"
+    ],
+    "kun_yomi": [
+      "そら",
+      "あ-く"
+    ],
+    "stroke_count": 8,
+    "radical": "穴",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Khoảng không rộng lớn trên bầu trời.",
+    "examples": [
+      {
+        "word": "空",
+        "reading": "そら",
+        "meaning_vi": "Bầu trời"
+      },
+      {
+        "word": "空港",
+        "reading": "くうこう",
+        "meaning_vi": "Sân bay"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_68",
+    "character": "雨",
+    "han_viet": "VŨ",
+    "meaning_vi": "Mưa",
+    "on_yomi": [
+      "ウ"
+    ],
+    "kun_yomi": [
+      "あめ"
+    ],
+    "stroke_count": 8,
+    "radical": "雨",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Những hạt mưa rơi qua khung cửa sổ.",
+    "examples": [
+      {
+        "word": "雨",
+        "reading": "あめ",
+        "meaning_vi": "Mưa"
+      },
+      {
+        "word": "大雨",
+        "reading": "おおあめ",
+        "meaning_vi": "Mưa to"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_69",
+    "character": "花",
+    "han_viet": "HOA",
+    "meaning_vi": "Hoa",
+    "on_yomi": [
+      "カ"
+    ],
+    "kun_yomi": [
+      "はな"
+    ],
+    "stroke_count": 7,
+    "radical": "艸",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Thảo mộc (艹) biến hóa (化) nở thành hoa.",
+    "examples": [
+      {
+        "word": "花",
+        "reading": "はな",
+        "meaning_vi": "Bông hoa"
+      },
+      {
+        "word": "花見",
+        "reading": "はなみ",
+        "meaning_vi": "Ngắm hoa anh đào"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_70",
+    "character": "上",
+    "han_viet": "THƯỢNG",
+    "meaning_vi": "Trên / Lên",
+    "on_yomi": [
+      "ジョウ"
+    ],
+    "kun_yomi": [
+      "うえ",
+      "あ-がる"
+    ],
+    "stroke_count": 3,
+    "radical": "一",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Nét chỉ hướng lên phía trên mặt đất.",
+    "examples": [
+      {
+        "word": "上",
+        "reading": "うえ",
+        "meaning_vi": "Phía trên"
+      },
+      {
+        "word": "上手",
+        "reading": "じょうず",
+        "meaning_vi": "Giỏi / Khéo"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_71",
+    "character": "下",
+    "han_viet": "HẠ",
+    "meaning_vi": "Dưới / Xuống",
+    "on_yomi": [
+      "カ",
+      "ゲ"
+    ],
+    "kun_yomi": [
+      "した",
+      "さ-がる"
+    ],
+    "stroke_count": 3,
+    "radical": "一",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Nét chỉ hướng xuống phía dưới.",
+    "examples": [
+      {
+        "word": "下",
+        "reading": "した",
+        "meaning_vi": "Phía dưới"
+      },
+      {
+        "word": "下手",
+        "reading": "へた",
+        "meaning_vi": "Kém / Vụng"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_72",
+    "character": "中",
+    "han_viet": "TRUNG",
+    "meaning_vi": "Bên trong / Giữa",
+    "on_yomi": [
+      "チュウ"
+    ],
+    "kun_yomi": [
+      "なか"
+    ],
+    "stroke_count": 4,
+    "radical": "丨",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Đường thẳng xuyên chính giữa khung vuông.",
+    "examples": [
+      {
+        "word": "中",
+        "reading": "なか",
+        "meaning_vi": "Bên trong"
+      },
+      {
+        "word": "中国",
+        "reading": "ちゅうごく",
+        "meaning_vi": "Trung Quốc"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_73",
+    "character": "外",
+    "han_viet": "NGOẠI",
+    "meaning_vi": "Bên ngoài",
+    "on_yomi": [
+      "ガイ",
+      "ゲ"
+    ],
+    "kun_yomi": [
+      "そと",
+      "ほか"
+    ],
+    "stroke_count": 5,
+    "radical": "夕",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Buổi tối (夕) bước ra ngoài.",
+    "examples": [
+      {
+        "word": "外国",
+        "reading": "がいこく",
+        "meaning_vi": "Nước ngoài"
+      },
+      {
+        "word": "外",
+        "reading": "そと",
+        "meaning_vi": "Bên ngoài"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_74",
+    "character": "左",
+    "han_viet": "TẢ",
+    "meaning_vi": "Bên trái",
+    "on_yomi": [
+      "サ"
+    ],
+    "kun_yomi": [
+      "ひだり"
+    ],
+    "stroke_count": 5,
+    "radical": "工",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Tay cầm thước thợ (工) ở bên trái.",
+    "examples": [
+      {
+        "word": "左",
+        "reading": "ひだり",
+        "meaning_vi": "Bên trái"
+      },
+      {
+        "word": "左手",
+        "reading": "ひだりて",
+        "meaning_vi": "Tay trái"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_75",
+    "character": "右",
+    "han_viet": "HỮU",
+    "meaning_vi": "Bên phải",
+    "on_yomi": [
+      "ウ",
+      "ユウ"
+    ],
+    "kun_yomi": [
+      "みぎ"
+    ],
+    "stroke_count": 5,
+    "radical": "口",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Tay đưa thức ăn vào miệng (口) bên phải.",
+    "examples": [
+      {
+        "word": "右",
+        "reading": "みぎ",
+        "meaning_vi": "Bên phải"
+      },
+      {
+        "word": "右手",
+        "reading": "みぎて",
+        "meaning_vi": "Tay phải"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_76",
+    "character": "北",
+    "han_viet": "BẮC",
+    "meaning_vi": "Hướng Bắc",
+    "on_yomi": [
+      "ホク"
+    ],
+    "kun_yomi": [
+      "きた"
+    ],
+    "stroke_count": 5,
+    "radical": "匕",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hai người quay lưng về phía gió lạnh phương Bắc.",
+    "examples": [
+      {
+        "word": "北",
+        "reading": "きた",
+        "meaning_vi": "Hướng Bắc"
+      },
+      {
+        "word": "北海道",
+        "reading": "ほっかいどう",
+        "meaning_vi": "Hokkaido"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_77",
+    "character": "南",
+    "han_viet": "NAM",
+    "meaning_vi": "Hướng Nam",
+    "on_yomi": [
+      "ナン"
+    ],
+    "kun_yomi": [
+      "みなみ"
+    ],
+    "stroke_count": 9,
+    "radical": "十",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Vùng phương Nam ấm áp.",
+    "examples": [
+      {
+        "word": "南",
+        "reading": "みなみ",
+        "meaning_vi": "Hướng Nam"
+      },
+      {
+        "word": "東南アジア",
+        "reading": "とうなんアジア",
+        "meaning_vi": "Đông Nam Á"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_78",
+    "character": "東",
+    "han_viet": "ĐÔNG",
+    "meaning_vi": "Hướng Đông",
+    "on_yomi": [
+      "トウ"
+    ],
+    "kun_yomi": [
+      "ひがし"
+    ],
+    "stroke_count": 8,
+    "radical": "木",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mặt trời (日) mọc lên sau tán cây (木) ở hướng Đông.",
+    "examples": [
+      {
+        "word": "東",
+        "reading": "ひがし",
+        "meaning_vi": "Hướng Đông"
+      },
+      {
+        "word": "東京",
+        "reading": "とうきょう",
+        "meaning_vi": "Tokyo"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_79",
+    "character": "西",
+    "han_viet": "TÂY",
+    "meaning_vi": "Hướng Tây",
+    "on_yomi": [
+      "セイ",
+      "サイ"
+    ],
+    "kun_yomi": [
+      "にし"
+    ],
+    "stroke_count": 6,
+    "radical": "襾",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chim bay về tổ khi mặt trời lặn hướng Tây.",
+    "examples": [
+      {
+        "word": "西",
+        "reading": "にし",
+        "meaning_vi": "Hướng Tây"
+      },
+      {
+        "word": "関西",
+        "reading": "かんさい",
+        "meaning_vi": "Kansai"
+      }
+    ],
+    "topic": "Thiên nhiên & Phương hướng"
+  },
+  {
+    "id": "kanji_80",
+    "character": "校",
+    "han_viet": "HIỆU",
+    "meaning_vi": "Trường học",
+    "on_yomi": [
+      "コウ"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 10,
+    "radical": "木",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Ngôi trường xây bằng gỗ nơi giao lưu tri thức.",
+    "examples": [
+      {
+        "word": "学校",
+        "reading": "がっこう",
+        "meaning_vi": "Trường học"
+      },
+      {
+        "word": "小学校",
+        "reading": "しょうがっこう",
+        "meaning_vi": "Trường tiểu học"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_81",
+    "character": "文",
+    "han_viet": "VĂN",
+    "meaning_vi": "Văn bản / Câu",
+    "on_yomi": [
+      "ブン",
+      "モン"
+    ],
+    "kun_yomi": [
+      "ふみ"
+    ],
+    "stroke_count": 4,
+    "radical": "文",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hoa văn chữ viết giao nhau.",
+    "examples": [
+      {
+        "word": "作文",
+        "reading": "さくぶん",
+        "meaning_vi": "Bài tập làm văn"
+      },
+      {
+        "word": "文法",
+        "reading": "ぶんぽう",
+        "meaning_vi": "Ngữ pháp"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_82",
+    "character": "字",
+    "han_viet": "TỰ",
+    "meaning_vi": "Chữ viết",
+    "on_yomi": [
+      "ジ"
+    ],
+    "kun_yomi": [
+      "あざ"
+    ],
+    "stroke_count": 6,
+    "radical": "子",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Đứa trẻ (子) học chữ dưới mái nhà (宀).",
+    "examples": [
+      {
+        "word": "漢字",
+        "reading": "かんじ",
+        "meaning_vi": "Chữ Hán"
+      },
+      {
+        "word": "文字",
+        "reading": "もじ",
+        "meaning_vi": "Chữ cái"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_83",
+    "character": "言",
+    "han_viet": "NGÔN",
+    "meaning_vi": "Nói / Lời nói",
+    "on_yomi": [
+      "ゲン",
+      "ゴン"
+    ],
+    "kun_yomi": [
+      "い-う",
+      "こと"
+    ],
+    "stroke_count": 7,
+    "radical": "言",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Âm thanh phát ra từ miệng.",
+    "examples": [
+      {
+        "word": "言う",
+        "reading": "いう",
+        "meaning_vi": "Nói"
+      },
+      {
+        "word": "言葉",
+        "reading": "ことば",
+        "meaning_vi": "Từ ngữ"
+      }
+    ],
+    "topic": "Trường học & Ngôn ngữ"
+  },
+  {
+    "id": "kanji_84",
+    "character": "駅",
+    "han_viet": "DỊCH",
+    "meaning_vi": "Nhà ga",
+    "on_yomi": [
+      "エキ"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 14,
+    "radical": "馬",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Trạm dừng ngựa thời xưa, nay là nhà ga tàu.",
+    "examples": [
+      {
+        "word": "駅",
+        "reading": "えき",
+        "meaning_vi": "Nhà ga"
+      },
+      {
+        "word": "東京駅",
+        "reading": "とうきょうえき",
+        "meaning_vi": "Ga Tokyo"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_85",
+    "character": "電",
+    "han_viet": "ĐIỆN",
+    "meaning_vi": "Điện",
+    "on_yomi": [
+      "デン"
+    ],
+    "kun_yomi": [],
+    "stroke_count": 13,
+    "radical": "雨",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Tia chớp từ đám mây mưa tạo ra điện.",
+    "examples": [
+      {
+        "word": "電車",
+        "reading": "でんしゃ",
+        "meaning_vi": "Tàu điện"
+      },
+      {
+        "word": "電話",
+        "reading": "でんわ",
+        "meaning_vi": "Điện thoại"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_86",
+    "character": "車",
+    "han_viet": "XA",
+    "meaning_vi": "Xe cộ",
+    "on_yomi": [
+      "シャ"
+    ],
+    "kun_yomi": [
+      "くるま"
+    ],
+    "stroke_count": 7,
+    "radical": "車",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình bánh xe và trục xe.",
+    "examples": [
+      {
+        "word": "車",
+        "reading": "くるま",
+        "meaning_vi": "Xe ô tô"
+      },
+      {
+        "word": "自転車",
+        "reading": "じてんしゃ",
+        "meaning_vi": "Xe đạp"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_87",
+    "character": "道",
+    "han_viet": "ĐẠO",
+    "meaning_vi": "Con đường",
+    "on_yomi": [
+      "ドウ"
+    ],
+    "kun_yomi": [
+      "みち"
+    ],
+    "stroke_count": 12,
+    "radical": "辵",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Con đường dẫn bước đi về phía trước.",
+    "examples": [
+      {
+        "word": "道",
+        "reading": "みち",
+        "meaning_vi": "Con đường"
+      },
+      {
+        "word": "柔道",
+        "reading": "じゅうどう",
+        "meaning_vi": "Võ Judo"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_88",
+    "character": "店",
+    "han_viet": "ĐIẾM",
+    "meaning_vi": "Cửa hàng",
+    "on_yomi": [
+      "テン"
+    ],
+    "kun_yomi": [
+      "みせ"
+    ],
+    "stroke_count": 8,
+    "radical": "广",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mái hiên che gian hàng buôn bán.",
+    "examples": [
+      {
+        "word": "店",
+        "reading": "みせ",
+        "meaning_vi": "Cửa hàng"
+      },
+      {
+        "word": "喫茶店",
+        "reading": "きっさてん",
+        "meaning_vi": "Quán cà phê"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_89",
+    "character": "社",
+    "han_viet": "XÃ",
+    "meaning_vi": "Công ty / Đền thờ",
+    "on_yomi": [
+      "シャ"
+    ],
+    "kun_yomi": [
+      "やしろ"
+    ],
+    "stroke_count": 7,
+    "radical": "示",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Cộng đồng gắn kết dưới mái đền/công ty.",
+    "examples": [
+      {
+        "word": "会社",
+        "reading": "かいしゃ",
+        "meaning_vi": "Công ty"
+      },
+      {
+        "word": "社員",
+        "reading": "しゃいん",
+        "meaning_vi": "Nhân viên"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_90",
+    "character": "家",
+    "han_viet": "GIA",
+    "meaning_vi": "Nhà / Gia đình",
+    "on_yomi": [
+      "カ",
+      "ケ"
+    ],
+    "kun_yomi": [
+      "いえ",
+      "や"
+    ],
+    "stroke_count": 10,
+    "radical": "宀",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mái nhà bình yên che chở gia đình.",
+    "examples": [
+      {
+        "word": "家",
+        "reading": "いえ",
+        "meaning_vi": "Ngôi nhà"
+      },
+      {
+        "word": "家族",
+        "reading": "かぞく",
+        "meaning_vi": "Gia đình"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_91",
+    "character": "室",
+    "han_viet": "THẤT",
+    "meaning_vi": "Căn phòng",
+    "on_yomi": [
+      "シツ"
+    ],
+    "kun_yomi": [
+      "むろ"
+    ],
+    "stroke_count": 9,
+    "radical": "宀",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Căn phòng ấm cúng dưới mái nhà.",
+    "examples": [
+      {
+        "word": "教室",
+        "reading": "きょうしつ",
+        "meaning_vi": "Phòng học"
+      },
+      {
+        "word": "会議室",
+        "reading": "かいぎしつ",
+        "meaning_vi": "Phòng họp"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_92",
+    "character": "町",
+    "han_viet": "ĐINH",
+    "meaning_vi": "Thị trấn / Khu phố",
+    "on_yomi": [
+      "チョウ"
+    ],
+    "kun_yomi": [
+      "まち"
+    ],
+    "stroke_count": 7,
+    "radical": "田",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Khu phố nằm cạnh cánh đồng.",
+    "examples": [
+      {
+        "word": "町",
+        "reading": "まち",
+        "meaning_vi": "Thị trấn / Phố"
+      },
+      {
+        "word": "下町",
+        "reading": "したまち",
+        "meaning_vi": "Khu phố cổ"
+      }
+    ],
+    "topic": "Địa điểm & Giao thông"
+  },
+  {
+    "id": "kanji_93",
+    "character": "買",
+    "han_viet": "MÃI",
+    "meaning_vi": "Mua",
+    "on_yomi": [
+      "バイ"
+    ],
+    "kun_yomi": [
+      "か-う"
+    ],
+    "stroke_count": 12,
+    "radical": "貝",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Trao đổi vỏ sò/tiền (貝) để mua hàng.",
+    "examples": [
+      {
+        "word": "買う",
+        "reading": "かう",
+        "meaning_vi": "Mua"
+      },
+      {
+        "word": "買い物",
+        "reading": "かいもの",
+        "meaning_vi": "Mua sắm"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_94",
+    "character": "休",
+    "han_viet": "HƯU",
+    "meaning_vi": "Nghỉ ngơi",
+    "on_yomi": [
+      "キュウ"
+    ],
+    "kun_yomi": [
+      "やす-む"
+    ],
+    "stroke_count": 6,
+    "radical": "人",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người (亻) dựa vào gốc cây (木) nghỉ ngơi.",
+    "examples": [
+      {
+        "word": "休む",
+        "reading": "やすむ",
+        "meaning_vi": "Nghỉ ngơi"
+      },
+      {
+        "word": "休み",
+        "reading": "やすみ",
+        "meaning_vi": "Ngày nghỉ"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_95",
+    "character": "入",
+    "han_viet": "NHẬP",
+    "meaning_vi": "Vào",
+    "on_yomi": [
+      "ニュウ"
+    ],
+    "kun_yomi": [
+      "はい-る",
+      "い-れる"
+    ],
+    "stroke_count": 2,
+    "radical": "入",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hình mũi tên đi vào bên trong.",
+    "examples": [
+      {
+        "word": "入る",
+        "reading": "はいる",
+        "meaning_vi": "Đi vào"
+      },
+      {
+        "word": "入口",
+        "reading": "いりぐち",
+        "meaning_vi": "Lối vào"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_96",
+    "character": "出",
+    "han_viet": "XUẤT",
+    "meaning_vi": "Ra / Rời khỏi",
+    "on_yomi": [
+      "シュツ"
+    ],
+    "kun_yomi": [
+      "で-る",
+      "だ-す"
+    ],
+    "stroke_count": 5,
+    "radical": "凵",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mầm cây vươn ra khỏi mặt đất.",
+    "examples": [
+      {
+        "word": "出る",
+        "reading": "でる",
+        "meaning_vi": "Đi ra"
+      },
+      {
+        "word": "出口",
+        "reading": "でぐち",
+        "meaning_vi": "Lối ra"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_97",
+    "character": "立",
+    "han_viet": "LẬP",
+    "meaning_vi": "Đứng",
+    "on_yomi": [
+      "リツ"
+    ],
+    "kun_yomi": [
+      "た-つ"
+    ],
+    "stroke_count": 5,
+    "radical": "立",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người đứng vững hai chân trên mặt đất.",
+    "examples": [
+      {
+        "word": "立つ",
+        "reading": "たつ",
+        "meaning_vi": "Đứng"
+      },
+      {
+        "word": "国立",
+        "reading": "こくりつ",
+        "meaning_vi": "Quốc lập"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_98",
+    "character": "会",
+    "han_viet": "HỘI",
+    "meaning_vi": "Gặp gỡ / Hội họp",
+    "on_yomi": [
+      "カイ"
+    ],
+    "kun_yomi": [
+      "あ-う"
+    ],
+    "stroke_count": 6,
+    "radical": "人",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mọi người tụ họp dưới một mái nhà.",
+    "examples": [
+      {
+        "word": "会う",
+        "reading": "あう",
+        "meaning_vi": "Gặp gỡ"
+      },
+      {
+        "word": "会社",
+        "reading": "かいしゃ",
+        "meaning_vi": "Công ty"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_99",
+    "character": "大",
+    "han_viet": "ĐẠI",
+    "meaning_vi": "To / Lớn",
+    "on_yomi": [
+      "ダイ",
+      "タイ"
+    ],
+    "kun_yomi": [
+      "おお-きい"
+    ],
+    "stroke_count": 3,
+    "radical": "大",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người dang rộng hai tay hết cỡ diễn tả sự to lớn.",
+    "examples": [
+      {
+        "word": "大きい",
+        "reading": "おおきい",
+        "meaning_vi": "To lớn"
+      },
+      {
+        "word": "大学",
+        "reading": "だいがく",
+        "meaning_vi": "Đại học"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_100",
+    "character": "小",
+    "han_viet": "TIỂU",
+    "meaning_vi": "Nhỏ / Bé",
+    "on_yomi": [
+      "ショウ"
+    ],
+    "kun_yomi": [
+      "ちい-さい"
+    ],
+    "stroke_count": 3,
+    "radical": "小",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Ba chấm nhỏ xíu.",
+    "examples": [
+      {
+        "word": "小さい",
+        "reading": "ちいさい",
+        "meaning_vi": "Nhỏ bé"
+      },
+      {
+        "word": "小学校",
+        "reading": "しょうがっこう",
+        "meaning_vi": "Trường tiểu học"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_101",
+    "character": "高",
+    "han_viet": "CAO",
+    "meaning_vi": "Cao / Đắt",
+    "on_yomi": [
+      "コウ"
+    ],
+    "kun_yomi": [
+      "たか-い"
+    ],
+    "stroke_count": 10,
+    "radical": "高",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Tòa tháp nhiều tầng vươn cao.",
+    "examples": [
+      {
+        "word": "高い",
+        "reading": "たかい",
+        "meaning_vi": "Cao / Đắt"
+      },
+      {
+        "word": "高校",
+        "reading": "こうこう",
+        "meaning_vi": "Trường cấp 3"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_102",
+    "character": "安",
+    "han_viet": "AN",
+    "meaning_vi": "Rẻ / Bình an",
+    "on_yomi": [
+      "アン"
+    ],
+    "kun_yomi": [
+      "やす-い"
+    ],
+    "stroke_count": 6,
+    "radical": "宀",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người phụ nữ (女) bình yên dưới mái nhà (宀).",
+    "examples": [
+      {
+        "word": "安い",
+        "reading": "やすい",
+        "meaning_vi": "Rẻ"
+      },
+      {
+        "word": "安心",
+        "reading": "あんしん",
+        "meaning_vi": "An tâm"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_103",
+    "character": "新",
+    "han_viet": "TÂN",
+    "meaning_vi": "Mới",
+    "on_yomi": [
+      "シン"
+    ],
+    "kun_yomi": [
+      "あたら-しい"
+    ],
+    "stroke_count": 13,
+    "radical": "斤",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chặt gỗ mới chế tạo đồ dùng.",
+    "examples": [
+      {
+        "word": "新しい",
+        "reading": "あたらしい",
+        "meaning_vi": "Mới"
+      },
+      {
+        "word": "新聞",
+        "reading": "しんぶん",
+        "meaning_vi": "Báo chí"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_104",
+    "character": "古",
+    "han_viet": "CỔ",
+    "meaning_vi": "Cũ / Xưa",
+    "on_yomi": [
+      "コ"
+    ],
+    "kun_yomi": [
+      "ふる-い"
+    ],
+    "stroke_count": 5,
+    "radical": "口",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Lời kể truyền qua mười (十) thế hệ (口).",
+    "examples": [
+      {
+        "word": "古い",
+        "reading": "ふるい",
+        "meaning_vi": "Cũ"
+      },
+      {
+        "word": "中古",
+        "reading": "ちゅうこ",
+        "meaning_vi": "Đồ cũ"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_105",
+    "character": "長",
+    "han_viet": "TRƯỜNG",
+    "meaning_vi": "Dài / Trưởng",
+    "on_yomi": [
+      "チョウ"
+    ],
+    "kun_yomi": [
+      "なが-い"
+    ],
+    "stroke_count": 8,
+    "radical": "長",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Mái tóc dài bay trong gió.",
+    "examples": [
+      {
+        "word": "長い",
+        "reading": "ながい",
+        "meaning_vi": "Dài"
+      },
+      {
+        "word": "社長",
+        "reading": "しゃちょう",
+        "meaning_vi": "Giám đốc"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_106",
+    "character": "多",
+    "han_viet": "ĐA",
+    "meaning_vi": "Nhiều",
+    "on_yomi": [
+      "タ"
+    ],
+    "kun_yomi": [
+      "おお-い"
+    ],
+    "stroke_count": 6,
+    "radical": "夕",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Hai buổi tối chồng lên nhau thành nhiều.",
+    "examples": [
+      {
+        "word": "多い",
+        "reading": "おおい",
+        "meaning_vi": "Nhiều"
+      },
+      {
+        "word": "多分",
+        "reading": "たぶん",
+        "meaning_vi": "Có lẽ"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_107",
+    "character": "少",
+    "han_viet": "THIỂU",
+    "meaning_vi": "Ít / Thiếu",
+    "on_yomi": [
+      "ショウ"
+    ],
+    "kun_yomi": [
+      "すく-ない",
+      "すこ-し"
+    ],
+    "stroke_count": 4,
+    "radical": "小",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Chữ nhỏ (小) bị bớt đi một nét thành ít.",
+    "examples": [
+      {
+        "word": "少ない",
+        "reading": "すくない",
+        "meaning_vi": "Ít"
+      },
+      {
+        "word": "少し",
+        "reading": "すこし",
+        "meaning_vi": "Một chút"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_108",
+    "character": "白",
+    "han_viet": "BẠCH",
+    "meaning_vi": "Màu trắng",
+    "on_yomi": [
+      "ハク",
+      "ビャク"
+    ],
+    "kun_yomi": [
+      "しろ",
+      "しろ-い"
+    ],
+    "stroke_count": 5,
+    "radical": "白",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Tia sáng mặt trời rực rỡ màu trắng.",
+    "examples": [
+      {
+        "word": "白い",
+        "reading": "しろい",
+        "meaning_vi": "Trắng"
+      },
+      {
+        "word": "白紙",
+        "reading": "はくし",
+        "meaning_vi": "Giấy trắng"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  },
+  {
+    "id": "kanji_109",
+    "character": "何",
+    "han_viet": "HÀ",
+    "meaning_vi": "Cái gì",
+    "on_yomi": [
+      "カ"
+    ],
+    "kun_yomi": [
+      "なに",
+      "なん"
+    ],
+    "stroke_count": 7,
+    "radical": "人",
+    "jlpt_level": "N5",
+    "mnemonic_vi": "Người mang dấu hỏi (cái gì vậy?).",
+    "examples": [
+      {
+        "word": "何",
+        "reading": "なに",
+        "meaning_vi": "Cái gì"
+      },
+      {
+        "word": "何時",
+        "reading": "なんじ",
+        "meaning_vi": "Mấy giờ"
+      }
+    ],
+    "topic": "Hành động & Tính chất"
+  }
 ]

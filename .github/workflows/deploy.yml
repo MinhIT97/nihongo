@@ -56,6 +56,9 @@ jobs:
           key: composer-${{ runner.os }}-${{ hashFiles('backend/composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
 
+      - name: Validate Learning Datasets
+        run: python3 scripts/validate_datasets.py
+
       - name: Install & Test Laravel Backend
         working-directory: backend
         run: |

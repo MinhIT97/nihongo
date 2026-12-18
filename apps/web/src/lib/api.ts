@@ -142,6 +142,8 @@ export const apiClient = {
     return requestJson<{
       today_reviews: number;
       streak_days: number;
+      bonus_xp?: number;
+      streak_freeze_count?: number;
       recent_days: Array<{ study_date: string; reviews_count: number }>;
     }>(baseUrl, `/api/v1/srs/stats?today=${encodeURIComponent(today)}`, { token });
   },
@@ -193,10 +195,13 @@ export const apiClient = {
       cards: SrsCardRecord[];
       review_logs: ReviewLogRecord[];
       daily_stats: DailyStatRecord[];
+      bonus_xp?: number;
     }
   ) {
     return requestJson<{
       server_time: string;
+      bonus_xp?: number;
+      streak_freeze_count?: number;
       accepted: { cards: number; review_logs: number; daily_stats: number };
       cards: SrsCardRecord[];
       daily_stats: DailyStatRecord[];

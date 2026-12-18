@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/srs/fsrs_scheduler.dart';
@@ -28,6 +29,9 @@ class _FlashcardSessionScreenState extends ConsumerState<FlashcardSessionScreen>
   int _index = 0;
   bool _revealed = false;
   int _correctCount = 0;
+  int _combo = 0;
+  int _bestCombo = 0;
+  int _sessionXp = 0;
   DateTime _cardShownAt = DateTime.now();
   bool _saving = false;
   bool _slowSpeech = true;
@@ -74,6 +78,14 @@ class _FlashcardSessionScreenState extends ConsumerState<FlashcardSessionScreen>
 
     if (rating != SrsRating.again) {
       _correctCount++;
+      _combo++;
+      if (_combo > _bestCombo) _bestCombo = _combo;
+      _sessionXp += 12;
+      HapticFeedback.lightImpact();
+    } else {
+      _combo = 0;
+      _sessionXp += 5;
+      HapticFeedback.vibrate();
     }
 
     if (!mounted) return;
@@ -144,6 +156,23 @@ class _FlashcardSessionScreenState extends ConsumerState<FlashcardSessionScreen>
                     'Đã học ${widget.queue.length} thẻ • Ghi nhớ tốt $_correctCount/${widget.queue.length}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      SoftBadge(
+                        label: '+$_sessionXp XP',
+                        color: AppTheme.warmAmber,
+                      ),
+                      if (_bestCombo >= 2)
+                        SoftBadge(
+                          label: 'Combo tối đa x$_bestCombo',
+                          color: AppTheme.sakuraAccent,
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 24),
                   if (settings.isLoggedIn) ...[
                     SizedBox(
@@ -188,6 +217,25 @@ class _FlashcardSessionScreenState extends ConsumerState<FlashcardSessionScreen>
       appBar: AppBar(
         title: Text(widget.title),
         actions: [
+          if (_combo >= 2)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: SoftBadge(
+                  label: '🔥 x$_combo',
+                  color: AppTheme.sakuraAccent,
+                ),
+              ),
+            ),
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: SoftBadge(
+                label: '+$_sessionXp XP',
+                color: AppTheme.warmAmber,
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(

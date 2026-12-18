@@ -19,20 +19,32 @@ class ApiV1Test extends TestCase
             ->assertOk()
             ->assertJsonPath('status', 'ok');
 
+        $this->getJson('/api/v1/app/version')
+            ->assertOk()
+            ->assertJsonPath('dataset_version', '2026.12.18-n5-full');
+
         $this->getJson('/api/v1/content/summary')
             ->assertOk()
-            ->assertJsonPath('counts.kanas', 130)
-            ->assertJsonPath('counts.kanjis', 48)
-            ->assertJsonPath('counts.vocabularies', 46)
-            ->assertJsonPath('counts.grammars', 11);
+            ->assertJsonPath('counts.kanas', 208)
+            ->assertJsonPath('counts.kanjis', 109)
+            ->assertJsonPath('counts.vocabularies', 199)
+            ->assertJsonPath('counts.grammars', 35);
 
         $this->getJson('/api/v1/content/kanas?type=hiragana&category=seion')
             ->assertOk()
             ->assertJsonCount(46, 'data');
 
+        $this->getJson('/api/v1/content/kanas?type=hiragana&category=yoon')
+            ->assertOk()
+            ->assertJsonCount(33, 'data');
+
         $this->getJson('/api/v1/content/vocabularies?q=先生')
             ->assertOk()
             ->assertJsonPath('data.0.reading', 'せんせい');
+
+        $this->getJson('/api/v1/content/kanjis?topic='.urlencode('Số đếm & Tiền tệ'))
+            ->assertOk()
+            ->assertJsonCount(15, 'data');
     }
 
     public function test_auth_and_srs_sync_are_idempotent_and_update_stats(): void
@@ -93,19 +105,23 @@ class ApiV1Test extends TestCase
                     'client_updated_at' => now()->toIso8601String(),
                 ],
             ],
+            'bonus_xp' => 145,
         ];
 
         $this->withToken($token)
             ->postJson('/api/v1/srs/sync', $payload)
             ->assertOk()
+            ->assertJsonPath('bonus_xp', 145)
             ->assertJsonPath('accepted.cards', 1)
             ->assertJsonPath('accepted.review_logs', 1)
             ->assertJsonPath('accepted.daily_stats', 1);
 
-        // Re-sending the same review_log UUID must be idempotent
+        // Re-sending the same review_log UUID must be idempotent, and lower bonus_xp must not downgrade XP
+        $lowerXpPayload = array_merge($payload, ['bonus_xp' => 20]);
         $this->withToken($token)
-            ->postJson('/api/v1/srs/sync', $payload)
+            ->postJson('/api/v1/srs/sync', $lowerXpPayload)
             ->assertOk()
+            ->assertJsonPath('bonus_xp', 145)
             ->assertJsonPath('accepted.review_logs', 0);
 
         $this->withToken($token)
@@ -114,7 +130,8 @@ class ApiV1Test extends TestCase
             ->assertJsonPath('total_cards_started', 1)
             ->assertJsonPath('mastered_count', 1)
             ->assertJsonPath('today_reviews', 12)
-            ->assertJsonPath('streak_days', 1);
+            ->assertJsonPath('streak_days', 1)
+            ->assertJsonPath('bonus_xp', 145);
     }
 
     public function test_google_login_verifies_id_token_and_creates_sanctum_session(): void

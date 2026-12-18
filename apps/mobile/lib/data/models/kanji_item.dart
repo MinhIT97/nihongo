@@ -30,6 +30,7 @@ class KanjiItem {
     required this.kunYomi,
     required this.strokeCount,
     required this.jlptLevel,
+    this.topic,
     this.radical,
     this.mnemonicVi,
     this.examples = const [],
@@ -46,6 +47,7 @@ class KanjiItem {
       strokeCount: (map['stroke_count'] as num?)?.toInt() ?? 1,
       radical: map['radical'] as String?,
       jlptLevel: map['jlpt_level'] as String? ?? 'N5',
+      topic: map['topic'] as String?,
       mnemonicVi: map['mnemonic_vi'] as String?,
       examples: _decodeExamples(map['examples']),
     );
@@ -60,6 +62,7 @@ class KanjiItem {
   final int strokeCount;
   final String? radical;
   final String jlptLevel;
+  final String? topic;
   final String? mnemonicVi;
   final List<KanjiExample> examples;
 

@@ -1,0 +1,428 @@
+[
+  {
+    "id": "dlg_1",
+    "lesson_number": 1,
+    "topic": "Chào hỏi & Giao tiếp",
+    "title_vi": "Lần đầu gặp mặt ở công ty",
+    "context_vi": "Minh tự giới thiệu với đồng nghiệp Tanaka trong ngày đầu tiên đi làm.",
+    "jlpt_level": "N5",
+    "key_pattern": "N1 は N2 です",
+    "lines": [
+      {
+        "speaker": "Minh",
+        "ja": "はじめまして。私はミンです。",
+        "furigana": "はじめまして。わたしはミンです。",
+        "vi": "Rất vui được gặp anh. Tôi là Minh."
+      },
+      {
+        "speaker": "Minh",
+        "ja": "ベトナムから来ました。どうぞよろしくお願いします。",
+        "furigana": "ベトナムからきました。どうぞよろしくおねがいします。",
+        "vi": "Tôi đến từ Việt Nam. Rất mong nhận được sự giúp đỡ."
+      },
+      {
+        "speaker": "Tanaka",
+        "ja": "田中です。こちらこそよろしくお願いします。",
+        "furigana": "たなかです。こちらこそよろしくおねがいします。",
+        "vi": "Tôi là Tanaka. Chính tôi mới mong được anh giúp đỡ."
+      },
+      {
+        "speaker": "Tanaka",
+        "ja": "ミンさんはエンジニアですか。",
+        "furigana": "ミンさんはエンジニアですか。",
+        "vi": "Anh Minh là kỹ sư phải không?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "はい、エンジニアです。",
+        "furigana": "はい、エンジニアです。",
+        "vi": "Vâng, tôi là kỹ sư."
+      }
+    ]
+  },
+  {
+    "id": "dlg_2",
+    "lesson_number": 2,
+    "topic": "Con người & Trường học",
+    "title_vi": "Trong lớp học tiếng Nhật",
+    "context_vi": "Hỏi đáp về đồ vật trên bàn học của bạn cùng lớp.",
+    "jlpt_level": "N5",
+    "key_pattern": "これ / それ / あれ + の",
+    "lines": [
+      {
+        "speaker": "Lan",
+        "ja": "すみません、それは何ですか。",
+        "furigana": "すみません、それはなんですか。",
+        "vi": "Xin lỗi, cái đó là gì vậy?"
+      },
+      {
+        "speaker": "Ken",
+        "ja": "これは日本語の辞書です。",
+        "furigana": "これはにほんごのじしょです。",
+        "vi": "Đây là quyển từ điển tiếng Nhật."
+      },
+      {
+        "speaker": "Lan",
+        "ja": "ケンさんの辞書ですか。",
+        "furigana": "ケンさんのじしょですか。",
+        "vi": "Từ điển của bạn Ken à?"
+      },
+      {
+        "speaker": "Ken",
+        "ja": "いいえ、私のではありません。先生の辞書です。",
+        "furigana": "いいえ、わたしのではありません。せんせいのじしょです。",
+        "vi": "Không, không phải của tôi đâu. Là từ điển của thầy giáo."
+      }
+    ]
+  },
+  {
+    "id": "dlg_3",
+    "lesson_number": 3,
+    "topic": "Thời gian & Ngày tháng",
+    "title_vi": "Mua hàng ở cửa hàng tiện lợi",
+    "context_vi": "Hỏi giá tiền và mua đồ uống khi ghé konbini buổi sáng.",
+    "jlpt_level": "N5",
+    "key_pattern": "〜は いくらですか",
+    "lines": [
+      {
+        "speaker": "Khách",
+        "ja": "すみません、このコーヒーはいくらですか。",
+        "furigana": "すみません、このコーヒーはいくらですか。",
+        "vi": "Xin lỗi, ly cà phê này bao nhiêu tiền vậy?"
+      },
+      {
+        "speaker": "Nhân viên",
+        "ja": "それは百五十円です。",
+        "furigana": "それはひゃくごじゅうえんです。",
+        "vi": "Cái đó giá 150 Yên ạ."
+      },
+      {
+        "speaker": "Khách",
+        "ja": "じゃ、このサンドイッチとコーヒーをください。",
+        "furigana": "じゃ、このサンドイッチとコーヒーをください。",
+        "vi": "Vậy cho tôi bánh mì kẹp này và cà phê nhé."
+      },
+      {
+        "speaker": "Nhân viên",
+        "ja": "全部で五百円になります。ありがとうございます。",
+        "furigana": "ぜんぶでごひゃくえんになります。ありがとうございます。",
+        "vi": "Tổng cộng hết 500 Yên ạ. Xin cảm ơn quý khách."
+      }
+    ]
+  },
+  {
+    "id": "dlg_4",
+    "lesson_number": 4,
+    "topic": "Thời gian & Lịch",
+    "title_vi": "Hỏi giờ làm việc & Lịch hẹn",
+    "context_vi": "Trao đổi thời gian mở cửa thư viện vào ngày trong tuần.",
+    "jlpt_level": "N5",
+    "key_pattern": "〜から 〜まで / Thời gian に",
+    "lines": [
+      {
+        "speaker": "Mai",
+        "ja": "図書館は何時から何時までですか。",
+        "furigana": "としょかんはなんじからなんじまでですか。",
+        "vi": "Thư viện mở cửa từ mấy giờ đến mấy giờ vậy?"
+      },
+      {
+        "speaker": "Sato",
+        "ja": "朝九時から夜八時までです。",
+        "furigana": "あさくじからよるはちじまでです。",
+        "vi": "Từ 9 giờ sáng đến 8 giờ tối."
+      },
+      {
+        "speaker": "Mai",
+        "ja": "休みは何曜日ですか。",
+        "furigana": "やすみはなんようびですか。",
+        "vi": "Ngày nghỉ là thứ mấy vậy ạ?"
+      },
+      {
+        "speaker": "Sato",
+        "ja": "月曜日が休みです。日曜日は開いています。",
+        "furigana": "げつようびがやすみです。にちようびはあいています。",
+        "vi": "Nghỉ vào thứ Hai. Chủ nhật thì có mở cửa."
+      }
+    ]
+  },
+  {
+    "id": "dlg_5",
+    "lesson_number": 5,
+    "topic": "Động từ cơ bản",
+    "title_vi": "Kế hoạch cuối tuần",
+    "context_vi": "Hai người bạn trò chuyện về dự định đi chơi cuối tuần.",
+    "jlpt_level": "N5",
+    "key_pattern": "Địa điểm へ 行きます / V-ませんか",
+    "lines": [
+      {
+        "speaker": "Yuki",
+        "ja": "土曜日、どこへ行きますか。",
+        "furigana": "どようび、どこへいきますか。",
+        "vi": "Thứ Bảy bạn đi đâu thế?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "友達と京都へ行きます。",
+        "furigana": "ともだちときょうとへいきます。",
+        "vi": "Mình đi Kyoto cùng với bạn."
+      },
+      {
+        "speaker": "Yuki",
+        "ja": "いいですね。何で行きますか。",
+        "furigana": "いいですね。なんでいきますか。",
+        "vi": "Thích quá nhỉ. Bạn đi bằng gì thế?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "新幹線で行きます。京都で写真をたくさん撮ります。",
+        "furigana": "しんかんせんでいきます。きょうとでしゃしんをたくさんとります。",
+        "vi": "Mình đi bằng tàu Shinkansen. Ở Kyoto mình sẽ chụp thật nhiều ảnh."
+      }
+    ]
+  },
+  {
+    "id": "dlg_6",
+    "lesson_number": 6,
+    "topic": "Địa điểm & Nhà cửa",
+    "title_vi": "Ghé thăm phòng mới",
+    "context_vi": "Khen ngợi căn phòng mới thuê gần nhà ga.",
+    "jlpt_level": "N5",
+    "key_pattern": "Tính từ -い / -な + です",
+    "lines": [
+      {
+        "speaker": "Hoa",
+        "ja": "新しい部屋はどうですか。",
+        "furigana": "あたらしいへやはどうですか。",
+        "vi": "Phòng mới thế nào bạn?"
+      },
+      {
+        "speaker": "Nam",
+        "ja": "とても広くて、きれいですよ。",
+        "furigana": "とてもひろくて、きれいですよ。",
+        "vi": "Rất rộng và sạch đẹp lắm nhé."
+      },
+      {
+        "speaker": "Hoa",
+        "ja": "駅から近いですか。",
+        "furigana": "えきからちかいですか。",
+        "vi": "Có gần nhà ga không?"
+      },
+      {
+        "speaker": "Nam",
+        "ja": "はい、歩いて五分です。とても便利です。",
+        "furigana": "はい、あるいてごふんです。とてもべんりです。",
+        "vi": "Có, đi bộ mất 5 phút thôi. Rất tiện lợi."
+      }
+    ]
+  },
+  {
+    "id": "dlg_7",
+    "lesson_number": 7,
+    "topic": "Phương tiện & Du lịch",
+    "title_vi": "Hỏi đường đến nhà ga Tokyo",
+    "context_vi": "Khách du lịch hỏi đường đi bộ và quầy vé.",
+    "jlpt_level": "N5",
+    "key_pattern": "〜が あります / います",
+    "lines": [
+      {
+        "speaker": "Du khách",
+        "ja": "すみません、東京駅はどこにありますか。",
+        "furigana": "すみません、とうきょうえきはどこにありますか。",
+        "vi": "Xin lỗi, ga Tokyo ở đâu vậy ạ?"
+      },
+      {
+        "speaker": "Người dân",
+        "ja": "この道をまっすぐ行ってください。",
+        "furigana": "このみちをまっすぐいってください。",
+        "vi": "Anh hãy đi thẳng con đường này nhé."
+      },
+      {
+        "speaker": "Du khách",
+        "ja": "近くにコンビニがありますか。",
+        "furigana": "ちかくにコンビニがありますか。",
+        "vi": "Gần đây có cửa hàng tiện lợi không ạ?"
+      },
+      {
+        "speaker": "Người dân",
+        "ja": "ええ、銀行の隣に大きいコンビニがありますよ。",
+        "furigana": "ええ、ぎんこうのとなりにおおきいコンビニがありますよ。",
+        "vi": "Vâng, bên cạnh ngân hàng có một cửa hàng tiện lợi lớn đấy."
+      }
+    ]
+  },
+  {
+    "id": "dlg_8",
+    "lesson_number": 8,
+    "topic": "Thiên nhiên & Thời tiết",
+    "title_vi": "Đặt món ở nhà hàng Nhật",
+    "context_vi": "Gọi món ăn trưa và nước uống cùng bạn bè.",
+    "jlpt_level": "N5",
+    "key_pattern": "V-ませんか / V-て ください",
+    "lines": [
+      {
+        "speaker": "Tuan",
+        "ja": "今日はとても暑いですね。冷たいお茶を飲みませんか。",
+        "furigana": "きょうはとてもあついですね。つめたいおちゃをのみませんか。",
+        "vi": "Hôm nay trời nóng quá nhỉ. Cùng uống trà lạnh không?"
+      },
+      {
+        "speaker": "Aoi",
+        "ja": "ええ、いいですね。それから、お寿司を食べましょう。",
+        "furigana": "ええ、いいですね。それから、おすしをたべましょう。",
+        "vi": "Ừ, ý hay đấy. Sau đó tụi mình cùng ăn sushi nhé."
+      },
+      {
+        "speaker": "Tuan",
+        "ja": "すみません、メニューを見せてください。",
+        "furigana": "すみません、メニューをみせてください。",
+        "vi": "Cho tôi xem thực đơn với ạ."
+      },
+      {
+        "speaker": "Phục vụ",
+        "ja": "はい、どうぞ。ごゆっくり選んでください。",
+        "furigana": "はい、どうぞ。ごゆっくりえらんでください。",
+        "vi": "Vâng, xin mời ạ. Quý khách cứ từ từ chọn món nhé."
+      }
+    ]
+  },
+  {
+    "id": "dlg_9",
+    "lesson_number": 9,
+    "topic": "Cơ thể & Trang phục",
+    "title_vi": "Ở phòng khám & Mua sắm",
+    "context_vi": "Xin phép và lắng nghe lưu ý khi khám sức khỏe.",
+    "jlpt_level": "N5",
+    "key_pattern": "V-てもいいですか / V-ないでください",
+    "lines": [
+      {
+        "speaker": "Bệnh nhân",
+        "ja": "先生、今晩お風呂に入ってもいいですか。",
+        "furigana": "せんせい、こんばんおふろにはいってもいいですか。",
+        "vi": "Bác sĩ ơi, tối nay tôi tắm bồn có được không ạ?"
+      },
+      {
+        "speaker": "Bác sĩ",
+        "ja": "熱がありますから、今日は入らないでください。",
+        "furigana": "ねつがありますから、きょうははいらないでください。",
+        "vi": "Vì đang sốt nên hôm nay bạn đừng tắm nhé."
+      },
+      {
+        "speaker": "Bệnh nhân",
+        "ja": "わかりました。お酒も飲んではいけませんか。",
+        "furigana": "わかりました。おさけものんではいけませんか。",
+        "vi": "Tôi hiểu rồi. Rượu cũng không được uống phải không ạ?"
+      },
+      {
+        "speaker": "Bác sĩ",
+        "ja": "はい、薬を飲みますから、絶対に飲まないでください。",
+        "furigana": "はい、くすりをのみますから、ぜったいにのまないでください。",
+        "vi": "Đúng rồi, vì có uống thuốc nên tuyệt đối không uống rượu nhé."
+      }
+    ]
+  },
+  {
+    "id": "dlg_10",
+    "lesson_number": 10,
+    "topic": "Động từ sinh hoạt",
+    "title_vi": "Chia sẻ trải nghiệm & Sở thích",
+    "context_vi": "Hỏi nhau về việc leo núi Phú Sĩ và khả năng đọc Kanji.",
+    "jlpt_level": "N5",
+    "key_pattern": "V-たことがあります / V-ることができます",
+    "lines": [
+      {
+        "speaker": "Hana",
+        "ja": "ミンさんは富士山に登ったことがありますか。",
+        "furigana": "ミンさんはふじさんにのぼったことがありますか。",
+        "vi": "Anh Minh đã từng leo núi Phú Sĩ bao giờ chưa?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "はい、去年一度登ったことがあります。",
+        "furigana": "はい、きょねんいちどのぼったことがあります。",
+        "vi": "Rồi, năm ngoái tôi từng leo một lần."
+      },
+      {
+        "speaker": "Hana",
+        "ja": "すごいですね！日本語の新聞を読むことができますか。",
+        "furigana": "すごいですね！にほんごのしんぶんをよむことができますか。",
+        "vi": "Tuyệt thế! Anh có đọc được báo tiếng Nhật chưa?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "まだ少ししか読めませんが、毎日漢字を練習しています。",
+        "furigana": "まだすこししかよめませんが、まいにちかんじをれんしゅうしています。",
+        "vi": "Mình mới đọc được một chút thôi, nhưng ngày nào cũng luyện Kanji."
+      }
+    ]
+  },
+  {
+    "id": "dlg_11",
+    "lesson_number": 11,
+    "topic": "Động từ giao tiếp",
+    "title_vi": "Nêu lý do & Thói quen hằng ngày",
+    "context_vi": "Giải thích lý do đến muộn và thói quen trước khi đi ngủ.",
+    "jlpt_level": "N5",
+    "key_pattern": "〜から / V-る まえに / V-た あとで",
+    "lines": [
+      {
+        "speaker": "Sora",
+        "ja": "おはようございます。今日は電車が遅れましたから、少し遅くなりました。",
+        "furigana": "おはようございます。きょうはでんしゃがおくれましたから、すこしおそくなりました。",
+        "vi": "Chào buổi sáng. Hôm nay vì tàu bị trễ nên mình đến hơi muộn một chút."
+      },
+      {
+        "speaker": "Khai",
+        "ja": "大丈夫ですよ。毎朝、何時に起きますか。",
+        "furigana": "だいじょうぶですよ。まいあさ、なんじにおきますか。",
+        "vi": "Không sao đâu. Sáng nào bạn cũng dậy lúc mấy giờ thế?"
+      },
+      {
+        "speaker": "Sora",
+        "ja": "六時半に起きます。寝る前に、いつも音楽を聞きます。",
+        "furigana": "ろくじはんにおきます。ねるまえに、いつもおんがくをききます。",
+        "vi": "Mình dậy lúc 6 giờ rưỡi. Trước khi đi ngủ lúc nào mình cũng nghe nhạc."
+      },
+      {
+        "speaker": "Khai",
+        "ja": "朝ご飯を食べた後で、一緒に復習しましょう。",
+        "furigana": "あさごはんをたべたあとで、いっしょにふくしゅうしましょう。",
+        "vi": "Sau khi ăn sáng xong, tụi mình cùng ôn bài nhé."
+      }
+    ]
+  },
+  {
+    "id": "dlg_12",
+    "lesson_number": 12,
+    "topic": "Tính từ & Trạng từ",
+    "title_vi": "So sánh mùa yêu thích & Dự định năm tới",
+    "context_vi": "Trò chuyện về mùa đẹp nhất và kế hoạch thi JLPT.",
+    "jlpt_level": "N5",
+    "key_pattern": "〜の中で 〜がいちばん / V-る つもりです",
+    "lines": [
+      {
+        "speaker": "Linh",
+        "ja": "日本の季節の中で、いつがいちばん好きですか。",
+        "furigana": "にほんのきせつのなかで、いつがいちばんすきですか。",
+        "vi": "Trong các mùa ở Nhật Bản, bạn thích mùa nào nhất?"
+      },
+      {
+        "speaker": "Kenji",
+        "ja": "私は春がいちばん好きです。桜がきれいですから。",
+        "furigana": "わたしははるがいちばんすきです。さくらがきれいですから。",
+        "vi": "Tôi thích mùa xuân nhất. Vì hoa anh đào rất đẹp."
+      },
+      {
+        "speaker": "Linh",
+        "ja": "冬はベトナムよりずっと寒いですよね。",
+        "furigana": "ふゆはベトナムよりずっとさむいですよね。",
+        "vi": "Mùa đông ở Nhật lạnh hơn Việt Nam nhiều nhỉ."
+      },
+      {
+        "speaker": "Linh",
+        "ja": "来年、N4の試験を受けるつもりです。",
+        "furigana": "らいねん、エヌよんのしけんをうけるつもりです。",
+        "vi": "Năm sau mình dự định sẽ thi lấy chứng chỉ N4."
+      }
+    ]
+  }
+]

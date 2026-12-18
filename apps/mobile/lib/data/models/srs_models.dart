@@ -191,6 +191,7 @@ class StudyDashboardSummary {
     required this.totalGrammar,
     required this.dueVocabCount,
     required this.dueKanjiCount,
+    this.weakCount = 0,
     required this.newVocabAvailable,
     required this.masteredCount,
     required this.todayReviews,
@@ -205,6 +206,7 @@ class StudyDashboardSummary {
   final int totalGrammar;
   final int dueVocabCount;
   final int dueKanjiCount;
+  final int weakCount;
   final int newVocabAvailable;
   final int masteredCount;
   final int todayReviews;

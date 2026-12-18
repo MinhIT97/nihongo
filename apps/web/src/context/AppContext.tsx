@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ApiError, apiClient, DEFAULT_API_URL } from '../lib/api';
+import { loadBonusXp, setBonusXpMax } from '../lib/gamification';
 import {
   applyServerSyncResponse,
   buildPendingSyncPayload,
@@ -153,8 +154,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               cards: payload.cards.slice(index * 200, (index + 1) * 200),
               review_logs: payload.review_logs.slice(index * 300, (index + 1) * 300),
               daily_stats: payload.daily_stats.slice(index * 90, (index + 1) * 90),
+              ...(index === 0 ? { bonus_xp: loadBonusXp() } : {}),
             };
             lastResponse = await apiClient.syncSrs(DEFAULT_API_URL, token, batch);
+            if (typeof lastResponse.bonus_xp === 'number') {
+              setBonusXpMax(lastResponse.bonus_xp);
+            }
             totals.cards += lastResponse.accepted.cards;
             totals.review_logs += lastResponse.accepted.review_logs;
             totals.daily_stats += lastResponse.accepted.daily_stats;
@@ -182,7 +187,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return next;
       });
       try {
-        setAccountStats(await apiClient.fetchSrsStats(DEFAULT_API_URL, token, formatLocalDate(new Date())));
+        const resStats = await apiClient.fetchSrsStats(DEFAULT_API_URL, token, formatLocalDate(new Date()));
+      if (typeof resStats.bonus_xp === 'number') {
+        setBonusXpMax(resStats.bonus_xp);
+      }
+      setAccountStats(resStats);
       } catch {}
       refreshSummary();
       return `Đã đồng bộ ${res.accepted.cards} thẻ, ${res.accepted.review_logs} lượt ôn.`;
@@ -282,11 +291,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshContentFromServer = useCallback(async () => {
     const bundle = await apiClient.fetchContentBundle(DEFAULT_API_URL);
+    const current = loadContentBundle();
     const next: ContentBundle = {
       kanas: bundle.kanas,
       kanjis: bundle.kanjis,
       vocabularies: bundle.vocabularies,
       grammars: bundle.grammars,
+      dialogues: current.dialogues,
     };
     saveContentBundle(next);
     setContent(next);

@@ -336,6 +336,8 @@ class AuthController extends Controller
             'avatar_url' => $user->avatar_url,
             'daily_goal' => $user->daily_goal,
             'preferred_level' => $user->preferred_level,
+            'bonus_xp' => (int) ($user->bonus_xp ?? 0),
+            'streak_freeze_count' => (int) ($user->streak_freeze_count ?? 1),
         ];
     }
 
