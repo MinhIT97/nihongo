@@ -1,0 +1,62 @@
+[
+  {
+    "id": "dlg_n1_1",
+    "lesson_number": 1,
+    "topic": "Học thuật & Tư duy",
+    "title_vi": "Bảo vệ luận điểm tại hội thảo chuyên đề",
+    "context_vi": "Hai diễn giả trao đổi học thuật về phương pháp luận và tính phổ quát của nghiên cứu.",
+    "jlpt_level": "N1",
+    "key_pattern": "〜にほかならない / 〜ならではの",
+    "lines": [
+      { "speaker": "Giáo sư Sato", "ja": "本研究が注目される理由は、長年の実地調査ならではの視点にあると思います。", "furigana": "ほんけんきゅうがちゅうもくされるりゆうは、ながねんのじっちちょうさならではのしてんにあるとおもいます。", "vi": "Tôi cho rằng lý do nghiên cứu này được chú ý nằm ở góc nhìn đặc sắc chỉ khảo sát thực địa lâu năm mới có." },
+      { "speaker": "Minh", "ja": "おっしゃる通りです。抽象的な概念にとどめず、矛盾を一つずつ検証した結果にほかなりません。", "furigana": "おっしゃるとおりです。ちゅうしょうてきながいねんにとどめず、むじゅんをひとつずつけんしょうしたけっかにほかなりません。", "vi": "Đúng như thầy nói ạ. Đó chính là kết quả của việc không dừng ở khái niệm trừu tượng mà kiểm chứng từng mâu thuẫn." },
+      { "speaker": "Giáo sư Sato", "ja": "偏見を排した分析姿勢こそ、普遍的な結論へ導く鍵ですね。", "furigana": "へんけんをはいしたぶんせきしせいこそ、ふへんてきなけつろんへみちびくかぎですね。", "vi": "Chính thái độ phân tích loại bỏ định kiến là chìa khóa dẫn đến kết luận phổ quát nhỉ." },
+      { "speaker": "Minh", "ja": "温かいご講評、感謝に堪えません。", "furigana": "あたたかいごこうひょう、かんしゃにたえません。", "vi": "Tôi vô cùng biết ơn lời nhận xét ấm áp của thầy ạ." }
+    ]
+  },
+  {
+    "id": "dlg_n1_2",
+    "lesson_number": 2,
+    "topic": "Chính trị & Pháp lý",
+    "title_vi": "Thảo luận cải cách chính sách tổ chức",
+    "context_vi": "Lãnh đạo và chuyên gia pháp chế trao đổi về cơ chế đồng thuận và trách nhiệm thực thi.",
+    "jlpt_level": "N1",
+    "key_pattern": "〜を踏まえて / 〜なくしては",
+    "lines": [
+      { "speaker": "Giám đốc", "ja": "現場の意見を踏まえて、新しい評価制度の骨子を取りまとめました。", "furigana": "げんばのいけんをふまえて、あたらしいひょうかせいどのこっしをとりまとめました。", "vi": "Dựa trên ý kiến thực tiễn, chúng tôi đã tổng hợp khung sườn chế độ đánh giá mới." },
+      { "speaker": "Lan", "ja": "拝見しましたが、細部に至るまで公平性への配慮が感じられます。", "furigana": "はいけんしましたが、さいぶにいたるまでこうへいせいへのはいりょがかんじられます。", "vi": "Tôi đã xem qua và cảm nhận được sự cân nhắc công bằng đến từng chi tiết nhỏ." },
+      { "speaker": "Giám đốc", "ja": "ただ、関係部署の合意なくしては円滑な統合は望めません。", "furigana": "ただ、かんけいぶしょのごういなくしてはえんかつなとうごうはのぞめません。", "vi": "Tuy nhiên, nếu không có sự đồng thuận từ các bộ phận liên quan thì không thể kỳ vọng tích hợp suôn sẻ." },
+      { "speaker": "Lan", "ja": "承知いたしました。対話の場を設け、謙虚に懸念点を吸い上げてまいります。", "furigana": "しょうちいたしました。たいわのばをもうけ、けんきょにけねんてんをすいあげてまいります。", "vi": "Tôi đã rõ. Chúng tôi sẽ mở phiên đối thoại và khiêm tốn lắng nghe các mối quan ngại." }
+    ]
+  },
+  {
+    "id": "dlg_n1_3",
+    "lesson_number": 3,
+    "topic": "Biểu cảm tinh tế",
+    "title_vi": "Đánh giá sắc thái tác phẩm nghệ thuật",
+    "context_vi": "Hai nhà phê bình trò chuyện về chất cảm tinh tế và chiều sâu của buổi triển lãm.",
+    "jlpt_level": "N1",
+    "key_pattern": "〜めく / 〜に堪える",
+    "lines": [
+      { "speaker": "Ken", "ja": "会場に足を踏み入れるや否や、凛とした空気感に圧倒されました。", "furigana": "かいじょうにあしをふみいれるやいなや、りんとしたくうきかんにあっとうされました。", "vi": "Vừa bước chân vào phòng triển lãm, tôi đã choáng ngợp trước bầu không khí thanh cao trang nghiêm." },
+      { "speaker": "Mai", "ja": "ええ、どの作品も繊細な光の扱いが見事で、賞賛に堪えませんね。", "furigana": "ええ、どのさくひんもせんさいなひかりのあつかいがみごとで、しょうさんにたえませんね。", "vi": "Đúng vậy, tác phẩm nào cũng xử lý ánh sáng tinh tế tuyệt vời, thật đáng tán thưởng." },
+      { "speaker": "Ken", "ja": "季節が春めいてきた今だからこそ、この優雅な色彩が一層映えます。", "furigana": "きせつがはるめいてきたいまだからこそ、このゆうがなしきさいがいっそうはえます。", "vi": "Chính vì thời tiết đang mang hơi thở mùa xuân nên gam màu tao nhã này lại càng tỏa sáng." },
+      { "speaker": "Mai", "ja": "細かな筆致の背後にある作者の覚悟まで伝わってくるようです。", "furigana": "こまかなひっちのはいごにあるさくしゃのかくごまでつたわってくるようです。", "vi": "Cảm giác như chạm tới cả tâm thế quyết tâm của tác giả đằng sau từng nét vẽ mảnh." }
+    ]
+  },
+  {
+    "id": "dlg_n1_4",
+    "lesson_number": 4,
+    "topic": "Chiến lược & Toàn cầu",
+    "title_vi": "Định hướng mở rộng thị trường quốc tế",
+    "context_vi": "Cuộc trao đổi cấp điều hành về chiến lược toàn cầu hóa và thích ứng biến động giá.",
+    "jlpt_level": "N1",
+    "key_pattern": "〜を皮切りに / 〜にとどまらず",
+    "lines": [
+      { "speaker": "Minh", "ja": "東南アジア拠点を皮切りに、グローバル展開を加速させる方針です。", "furigana": "とうなんアジアきょてんをかわきりに、グローバルてんかいをかそくさせるほうしんです。", "vi": "Mở đầu bằng cơ sở Đông Nam Á, phương châm của chúng ta là đẩy mạnh mở rộng toàn cầu." },
+      { "speaker": "Giám đốc", "ja": "国際競争ともなると、単なる価格優位だけでは他社を凌駕できませんね。", "furigana": "こくさいきょうそうともなると、たんなるかかくゆういだけではたしゃをりょうができませんね。", "vi": "Đã bước vào cạnh tranh quốc tế thì chỉ lợi thế giá thôi không thể vượt trội đối thủ được." },
+      { "speaker": "Minh", "ja": "はい。周囲の懸念をよそに、技術面にとどまらず文化理解への投資も拡大しています。", "furigana": "はい。しゅういのけねんをよそに、ぎじゅつめんにとどまらずぶんかりかいへのとうしもかくだいしています。", "vi": "Vâng. Bất chấp lo ngại xung quanh, chúng tôi đầu tư không chỉ về công nghệ mà còn cả thấu hiểu văn hóa." },
+      { "speaker": "Giám đốc", "ja": "頼もしいですね。本日をもって新チームを正式に発足させましょう。", "furigana": "たのもしいですね。ほんじつをもってしんチームをせいしきにほっそくさせましょう。", "vi": "Rất đáng tin cậy. Kể từ hôm nay chúng ta hãy chính thức thành lập đội ngũ mới." }
+    ]
+  }
+]

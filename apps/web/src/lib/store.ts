@@ -1,8 +1,24 @@
-import dialoguesSeed from '../datasets/dialogues_n5.json';
-import grammarSeed from '../datasets/grammar_n5.json';
+import dialoguesN1Seed from '../datasets/dialogues_n1.json';
+import dialoguesN2Seed from '../datasets/dialogues_n2.json';
+import dialoguesN3Seed from '../datasets/dialogues_n3.json';
+import dialoguesN4Seed from '../datasets/dialogues_n4.json';
+import dialoguesN5Seed from '../datasets/dialogues_n5.json';
+import grammarN1Seed from '../datasets/grammar_n1.json';
+import grammarN2Seed from '../datasets/grammar_n2.json';
+import grammarN3Seed from '../datasets/grammar_n3.json';
+import grammarN4Seed from '../datasets/grammar_n4.json';
+import grammarN5Seed from '../datasets/grammar_n5.json';
 import kanaSeed from '../datasets/kana.json';
-import kanjiSeed from '../datasets/kanji_n5.json';
-import vocabSeed from '../datasets/vocab_n5.json';
+import kanjiN1Seed from '../datasets/kanji_n1.json';
+import kanjiN2Seed from '../datasets/kanji_n2.json';
+import kanjiN3Seed from '../datasets/kanji_n3.json';
+import kanjiN4Seed from '../datasets/kanji_n4.json';
+import kanjiN5Seed from '../datasets/kanji_n5.json';
+import vocabN1Seed from '../datasets/vocab_n1.json';
+import vocabN2Seed from '../datasets/vocab_n2.json';
+import vocabN3Seed from '../datasets/vocab_n3.json';
+import vocabN4Seed from '../datasets/vocab_n4.json';
+import vocabN5Seed from '../datasets/vocab_n5.json';
 import type {
   AuthUser,
   DailyStatRecord,
@@ -16,6 +32,7 @@ import type {
   VocabItem,
 } from '../types/japanese';
 import { initialScheduleState, scheduleSrs, type SrsRating, type SrsScheduleState } from './fsrs';
+import { JLPT_LEVELS, normalizeJlptLevel, type JlptLevel } from './jlptLevels';
 
 const KEYS = {
   cards: 'nf_srs_cards_v1',
@@ -23,10 +40,40 @@ const KEYS = {
   stats: 'nf_daily_stats_v1',
   settings: 'nf_settings_v1',
   content: 'nf_content_bundle_v1',
+  pins: 'nf_pinned_items_v1',
 };
+
+export const DEFAULT_PINNED_ITEMS: string[] = [
+  'topic:vocab:Chào hỏi & Giao tiếp',
+  'topic:kanji:Số đếm & Tiền tệ',
+  'mode:kaiwa',
+  'mode:builder',
+  'mode:listening',
+  'mode:jlpt',
+];
+
+export function makeTopicPinId(itemType: 'vocab' | 'kanji', topic: string): string {
+  return `topic:${itemType}:${topic}`;
+}
+
+export function loadPinnedItems(): string[] {
+  try {
+    const raw = localStorage.getItem(KEYS.pins);
+    if (raw === null) return [...DEFAULT_PINNED_ITEMS];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [...DEFAULT_PINNED_ITEMS];
+  } catch {
+    return [...DEFAULT_PINNED_ITEMS];
+  }
+}
+
+export function savePinnedItems(items: string[]): void {
+  writeJson(KEYS.pins, items);
+}
 
 export interface AppSettings {
   dailyGoal: number;
+  preferredLevel: JlptLevel;
   showFurigana: boolean;
   showRomaji: boolean;
   token: string | null;
@@ -78,13 +125,45 @@ function writeJson(key: string, value: unknown): void {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
+export function mergeItemsById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
+  if (incoming.length === 0) return existing;
+  const map = new Map<string, T>();
+  for (const item of existing) map.set(item.id, item);
+  for (const item of incoming) map.set(item.id, item);
+  return Array.from(map.values());
+}
+
 export function loadContentBundle(): ContentBundle {
   const fallback: ContentBundle = {
     kanas: kanaSeed as KanaItem[],
-    kanjis: kanjiSeed as KanjiItem[],
-    vocabularies: vocabSeed as VocabItem[],
-    grammars: grammarSeed as GrammarItem[],
-    dialogues: dialoguesSeed as DialogueItem[],
+    kanjis: [
+      ...(kanjiN5Seed as KanjiItem[]),
+      ...(kanjiN4Seed as KanjiItem[]),
+      ...(kanjiN3Seed as KanjiItem[]),
+      ...(kanjiN2Seed as KanjiItem[]),
+      ...(kanjiN1Seed as KanjiItem[]),
+    ],
+    vocabularies: [
+      ...(vocabN5Seed as VocabItem[]),
+      ...(vocabN4Seed as VocabItem[]),
+      ...(vocabN3Seed as VocabItem[]),
+      ...(vocabN2Seed as VocabItem[]),
+      ...(vocabN1Seed as VocabItem[]),
+    ],
+    grammars: [
+      ...(grammarN5Seed as GrammarItem[]),
+      ...(grammarN4Seed as GrammarItem[]),
+      ...(grammarN3Seed as GrammarItem[]),
+      ...(grammarN2Seed as GrammarItem[]),
+      ...(grammarN1Seed as GrammarItem[]),
+    ],
+    dialogues: [
+      ...(dialoguesN5Seed as DialogueItem[]),
+      ...(dialoguesN4Seed as DialogueItem[]),
+      ...(dialoguesN3Seed as DialogueItem[]),
+      ...(dialoguesN2Seed as DialogueItem[]),
+      ...(dialoguesN1Seed as DialogueItem[]),
+    ],
   };
   const cached = readJson<ContentBundle | null>(KEYS.content, null);
   if (
@@ -109,14 +188,16 @@ export function saveContentBundle(bundle: ContentBundle): void {
 }
 
 export function loadSettings(): AppSettings {
-  return readJson<AppSettings>(KEYS.settings, {
-    dailyGoal: 20,
-    showFurigana: true,
-    showRomaji: true,
-    token: null,
-    user: null,
-    lastSyncedAt: null,
-  });
+  const raw = readJson<Partial<AppSettings>>(KEYS.settings, {});
+  return {
+    dailyGoal: raw.dailyGoal ?? 20,
+    preferredLevel: normalizeJlptLevel(raw.preferredLevel ?? raw.user?.preferred_level),
+    showFurigana: raw.showFurigana ?? true,
+    showRomaji: raw.showRomaji ?? true,
+    token: raw.token ?? null,
+    user: raw.user ?? null,
+    lastSyncedAt: raw.lastSyncedAt ?? null,
+  };
 }
 
 export function saveSettings(settings: AppSettings): void {
@@ -217,6 +298,7 @@ export function buildStudyQueue(params: {
   newLimit?: number;
   lessonNumber?: number | null;
   topic?: string | null;
+  jlptLevel?: JlptLevel | null;
 }) {
   const now = Date.now();
   const cards = loadSrsCards();
@@ -232,6 +314,7 @@ export function buildStudyQueue(params: {
 
   if (params.itemType === 'vocab') {
     const items = params.content.vocabularies.filter((v) => {
+      if (params.jlptLevel && v.jlpt_level !== params.jlptLevel) return false;
       if (params.lessonNumber && v.lesson_number !== params.lessonNumber) return false;
       if (params.topic && v.topic !== params.topic) return false;
       return true;
@@ -253,9 +336,11 @@ export function buildStudyQueue(params: {
       }
     }
   } else {
-    const items = params.topic
-      ? params.content.kanjis.filter((k) => k.topic === params.topic)
-      : params.content.kanjis;
+    const items = params.content.kanjis.filter((k) => {
+      if (params.jlptLevel && k.jlpt_level !== params.jlptLevel) return false;
+      if (params.topic && k.topic !== params.topic) return false;
+      return true;
+    });
 
     for (const k of items) {
       const existing = cards[cardKey('kanji', k.id)];
@@ -285,7 +370,11 @@ export function isWeakSrsCard(card: SrsCardRecord): boolean {
   );
 }
 
-export function buildWeakStudyQueue(content: ContentBundle, limit = 15) {
+export function buildWeakStudyQueue(
+  content: ContentBundle,
+  limit = 15,
+  jlptLevel?: JlptLevel | null
+) {
   const cards = Object.values(loadSrsCards())
     .filter((c) => (c.item_type === 'vocab' || c.item_type === 'kanji') && isWeakSrsCard(c))
     .sort((a, b) => {
@@ -293,8 +382,16 @@ export function buildWeakStudyQueue(content: ContentBundle, limit = 15) {
       return b.difficulty - a.difficulty;
     });
 
-  const vocabById = new Map(content.vocabularies.map((v) => [v.id, v]));
-  const kanjiById = new Map(content.kanjis.map((k) => [k.id, k]));
+  const vocabById = new Map(
+    content.vocabularies
+      .filter((v) => !jlptLevel || v.jlpt_level === jlptLevel)
+      .map((v) => [v.id, v])
+  );
+  const kanjiById = new Map(
+    content.kanjis
+      .filter((k) => !jlptLevel || k.jlpt_level === jlptLevel)
+      .map((k) => [k.id, k])
+  );
 
   const queue: Array<{
     itemType: 'vocab' | 'kanji';
@@ -332,7 +429,8 @@ export interface TopicProgressSummary {
 
 export function computeTopicSummaries(
   content: ContentBundle,
-  itemType: 'vocab' | 'kanji'
+  itemType: 'vocab' | 'kanji',
+  jlptLevel?: JlptLevel | null
 ): TopicProgressSummary[] {
   const now = Date.now();
   const cards = loadSrsCards();
@@ -340,6 +438,7 @@ export function computeTopicSummaries(
 
   if (itemType === 'vocab') {
     for (const v of content.vocabularies) {
+      if (jlptLevel && v.jlpt_level !== jlptLevel) continue;
       const existingGroup = grouped.get(v.topic) ?? {
         topic: v.topic,
         lessonNumber: v.lesson_number,
@@ -364,6 +463,7 @@ export function computeTopicSummaries(
     }
   } else {
     for (const k of content.kanjis) {
+      if (jlptLevel && k.jlpt_level !== jlptLevel) continue;
       const topic = k.topic ?? 'Khác';
       const existingGroup = grouped.get(topic) ?? {
         topic,
@@ -475,22 +575,74 @@ export function applyServerSyncResponse(response: {
   writeJson(KEYS.stats, stats);
 }
 
-export function computeDashboardSummary(content: ContentBundle): DashboardSummary {
+export interface LevelContentStats {
+  level: JlptLevel;
+  vocabCount: number;
+  kanjiCount: number;
+  grammarCount: number;
+  dialogueCount: number;
+  isReady: boolean;
+}
+
+export function computeLevelStats(content: ContentBundle): LevelContentStats[] {
+  return JLPT_LEVELS.map((meta) => {
+    const vocabCount = content.vocabularies.filter((v) => v.jlpt_level === meta.code).length;
+    const kanjiCount = content.kanjis.filter((k) => k.jlpt_level === meta.code).length;
+    const grammarCount = content.grammars.filter((g) => g.jlpt_level === meta.code).length;
+    const dialogueCount = content.dialogues.filter((d) => d.jlpt_level === meta.code).length;
+    return {
+      level: meta.code,
+      vocabCount,
+      kanjiCount,
+      grammarCount,
+      dialogueCount,
+      isReady: vocabCount + kanjiCount + grammarCount > 0,
+    };
+  });
+}
+
+export function computeDashboardSummary(
+  content: ContentBundle,
+  jlptLevel?: JlptLevel | null
+): DashboardSummary {
   const now = Date.now();
   const today = formatLocalDate(new Date());
   const cards = Object.values(loadSrsCards());
   const logs = loadReviewLogs();
   const stats = loadDailyStats();
 
-  const vocabCards = cards.filter((c) => c.item_type === 'vocab');
-  const kanjiCards = cards.filter((c) => c.item_type === 'kanji');
+  const levelVocabs = jlptLevel
+    ? content.vocabularies.filter((v) => v.jlpt_level === jlptLevel)
+    : content.vocabularies;
+  const levelKanjis = jlptLevel
+    ? content.kanjis.filter((k) => k.jlpt_level === jlptLevel)
+    : content.kanjis;
+  const levelGrammars = jlptLevel
+    ? content.grammars.filter((g) => g.jlpt_level === jlptLevel)
+    : content.grammars;
+
+  const vocabIds = new Set(levelVocabs.map((v) => v.id));
+  const kanjiIds = new Set(levelKanjis.map((k) => k.id));
+
+  const vocabCards = cards.filter((c) => c.item_type === 'vocab' && vocabIds.has(c.item_id));
+  const kanjiCards = cards.filter((c) => c.item_type === 'kanji' && kanjiIds.has(c.item_id));
 
   const dueVocabCount = vocabCards.filter((c) => !c.due_at || new Date(c.due_at).getTime() <= now).length;
   const dueKanjiCount = kanjiCards.filter((c) => !c.due_at || new Date(c.due_at).getTime() <= now).length;
   const weakCount = cards.filter(
-    (c) => (c.item_type === 'vocab' || c.item_type === 'kanji') && isWeakSrsCard(c)
+    (c) =>
+      ((c.item_type === 'vocab' && vocabIds.has(c.item_id)) ||
+        (c.item_type === 'kanji' && kanjiIds.has(c.item_id))) &&
+      isWeakSrsCard(c)
   ).length;
-  const masteredCount = cards.filter((c) => c.state === 'review' && c.scheduled_days >= 7).length;
+  const masteredCount = cards.filter(
+    (c) =>
+      c.state === 'review' &&
+      c.scheduled_days >= 7 &&
+      ((c.item_type === 'vocab' && vocabIds.has(c.item_id)) ||
+        (c.item_type === 'kanji' && kanjiIds.has(c.item_id)) ||
+        (c.item_type !== 'vocab' && c.item_type !== 'kanji'))
+  ).length;
 
   const recentDailyReviews: Record<string, number> = {};
   for (const [d, row] of Object.entries(stats)) {
@@ -512,14 +664,14 @@ export function computeDashboardSummary(content: ContentBundle): DashboardSummar
   const dirtyStats = Object.values(stats).filter((s) => s.is_dirty).length;
 
   return {
-    totalVocab: content.vocabularies.length,
-    totalKanji: content.kanjis.length,
+    totalVocab: levelVocabs.length,
+    totalKanji: levelKanjis.length,
     totalKana: content.kanas.length,
-    totalGrammar: content.grammars.length,
+    totalGrammar: levelGrammars.length,
     dueVocabCount,
     dueKanjiCount,
     weakCount,
-    newVocabAvailable: Math.max(0, content.vocabularies.length - vocabCards.length),
+    newVocabAvailable: Math.max(0, levelVocabs.length - vocabCards.length),
     masteredCount,
     todayReviews: recentDailyReviews[today] ?? 0,
     streakDays,

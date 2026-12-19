@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/jlpt_level_picker.dart';
 import '../../core/widgets/premium_widgets.dart';
 import '../../data/models/dialogue_item.dart';
 import '../providers/app_providers.dart';
@@ -20,6 +21,7 @@ class _DialogueScreenState extends ConsumerState<DialogueScreen> {
   late int _selectedIdx;
   bool _showFurigana = true;
   bool _showVi = true;
+  bool _slowMode = false;
   int? _activeLine;
   int _playbackGen = 0;
   final Set<String> _completedIds = {};
@@ -29,7 +31,7 @@ class _DialogueScreenState extends ConsumerState<DialogueScreen> {
   void initState() {
     super.initState();
     _selectedIdx = widget.initialIndex;
-    _dialoguesFuture = DialogueItem.loadFromAssets();
+    _dialoguesFuture = ref.read(appDatabaseProvider).getDialogues();
   }
 
   @override
@@ -46,8 +48,9 @@ class _DialogueScreenState extends ConsumerState<DialogueScreen> {
       if (!mounted || gen != _playbackGen) return;
       setState(() => _activeLine = i);
       final line = dialogue.lines[i];
-      await tts.speak(line.ja, rate: 0.52);
-      final delayMs = (line.ja.length * 145).clamp(1900, 4600);
+      await tts.speak(line.ja, rate: _slowMode ? 0.36 : 0.52);
+      final baseMs = (line.ja.length * 145).clamp(1900, 4600);
+      final delayMs = _slowMode ? (baseMs * 1.35).round() : baseMs;
       await Future<void>.delayed(Duration(milliseconds: delayMs));
     }
     if (mounted && gen == _playbackGen) {
@@ -63,17 +66,37 @@ class _DialogueScreenState extends ConsumerState<DialogueScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final level = ref.watch(appSettingsProvider.select((s) => s.preferredLevel));
     return Scaffold(
-      appBar: AppBar(title: const Text('Hội thoại Kaiwa N5')),
+      appBar: AppBar(
+        title: Text('Hội thoại Kaiwa $level'),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 12),
+            child: JlptLevelPill(compact: true),
+          ),
+        ],
+      ),
       body: FutureBuilder<List<DialogueItem>>(
         future: _dialoguesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
-          final dialogues = snapshot.data ?? const [];
+          final allDialogues = snapshot.data ?? const [];
+          final dialogues = allDialogues
+              .where((d) => d.jlptLevel.toUpperCase() == level)
+              .toList();
           if (dialogues.isEmpty) {
-            return const Center(child: Text('Chưa có bài hội thoại nào.'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: JlptEmptyLevelCard(
+                  level: level,
+                  sectionTitle: 'hội thoại Kaiwa',
+                ),
+              ),
+            );
           }
           final current = dialogues[_selectedIdx.clamp(0, dialogues.length - 1)];
           final done = _completedIds.contains(current.id);
@@ -152,15 +175,36 @@ class _DialogueScreenState extends ConsumerState<DialogueScreen> {
                                   label: const Text('Dừng phát'),
                                 ),
                               FilterChip(
-                                label: const Text('Furigana'),
+                                label: Text(
+                                  'Furigana',
+                                  style: TextStyle(
+                                    color: _showFurigana ? Colors.white : null,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                                 selected: _showFurigana,
                                 onSelected: (v) =>
                                     setState(() => _showFurigana = v),
                               ),
                               FilterChip(
-                                label: const Text('Nghĩa Việt'),
+                                label: Text(
+                                  'Nghĩa Việt',
+                                  style: TextStyle(
+                                    color: _showVi ? Colors.white : null,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                                 selected: _showVi,
                                 onSelected: (v) => setState(() => _showVi = v),
+                              ),
+                              ActionChip(
+                                avatar: const Icon(Icons.speed_rounded, size: 16),
+                                label: Text(
+                                  _slowMode ? '0.75x Chậm' : '1.0x Chuẩn',
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                                onPressed: () =>
+                                    setState(() => _slowMode = !_slowMode),
                               ),
                             ],
                           ),
@@ -179,7 +223,10 @@ class _DialogueScreenState extends ConsumerState<DialogueScreen> {
                           onTap: () {
                             _stopPlayback();
                             setState(() => _activeLine = i);
-                            ref.read(ttsServiceProvider).speak(line.ja);
+                            ref.read(ttsServiceProvider).speak(
+                              line.ja,
+                              rate: _slowMode ? 0.36 : 0.52,
+                            );
                           },
                           child: Container(
                             decoration: isActive

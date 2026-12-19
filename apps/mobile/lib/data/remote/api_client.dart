@@ -186,12 +186,16 @@ class ApiClient {
     required String baseUrl,
     required String token,
     int? dailyGoal,
+    String? preferredLevel,
   }) async {
     final res = await _http
         .patch(
           _uri(baseUrl, '/api/v1/auth/me'),
           headers: _headers(token: token),
-          body: jsonEncode({'daily_goal': ?dailyGoal}),
+          body: jsonEncode({
+            'daily_goal': ?dailyGoal,
+            'preferred_level': ?preferredLevel,
+          }),
         )
         .timeout(const Duration(seconds: 8));
     final body = _decodeJson(res);
@@ -230,9 +234,15 @@ class ApiClient {
     return _decodeJson(res);
   }
 
-  Future<Map<String, dynamic>> fetchContentBundle(String baseUrl) async {
+  Future<Map<String, dynamic>> fetchContentBundle(
+    String baseUrl, {
+    String? level,
+  }) async {
+    final query = level != null && level.isNotEmpty
+        ? '?level=${Uri.encodeQueryComponent(level)}'
+        : '';
     final res = await _http
-        .get(_uri(baseUrl, '/api/v1/content/bundle'), headers: _headers())
+        .get(_uri(baseUrl, '/api/v1/content/bundle$query'), headers: _headers())
         .timeout(const Duration(seconds: 15));
     return _decodeJson(res);
   }

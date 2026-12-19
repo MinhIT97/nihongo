@@ -17,11 +17,12 @@ import {
 } from 'lucide-react';
 import { HankoStamp } from '../components/JapaneseArt';
 import { useApp } from '../context/AppContext';
+import { buildConjugationDrill, CONJUGATION_ENTRIES } from '../lib/conjugation';
 import { addBonusXp, playFeedbackTone, splitSentenceChunks } from '../lib/gamification';
 import { speakJapanese } from '../lib/tts';
 import type { DialogueItem, GrammarItem, KanjiItem, VocabItem } from '../types/japanese';
 
-export type QuizMode = 'vocab' | 'listening' | 'builder' | 'kaiwa' | 'jlpt';
+export type QuizMode = 'vocab' | 'listening' | 'builder' | 'kaiwa' | 'jlpt' | 'conjugation';
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];
@@ -34,22 +35,40 @@ function shuffleArray<T>(items: T[]): T[] {
 
 export const GrammarQuizPage: React.FC<{
   initialQuizMode?: QuizMode | null;
+  onOpenLevelPicker?: () => void;
   onClearQuizOpen?: () => void;
-}> = ({ initialQuizMode = null, onClearQuizOpen }) => {
-  const { content, settings, refreshSummary } = useApp();
+}> = ({ initialQuizMode = null, onOpenLevelPicker, onClearQuizOpen }) => {
+  const { content, settings, activeLevel, setActiveLevel, refreshSummary } = useApp();
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
-  const [expandedId, setExpandedId] = useState<string | null>(content.grammars[0]?.id ?? null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [activeQuiz, setActiveQuiz] = useState<QuizMode | null>(initialQuizMode);
 
+  const levelGrammars = useMemo(
+    () => content.grammars.filter((g) => g.jlpt_level === activeLevel),
+    [content.grammars, activeLevel]
+  );
+  const levelVocabs = useMemo(
+    () => content.vocabularies.filter((v) => v.jlpt_level === activeLevel),
+    [content.vocabularies, activeLevel]
+  );
+  const levelKanjis = useMemo(
+    () => content.kanjis.filter((k) => k.jlpt_level === activeLevel),
+    [content.kanjis, activeLevel]
+  );
+  const levelDialogues = useMemo(
+    () => content.dialogues.filter((d) => d.jlpt_level === activeLevel),
+    [content.dialogues, activeLevel]
+  );
+
   const topics = useMemo(
-    () => Array.from(new Set(content.grammars.map((g) => g.topic ?? `Bài ${g.lesson_number}`))),
-    [content.grammars]
+    () => Array.from(new Set(levelGrammars.map((g) => g.topic ?? `Bài ${g.lesson_number}`))),
+    [levelGrammars]
   );
 
   const filteredGrammars = useMemo(() => {
-    if (!selectedTopic) return content.grammars;
-    return content.grammars.filter((g) => (g.topic ?? `Bài ${g.lesson_number}`) === selectedTopic);
-  }, [content.grammars, selectedTopic]);
+    if (!selectedTopic) return levelGrammars;
+    return levelGrammars.filter((g) => (g.topic ?? `Bài ${g.lesson_number}`) === selectedTopic);
+  }, [levelGrammars, selectedTopic]);
 
   const closeQuiz = () => {
     setActiveQuiz(null);
@@ -60,56 +79,96 @@ export const GrammarQuizPage: React.FC<{
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-[#14213D]">Ngữ pháp & Luyện tập N5</h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-black text-[#14213D]">Ngữ pháp & Luyện tập {activeLevel}</h1>
+            {onOpenLevelPicker && (
+              <button
+                type="button"
+                onClick={onOpenLevelPicker}
+                className="cursor-pointer rounded-full bg-[#14213D]/10 px-3 py-1 text-xs font-extrabold text-[#14213D] hover:bg-[#14213D]/15"
+              >
+                Đổi cấp độ ▾
+              </button>
+            )}
+          </div>
           <p className="text-sm text-[#647084]">
-            Cấu trúc câu JLPT N5, ghép câu ngữ pháp và luyện nghe phản xạ nhận XP.
+            Cấu trúc câu JLPT {activeLevel}, ghép câu ngữ pháp và luyện nghe phản xạ nhận XP.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
+            disabled={levelDialogues.length === 0}
             onClick={() => setActiveQuiz('kaiwa')}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#14213D]/10 px-4 py-2.5 text-xs font-extrabold text-[#14213D] transition hover:bg-[#14213D]/15"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#14213D]/10 px-4 py-2.5 text-xs font-extrabold text-[#14213D] transition hover:bg-[#14213D]/15 disabled:opacity-40"
           >
-            <MessageCircle className="h-4 w-4 text-[#D94E41]" /> Hội thoại Kaiwa ({content.dialogues.length})
+            <MessageCircle className="h-4 w-4 text-[#D94E41]" /> Hội thoại Kaiwa ({levelDialogues.length})
           </button>
           <button
+            disabled={levelVocabs.length === 0 || levelGrammars.length === 0}
             onClick={() => setActiveQuiz('jlpt')}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#E09F3E]/18 px-4 py-2.5 text-xs font-extrabold text-[#9A6310] transition hover:bg-[#E09F3E]/28"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#E09F3E]/18 px-4 py-2.5 text-xs font-extrabold text-[#9A6310] transition hover:bg-[#E09F3E]/28 disabled:opacity-40"
           >
-            <GraduationCap className="h-4 w-4" /> Thi thử JLPT N5
+            <GraduationCap className="h-4 w-4" /> Thi thử JLPT {activeLevel}
           </button>
           <button
+            disabled={levelGrammars.length === 0}
             onClick={() => setActiveQuiz('builder')}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#237A57] px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#237A57]/20 transition hover:brightness-110"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#237A57] px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#237A57]/20 transition hover:brightness-110 disabled:opacity-40"
           >
             <Puzzle className="h-4 w-4" /> Ghép câu Ngữ pháp
           </button>
           <button
+            disabled={levelVocabs.length === 0}
             onClick={() => setActiveQuiz('listening')}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#14213D] px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#14213D]/20 transition hover:brightness-110"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#14213D] px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#14213D]/20 transition hover:brightness-110 disabled:opacity-40"
           >
             <Headphones className="h-4 w-4" /> Nghe & Chọn
           </button>
           <button
+            disabled={levelVocabs.length === 0}
             onClick={() => setActiveQuiz('vocab')}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#D94E41] px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#D94E41]/25 transition hover:brightness-110"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#D94E41] px-4 py-2.5 text-xs font-extrabold text-white shadow-md shadow-[#D94E41]/25 transition hover:brightness-110 disabled:opacity-40"
           >
             <HelpCircle className="h-4 w-4" /> Quiz Từ vựng
+          </button>
+          <button
+            onClick={() => setActiveQuiz('conjugation')}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[#EAE3D5] bg-white px-4 py-2.5 text-xs font-extrabold text-[#14213D] shadow-xs transition hover:border-[#14213D]/35"
+          >
+            <Sparkles className="h-4 w-4 text-[#E09F3E]" /> Chia thể Động từ
           </button>
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <button
-          onClick={() => setSelectedTopic(null)}
-          className={`cursor-pointer rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${
-            selectedTopic === null
-              ? 'border-[#14213D] bg-[#14213D] text-white'
-              : 'border-[#EAE3D5] bg-white text-[#647084]'
-          }`}
-        >
-          Tất cả chủ đề ({content.grammars.length})
-        </button>
+      {levelGrammars.length === 0 ? (
+        <div className="rounded-3xl border border-[#EAE3D5] bg-white p-10 text-center shadow-xs">
+          <HankoStamp text={activeLevel} size={54} color="#237A57" />
+          <h2 className="mt-4 text-lg font-black text-[#14213D]">
+            Gói Ngữ pháp & Kaiwa {activeLevel} chưa có dữ liệu
+          </h2>
+          <p className="mt-1 text-sm text-[#647084]">
+            Hiện tại dữ liệu hoàn chỉnh đang có ở JLPT N5. Các cấp độ cao hơn sẽ cập nhật dần theo lộ trình.
+          </p>
+          <button
+            onClick={() => setActiveLevel('N5')}
+            className="mt-4 cursor-pointer rounded-2xl bg-[#D94E41] px-5 py-2.5 text-xs font-extrabold text-white"
+          >
+            Quay về JLPT N5
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setSelectedTopic(null)}
+              className={`cursor-pointer rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${
+                selectedTopic === null
+                  ? 'border-[#14213D] bg-[#14213D] text-white'
+                  : 'border-[#EAE3D5] bg-white text-[#647084]'
+              }`}
+            >
+              Tất cả chủ đề ({levelGrammars.length})
+            </button>
         {topics.map((t) => (
           <button
             key={t}
@@ -191,10 +250,13 @@ export const GrammarQuizPage: React.FC<{
           );
         })}
       </div>
+        </>
+      )}
 
       {(activeQuiz === 'vocab' || activeQuiz === 'listening') && (
         <VocabOrListeningQuizModal
-          vocabularies={content.vocabularies}
+          vocabularies={levelVocabs}
+          levelLabel={activeLevel}
           listeningOnly={activeQuiz === 'listening'}
           onEarnedXp={() => refreshSummary()}
           onClose={closeQuiz}
@@ -203,8 +265,8 @@ export const GrammarQuizPage: React.FC<{
 
       {activeQuiz === 'builder' && (
         <SentenceBuilderModal
-          grammars={filteredGrammars.length > 0 ? filteredGrammars : content.grammars}
-          topicLabel={selectedTopic ?? 'Tất cả ngữ pháp N5'}
+          grammars={filteredGrammars.length > 0 ? filteredGrammars : levelGrammars}
+          topicLabel={selectedTopic ?? `Tất cả ngữ pháp ${activeLevel}`}
           onEarnedXp={() => refreshSummary()}
           onClose={closeQuiz}
         />
@@ -212,7 +274,8 @@ export const GrammarQuizPage: React.FC<{
 
       {activeQuiz === 'kaiwa' && (
         <KaiwaModal
-          dialogues={content.dialogues}
+          dialogues={levelDialogues}
+          levelLabel={activeLevel}
           showFurigana={settings.showFurigana}
           onEarnedXp={() => refreshSummary()}
           onClose={closeQuiz}
@@ -221,9 +284,17 @@ export const GrammarQuizPage: React.FC<{
 
       {activeQuiz === 'jlpt' && (
         <JlptMockTestModal
-          vocabularies={content.vocabularies}
-          kanjis={content.kanjis}
-          grammars={content.grammars}
+          vocabularies={levelVocabs}
+          kanjis={levelKanjis}
+          grammars={levelGrammars}
+          levelLabel={activeLevel}
+          onEarnedXp={() => refreshSummary()}
+          onClose={closeQuiz}
+        />
+      )}
+
+      {activeQuiz === 'conjugation' && (
+        <ConjugationModal
           onEarnedXp={() => refreshSummary()}
           onClose={closeQuiz}
         />
@@ -252,10 +323,11 @@ function buildVocabQuestions(vocabularies: VocabItem[]): QuizQuestionState[] {
 
 const VocabOrListeningQuizModal: React.FC<{
   vocabularies: VocabItem[];
+  levelLabel: string;
   listeningOnly: boolean;
   onEarnedXp: () => void;
   onClose: () => void;
-}> = ({ vocabularies, listeningOnly, onEarnedXp, onClose }) => {
+}> = ({ vocabularies, levelLabel, listeningOnly, onEarnedXp, onClose }) => {
   const [questions, setQuestions] = useState<QuizQuestionState[]>(() =>
     buildVocabQuestions(vocabularies)
   );
@@ -311,7 +383,7 @@ const VocabOrListeningQuizModal: React.FC<{
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h3 className="text-lg font-black text-[#14213D]">
-              {listeningOnly ? 'Nghe & Chọn Từ vựng' : 'Trắc nghiệm Từ vựng N5'}
+              {listeningOnly ? `Nghe & Chọn Từ vựng ${levelLabel}` : `Trắc nghiệm Từ vựng ${levelLabel}`}
             </h3>
             {combo >= 2 && idx < questions.length && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[#D94E41]/15 px-2.5 py-0.5 text-[11px] font-extrabold text-[#D94E41]">
@@ -707,15 +779,17 @@ const SentenceBuilderModal: React.FC<{
 
 const KaiwaModal: React.FC<{
   dialogues: DialogueItem[];
+  levelLabel: string;
   showFurigana: boolean;
   onEarnedXp: () => void;
   onClose: () => void;
-}> = ({ dialogues, showFurigana, onEarnedXp, onClose }) => {
+}> = ({ dialogues, levelLabel, showFurigana, onEarnedXp, onClose }) => {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [showVi, setShowVi] = useState(true);
   const [localFurigana, setLocalFurigana] = useState(showFurigana);
   const [activeLineIdx, setActiveLineIdx] = useState<number | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [speechRate, setSpeechRate] = useState<number>(0.78);
   const playingRef = useRef(false);
   const timerRef = useRef<number | null>(null);
 
@@ -743,8 +817,9 @@ const KaiwaModal: React.FC<{
     playingRef.current = true;
     setActiveLineIdx(startLine);
     const line = current.lines[startLine];
-    speakJapanese(line.ja, 0.78);
-    const waitMs = Math.max(2000, Math.min(4800, line.ja.length * 140));
+    speakJapanese(line.ja, speechRate);
+    const baseMs = Math.max(2000, Math.min(4800, line.ja.length * 140));
+    const waitMs = speechRate < 0.7 ? Math.round(baseMs * 1.35) : baseMs;
     timerRef.current = window.setTimeout(() => {
       if (playingRef.current) {
         playSequence(startLine + 1);
@@ -757,9 +832,9 @@ const KaiwaModal: React.FC<{
       <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border border-[#EAE3D5] bg-[#F6F3EC] p-5 shadow-2xl md:p-6">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-lg font-black text-[#14213D]">Hội thoại Kaiwa theo chủ đề</h3>
+            <h3 className="text-lg font-black text-[#14213D]">Hội thoại Kaiwa {levelLabel}</h3>
             <p className="text-xs font-medium text-[#647084]">
-              Luyện nghe & nói theo ngữ cảnh giao tiếp thực tế JLPT N5
+              Luyện nghe & nói theo ngữ cảnh giao tiếp thực tế JLPT {levelLabel}
             </p>
           </div>
           <button
@@ -834,6 +909,12 @@ const KaiwaModal: React.FC<{
                 >
                   {showVi ? 'Ẩn nghĩa Việt' : 'Hiện nghĩa Việt'}
                 </button>
+                <button
+                  onClick={() => setSpeechRate((r) => (r < 0.7 ? 0.78 : 0.56))}
+                  className="cursor-pointer rounded-xl border border-[#EAE3D5] bg-[#FAF8F3] px-3 py-2 text-xs font-bold text-[#D94E41]"
+                >
+                  Tốc độ: {speechRate < 0.7 ? '0.75x Chậm' : '1.0x Chuẩn'}
+                </button>
               </div>
             </div>
 
@@ -846,7 +927,7 @@ const KaiwaModal: React.FC<{
                     onClick={() => {
                       stopPlayback();
                       setActiveLineIdx(i);
-                      speakJapanese(line.ja, 0.78);
+                      speakJapanese(line.ja, speechRate);
                     }}
                     className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-3.5 transition ${
                       isActive
@@ -981,9 +1062,10 @@ const JlptMockTestModal: React.FC<{
   vocabularies: VocabItem[];
   kanjis: KanjiItem[];
   grammars: GrammarItem[];
+  levelLabel: string;
   onEarnedXp: () => void;
   onClose: () => void;
-}> = ({ vocabularies, kanjis, grammars, onEarnedXp, onClose }) => {
+}> = ({ vocabularies, kanjis, grammars, levelLabel, onEarnedXp, onClose }) => {
   const [questions, setQuestions] = useState<MockQuestion[]>(() =>
     buildJlptMockQuestions(vocabularies, kanjis, grammars)
   );
@@ -1052,7 +1134,7 @@ const JlptMockTestModal: React.FC<{
       <div className="w-full max-w-lg rounded-[28px] border border-[#EAE3D5] bg-[#F6F3EC] p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-lg font-black text-[#14213D]">Thi thử Mini JLPT N5</h3>
+            <h3 className="text-lg font-black text-[#14213D]">Thi thử Mini JLPT {levelLabel}</h3>
             <p className="text-[11px] font-bold text-[#647084]">
               Từ vựng • Kanji • Ngữ pháp • Nghe hiểu
             </p>
@@ -1163,6 +1245,214 @@ const JlptMockTestModal: React.FC<{
               </div>
             </div>
           )
+        )}
+      </div>
+    </div>
+  );
+};
+
+const ConjugationModal: React.FC<{
+  onEarnedXp: () => void;
+  onClose: () => void;
+}> = ({ onEarnedXp, onClose }) => {
+  const [tab, setTab] = useState<'drill' | 'table'>('drill');
+  const [questions, setQuestions] = useState(() => buildConjugationDrill(8));
+  const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [earnedXp, setEarnedXp] = useState(0);
+
+  const current = questions[idx];
+
+  const handlePick = (opt: string) => {
+    if (!current || picked) return;
+    setPicked(opt);
+    const ok = opt === current.answer;
+    if (ok) {
+      const nextCombo = combo + 1;
+      const gain = 10 + Math.min(8, nextCombo * 2);
+      setScore((s) => s + 1);
+      setCombo(nextCombo);
+      setEarnedXp((x) => x + gain);
+      addBonusXp(gain);
+      onEarnedXp();
+      playFeedbackTone(idx + 1 >= questions.length ? 'finish' : nextCombo >= 3 ? 'combo' : 'correct');
+    } else {
+      setCombo(0);
+      playFeedbackTone(idx + 1 >= questions.length ? 'finish' : 'wrong');
+    }
+    speakJapanese(current.answer, 0.78);
+  };
+
+  const resetDrill = () => {
+    setQuestions(buildConjugationDrill(8));
+    setIdx(0);
+    setPicked(null);
+    setScore(0);
+    setCombo(0);
+    setEarnedXp(0);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#14213D]/55 p-4 backdrop-blur-xs">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border border-[#EAE3D5] bg-[#F6F3EC] p-6 shadow-2xl">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-black text-[#14213D]">Luyện chia thể Động từ (N5 → N4)</h3>
+            <p className="text-xs font-medium text-[#647084]">
+              Cầu nối cốt lõi giữa N5 và N4: nắm chắc thể て, ない, た và thể Khả năng.
+            </p>
+          </div>
+          <button onClick={onClose} className="cursor-pointer rounded-xl bg-white p-2 text-[#647084]">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mb-4 inline-flex self-start rounded-2xl border border-[#EAE3D5] bg-white p-1">
+          <button
+            onClick={() => setTab('drill')}
+            className={`cursor-pointer rounded-xl px-4 py-1.5 text-xs font-extrabold transition ${
+              tab === 'drill' ? 'bg-[#14213D] text-white' : 'text-[#647084]'
+            }`}
+          >
+            Luyện tập nhanh (8 câu)
+          </button>
+          <button
+            onClick={() => setTab('table')}
+            className={`cursor-pointer rounded-xl px-4 py-1.5 text-xs font-extrabold transition ${
+              tab === 'table' ? 'bg-[#14213D] text-white' : 'text-[#647084]'
+            }`}
+          >
+            Bảng tra 3 nhóm ({CONJUGATION_ENTRIES.length} động từ)
+          </button>
+        </div>
+
+        {tab === 'table' ? (
+          <div className="flex-1 space-y-2.5 overflow-y-auto pr-1">
+            {CONJUGATION_ENTRIES.map((e) => (
+              <div key={e.id} className="rounded-2xl border border-[#EAE3D5] bg-white p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-jp text-lg font-black text-[#14213D]">{e.dictionary}</span>
+                    <span className="font-jp text-xs text-[#647084]">({e.reading})</span>
+                    <span className="text-sm font-bold text-[#D94E41]">— {e.meaningVi}</span>
+                  </div>
+                  <span className="rounded-full bg-[#14213D]/8 px-2.5 py-0.5 text-[10px] font-extrabold text-[#14213D]">
+                    {e.group}
+                  </span>
+                </div>
+                <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">
+                  <div className="rounded-xl bg-[#FAF8F3] p-2">
+                    <div className="text-[10px] font-bold text-[#647084]">ます</div>
+                    <div className="font-jp font-black text-[#14213D]">{e.masu}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAF8F3] p-2">
+                    <div className="text-[10px] font-bold text-[#647084]">Thể て</div>
+                    <div className="font-jp font-black text-[#237A57]">{e.te}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAF8F3] p-2">
+                    <div className="text-[10px] font-bold text-[#647084]">Thể ない</div>
+                    <div className="font-jp font-black text-[#D94E41]">{e.nai}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAF8F3] p-2">
+                    <div className="text-[10px] font-bold text-[#647084]">Thể た</div>
+                    <div className="font-jp font-black text-[#14213D]">{e.ta}</div>
+                  </div>
+                  <div className="rounded-xl bg-[#FAF8F3] p-2">
+                    <div className="text-[10px] font-bold text-[#647084]">Khả năng</div>
+                    <div className="font-jp font-black text-[#9A6310]">{e.potential}</div>
+                  </div>
+                </div>
+                <div className="mt-2 text-xs text-[#647084]">Mẹo: {e.tipVi}</div>
+              </div>
+            ))}
+          </div>
+        ) : idx >= questions.length ? (
+          <div className="rounded-3xl border border-[#EAE3D5] bg-white p-8 text-center">
+            <div className="mb-3 flex justify-center">
+              <HankoStamp text="活用" size={56} color="#237A57" />
+            </div>
+            <div className="text-xl font-black text-[#14213D]">
+              Hoàn thành: {score} / {questions.length}
+            </div>
+            <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#E09F3E]/15 px-3 py-1 text-xs font-extrabold text-[#B87A1E]">
+              <Sparkles className="h-3.5 w-3.5" /> +{earnedXp} XP
+            </div>
+            <div>
+              <button
+                onClick={resetDrill}
+                className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#D94E41] px-5 py-3 text-sm font-extrabold text-white"
+              >
+                <RotateCcw className="h-4 w-4" /> Luyện lượt mới
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex justify-between text-xs font-bold text-[#647084]">
+              <span>
+                Câu {idx + 1} / {questions.length}
+              </span>
+              <span>
+                Điểm: {score} • +{earnedXp} XP
+              </span>
+            </div>
+
+            <div className="rounded-3xl border border-[#EAE3D5] bg-white p-6 text-center">
+              <span className="rounded-full bg-[#14213D]/8 px-3 py-1 text-[11px] font-extrabold text-[#14213D]">
+                {current.entry.group} • {current.entry.meaningVi}
+              </span>
+              <div className="mt-3 font-jp text-4xl font-black text-[#14213D]">
+                {current.entry.dictionary}
+              </div>
+              <div className="mt-1 font-jp text-sm text-[#647084]">
+                ({current.entry.reading}) — Thể ます: {current.entry.masu}
+              </div>
+              <div className="mt-3 text-sm font-extrabold text-[#D94E41]">
+                Đổi sang: {current.promptLabel}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {current.options.map((opt) => {
+                const isAnswer = opt === current.answer;
+                const isPicked = opt === picked;
+                let cls = 'border-[#EAE3D5] bg-white text-[#14213D]';
+                if (picked) {
+                  if (isAnswer) cls = 'border-[#237A57] bg-[#237A57]/12 text-[#237A57]';
+                  else if (isPicked) cls = 'border-[#D94E41] bg-[#D94E41]/12 text-[#D94E41]';
+                }
+                return (
+                  <button
+                    key={opt}
+                    disabled={Boolean(picked)}
+                    onClick={() => handlePick(opt)}
+                    className={`cursor-pointer rounded-2xl border-2 px-4 py-3 font-jp text-base font-black transition ${cls}`}
+                  >
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+
+            {picked && (
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-white p-3 text-xs font-medium text-[#647084]">
+                  Mẹo: {current.entry.tipVi}
+                </div>
+                <button
+                  onClick={() => {
+                    setIdx((i) => i + 1);
+                    setPicked(null);
+                  }}
+                  className="w-full cursor-pointer rounded-2xl bg-[#14213D] py-3 text-sm font-extrabold text-white"
+                >
+                  {idx + 1 === questions.length ? 'Xem tổng kết' : 'Câu tiếp theo'}
+                </button>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </div>

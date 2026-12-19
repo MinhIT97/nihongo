@@ -1,18 +1,28 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Brush, CloudUpload, Eye, EyeOff, Flame, FolderKanban, Gauge, LayoutGrid, Lightbulb, Play, RefreshCw, RotateCw, Search, Sparkles, Trash2, Undo2, Volume2, X } from 'lucide-react';
+import { BookOpenCheck, Brush, ChevronLeft, ChevronRight, CloudUpload, Eye, EyeOff, Flame, FolderKanban, Gauge, LayoutGrid, Lightbulb, Pin, Play, RefreshCw, RotateCw, Search, Sparkles, Trash2, Undo2, Volume2, X } from 'lucide-react';
 import { HankoStamp } from '../components/JapaneseArt';
 import { useApp } from '../context/AppContext';
 import { previewIntervalLabel, SRS_RATINGS, type SrsRating, type SrsScheduleState } from '../lib/fsrs';
 import { playFeedbackTone } from '../lib/gamification';
-import { buildStudyQueue, buildWeakStudyQueue, computeTopicSummaries, recordCardReview } from '../lib/store';
+import { buildStudyQueue, buildWeakStudyQueue, computeTopicSummaries, makeTopicPinId, recordCardReview } from '../lib/store';
+import type { JlptLevel } from '../lib/jlptLevels';
 import { speakJapanese } from '../lib/tts';
-import type { KanjiItem } from '../types/japanese';
+import type { KanjiItem, VocabItem } from '../types/japanese';
 
 export const StudyPage: React.FC<{
   initialSessionType?: 'vocab' | 'kanji' | 'weak' | null;
+  initialTopic?: string | null;
+  initialLesson?: number | null;
+  onOpenLevelPicker?: () => void;
   onClearInitialSession?: () => void;
-}> = ({ initialSessionType, onClearInitialSession }) => {
-  const { content, settings, summary, refreshSummary, syncNow } = useApp();
+}> = ({
+  initialSessionType,
+  initialTopic = null,
+  initialLesson = null,
+  onOpenLevelPicker,
+  onClearInitialSession,
+}) => {
+  const { content, settings, activeLevel, setActiveLevel, summary, pinnedItems, togglePin, refreshSummary, syncNow } = useApp();
   const [mode, setMode] = useState<'vocab' | 'kanji'>(
     initialSessionType === 'kanji' ? 'kanji' : 'vocab'
   );
@@ -24,6 +34,11 @@ export const StudyPage: React.FC<{
   const [activeKanji, setActiveKanji] = useState<KanjiItem | null>(null);
   const [practiceKanjiList, setPracticeKanjiList] = useState<KanjiItem[] | null>(null);
   const [practiceKanjiIdx, setPracticeKanjiIdx] = useState(0);
+  const [previewTopic, setPreviewTopic] = useState<{
+    type: 'vocab' | 'kanji';
+    topic: string;
+    lesson?: number | null;
+  } | null>(null);
   const [sessionConfig, setSessionConfig] = useState<{
     type: 'vocab' | 'kanji' | 'weak';
     lesson?: number | null;
@@ -33,34 +48,59 @@ export const StudyPage: React.FC<{
     initialSessionType
       ? {
           type: initialSessionType,
-          label: initialSessionType === 'weak' ? 'Ôn cấp tốc thẻ hay quên' : undefined,
+          topic: initialTopic,
+          lesson: initialLesson,
+          label:
+            initialSessionType === 'weak'
+              ? 'Ôn cấp tốc thẻ hay quên'
+              : initialTopic ?? undefined,
         }
       : null
   );
 
-  const topicSummaries = useMemo(
-    () => computeTopicSummaries(content, mode),
-    [content, mode, summary.todayReviews, summary.masteredCount, summary.weakCount]
+  const levelVocabs = useMemo(
+    () => content.vocabularies.filter((v) => v.jlpt_level === activeLevel),
+    [content.vocabularies, activeLevel]
   );
+  const levelKanjis = useMemo(
+    () => content.kanjis.filter((k) => k.jlpt_level === activeLevel),
+    [content.kanjis, activeLevel]
+  );
+
+  const topicSummaries = useMemo(() => {
+    void summary.todayReviews;
+    void summary.masteredCount;
+    void summary.weakCount;
+    return computeTopicSummaries(content, mode, activeLevel);
+  }, [activeLevel, content, mode, summary.todayReviews, summary.masteredCount, summary.weakCount]);
+
+  const relatedVocabsForActiveKanji = useMemo(() => {
+    if (!activeKanji) return [] as VocabItem[];
+    return content.vocabularies.filter(
+      (v) =>
+        v.word.includes(activeKanji.character) ||
+        v.kanji_refs.includes(activeKanji.character)
+    );
+  }, [activeKanji, content.vocabularies]);
 
   const lessonsWithTopics = useMemo(() => {
     const map = new Map<number, string>();
-    for (const v of content.vocabularies) {
+    for (const v of levelVocabs) {
       if (!map.has(v.lesson_number)) {
         map.set(v.lesson_number, v.topic);
       }
     }
     return Array.from(map.entries()).sort((a, b) => a[0] - b[0]);
-  }, [content.vocabularies]);
+  }, [levelVocabs]);
 
   const kanjiTopics = useMemo(
-    () => Array.from(new Set(content.kanjis.map((k) => k.topic ?? 'Khác'))),
-    [content.kanjis]
+    () => Array.from(new Set(levelKanjis.map((k) => k.topic ?? 'Khác'))),
+    [levelKanjis]
   );
 
   const filteredVocabs = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return content.vocabularies.filter((v) => {
+    return levelVocabs.filter((v) => {
       if (lesson !== null && v.lesson_number !== lesson) return false;
       if (!q) return true;
       return (
@@ -71,11 +111,11 @@ export const StudyPage: React.FC<{
         v.topic.toLowerCase().includes(q)
       );
     });
-  }, [content.vocabularies, lesson, search]);
+  }, [levelVocabs, lesson, search]);
 
   const filteredKanjis = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return content.kanjis.filter((k) => {
+    return levelKanjis.filter((k) => {
       if (selectedKanjiTopic && (k.topic ?? 'Khác') !== selectedKanjiTopic) return false;
       if (!q) return true;
       return (
@@ -85,12 +125,13 @@ export const StudyPage: React.FC<{
         (k.topic ?? '').toLowerCase().includes(q)
       );
     });
-  }, [content.kanjis, selectedKanjiTopic, search]);
+  }, [levelKanjis, selectedKanjiTopic, search]);
 
   if (sessionConfig) {
     return (
       <FlashcardSessionView
         itemType={sessionConfig.type}
+        jlptLevel={activeLevel}
         lessonNumber={sessionConfig.lesson ?? null}
         topic={sessionConfig.topic ?? null}
         sessionLabel={sessionConfig.label}
@@ -111,7 +152,18 @@ export const StudyPage: React.FC<{
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-black text-[#14213D]">Từ vựng & Kanji N5</h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-black text-[#14213D]">Từ vựng & Kanji {activeLevel}</h1>
+            {onOpenLevelPicker && (
+              <button
+                type="button"
+                onClick={onOpenLevelPicker}
+                className="cursor-pointer rounded-full bg-[#14213D]/10 px-3 py-1 text-xs font-extrabold text-[#14213D] hover:bg-[#14213D]/15"
+              >
+                Đổi cấp độ ▾
+              </button>
+            )}
+          </div>
           <p className="text-sm text-[#647084]">
             Học chia theo từng chủ đề thực tế kết hợp Flashcard lặp lại ngắt quãng FSRS.
           </p>
@@ -150,7 +202,7 @@ export const StudyPage: React.FC<{
                 mode === m ? 'bg-[#14213D] text-white' : 'text-[#647084] hover:text-[#14213D]'
               }`}
             >
-              {m === 'vocab' ? `Từ vựng (${content.vocabularies.length})` : `Kanji (${content.kanjis.length})`}
+              {m === 'vocab' ? `Từ vựng (${levelVocabs.length})` : `Kanji (${levelKanjis.length})`}
             </button>
           ))}
         </div>
@@ -175,10 +227,28 @@ export const StudyPage: React.FC<{
         </div>
       </div>
 
-      {viewLayout === 'topics' ? (
+      {levelVocabs.length === 0 && levelKanjis.length === 0 ? (
+        <div className="rounded-3xl border border-[#EAE3D5] bg-white p-10 text-center shadow-xs">
+          <HankoStamp text={activeLevel} size={54} color="#D94E41" />
+          <h2 className="mt-4 text-lg font-black text-[#14213D]">
+            Gói Từ vựng & Kanji {activeLevel} chưa có dữ liệu
+          </h2>
+          <p className="mt-1 text-sm text-[#647084]">
+            Hệ thống đã sẵn sàng cho {activeLevel}. Hiện bạn có thể tiếp tục học trọn bộ JLPT N5.
+          </p>
+          <button
+            onClick={() => setActiveLevel('N5')}
+            className="mt-4 cursor-pointer rounded-2xl bg-[#D94E41] px-5 py-2.5 text-xs font-extrabold text-white"
+          >
+            Quay về JLPT N5
+          </button>
+        </div>
+      ) : viewLayout === 'topics' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {topicSummaries.map((item, idx) => {
             const pct = item.totalCount > 0 ? Math.round((item.startedCount / item.totalCount) * 100) : 0;
+            const pinId = makeTopicPinId(mode, item.topic);
+            const isPinned = pinnedItems.includes(pinId);
             return (
               <div
                 key={item.topic}
@@ -189,7 +259,7 @@ export const StudyPage: React.FC<{
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#14213D]/8 font-jp text-lg font-black text-[#14213D]">
                       {item.sampleChar}
                     </div>
-                    <div className="flex flex-wrap justify-end gap-1.5">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
                       {item.lessonNumber && (
                         <span className="rounded-full bg-[#14213D]/8 px-2.5 py-0.5 text-[11px] font-extrabold text-[#14213D]">
                           Bài {item.lessonNumber}
@@ -198,6 +268,17 @@ export const StudyPage: React.FC<{
                       <span className="rounded-full bg-[#F6F3EC] px-2.5 py-0.5 text-[11px] font-bold text-[#647084]">
                         {item.totalCount} {mode === 'vocab' ? 'từ' : 'chữ'}
                       </span>
+                      <button
+                        onClick={() => togglePin(pinId)}
+                        title={isPinned ? 'Bỏ ghim khỏi Trang chủ' : 'Ghim lên Trang chủ'}
+                        className={`cursor-pointer rounded-full p-1.5 transition ${
+                          isPinned
+                            ? 'bg-[#D94E41]/15 text-[#D94E41]'
+                            : 'bg-[#14213D]/6 text-[#647084] hover:text-[#14213D]'
+                        }`}
+                      >
+                        <Pin className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
 
@@ -223,6 +304,18 @@ export const StudyPage: React.FC<{
 
                 <div className="mt-4 flex gap-2">
                   <button
+                    onClick={() =>
+                      setPreviewTopic({
+                        type: mode,
+                        topic: item.topic,
+                        lesson: mode === 'vocab' ? item.lessonNumber ?? null : null,
+                      })
+                    }
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#237A57]/25 bg-[#237A57]/10 py-2 text-xs font-extrabold text-[#237A57] hover:bg-[#237A57]/18"
+                  >
+                    <BookOpenCheck className="h-3.5 w-3.5" /> Làm quen
+                  </button>
+                  <button
                     onClick={() => {
                       if (mode === 'vocab') {
                         setLesson(item.lessonNumber ?? null);
@@ -232,9 +325,9 @@ export const StudyPage: React.FC<{
                       setSearch('');
                       setViewLayout('list');
                     }}
-                    className="flex-1 cursor-pointer rounded-xl border border-[#EAE3D5] bg-[#F6F3EC] py-2 text-xs font-bold text-[#14213D] hover:bg-[#EAE3D5]/60"
+                    className="cursor-pointer rounded-xl border border-[#EAE3D5] bg-[#F6F3EC] px-3 py-2 text-xs font-bold text-[#14213D] hover:bg-[#EAE3D5]/60"
                   >
-                    Xem {mode === 'vocab' ? 'từ' : 'chữ'}
+                    Xem
                   </button>
                   <button
                     onClick={() =>
@@ -517,9 +610,74 @@ export const StudyPage: React.FC<{
                   ))}
                 </div>
               )}
+
+              {relatedVocabsForActiveKanji.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-xs font-extrabold uppercase tracking-wider text-[#647084]">
+                    Mạng lưới từ vựng Hán-Việt ({relatedVocabsForActiveKanji.length} từ trong bài)
+                  </div>
+                  <div className="max-h-36 space-y-1.5 overflow-y-auto pr-1">
+                    {relatedVocabsForActiveKanji.slice(0, 6).map((v) => (
+                      <div
+                        key={v.id}
+                        className="flex items-center justify-between rounded-xl border border-[#EAE3D5] bg-white px-3.5 py-2"
+                      >
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-jp text-sm font-black text-[#14213D]">{v.word}</span>
+                            <span className="font-jp text-xs text-[#647084]">{v.reading}</span>
+                            <span className="rounded bg-[#14213D]/8 px-1.5 py-0.5 text-[10px] font-bold text-[#14213D]">
+                              {v.jlpt_level}
+                            </span>
+                          </div>
+                          <div className="text-xs text-[#647084]">{v.meaning_vi}</div>
+                        </div>
+                        <button
+                          onClick={() => speakJapanese(v.reading)}
+                          className="cursor-pointer rounded-lg p-1.5 text-[#14213D] hover:bg-[#14213D]/10"
+                        >
+                          <Volume2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
+      )}
+
+      {previewTopic && (
+        <TopicPreviewModal
+          type={previewTopic.type}
+          topic={previewTopic.topic}
+          vocabs={
+            previewTopic.type === 'vocab'
+              ? levelVocabs.filter((v) =>
+                  previewTopic.lesson != null
+                    ? v.lesson_number === previewTopic.lesson
+                    : v.topic === previewTopic.topic
+                )
+              : []
+          }
+          kanjis={
+            previewTopic.type === 'kanji'
+              ? levelKanjis.filter((k) => (k.topic ?? 'Khác') === previewTopic.topic)
+              : []
+          }
+          onClose={() => setPreviewTopic(null)}
+          onStartSrs={() => {
+            const cfg = previewTopic;
+            setPreviewTopic(null);
+            setSessionConfig({
+              type: cfg.type,
+              lesson: cfg.lesson ?? null,
+              topic: cfg.topic,
+              label: cfg.topic,
+            });
+          }}
+        />
       )}
 
       {practiceKanjiList && (
@@ -749,6 +907,7 @@ const StyleIconFallback = () => (
 
 const FlashcardSessionView: React.FC<{
   itemType: 'vocab' | 'kanji' | 'weak';
+  jlptLevel: JlptLevel;
   lessonNumber: number | null;
   topic: string | null;
   sessionLabel?: string;
@@ -760,6 +919,7 @@ const FlashcardSessionView: React.FC<{
   onReviewed: () => void;
 }> = ({
   itemType,
+  jlptLevel,
   lessonNumber,
   topic,
   sessionLabel,
@@ -773,8 +933,8 @@ const FlashcardSessionView: React.FC<{
   const { content } = useApp();
   const [queue] = useState(() =>
     itemType === 'weak'
-      ? buildWeakStudyQueue(content, 15)
-      : buildStudyQueue({ content, itemType, newLimit: 12, lessonNumber, topic })
+      ? buildWeakStudyQueue(content, 15, jlptLevel)
+      : buildStudyQueue({ content, itemType, newLimit: 12, lessonNumber, topic, jlptLevel })
   );
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -1107,6 +1267,144 @@ const FlashcardSessionView: React.FC<{
           ))}
         </div>
       )}
+    </div>
+  );
+};
+
+const TopicPreviewModal: React.FC<{
+  type: 'vocab' | 'kanji';
+  topic: string;
+  vocabs: VocabItem[];
+  kanjis: KanjiItem[];
+  onClose: () => void;
+  onStartSrs: () => void;
+}> = ({ type, topic, vocabs, kanjis, onClose, onStartSrs }) => {
+  const [idx, setIdx] = useState(0);
+  const total = type === 'vocab' ? vocabs.length : kanjis.length;
+  const vocab = type === 'vocab' ? vocabs[idx] : null;
+  const kanji = type === 'kanji' ? kanjis[idx] : null;
+
+  useEffect(() => {
+    if (vocab) {
+      speakJapanese(vocab.reading, 0.78);
+    } else if (kanji) {
+      speakJapanese(kanji.examples[0]?.word ?? kanji.character, 0.78);
+    }
+  }, [idx, vocab, kanji]);
+
+  if (total === 0) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#14213D]/55 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-lg rounded-[28px] border border-[#EAE3D5] bg-[#F6F3EC] p-6 shadow-2xl">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <span className="rounded-full bg-[#237A57]/12 px-2.5 py-0.5 text-[10px] font-extrabold text-[#237A57]">
+              BƯỚC 1 • LÀM QUEN KHÔNG CHẤM ĐIỂM
+            </span>
+            <h3 className="mt-1 text-lg font-black text-[#14213D]">{topic}</h3>
+          </div>
+          <button onClick={onClose} className="cursor-pointer rounded-xl bg-white p-2 text-[#647084]">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <div className="mb-3 flex items-center justify-between text-xs font-bold text-[#647084]">
+          <span>
+            Thẻ {idx + 1} / {total}
+          </span>
+          <span>Nhìn, nghe & ghi nhớ nhanh trước khi vào SRS</span>
+        </div>
+
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#14213D]/10">
+          <div
+            className="h-full rounded-full bg-[#237A57] transition-all"
+            style={{ width: `${Math.round(((idx + 1) / total) * 100)}%` }}
+          />
+        </div>
+
+        <div className="mt-4 rounded-3xl border border-[#EAE3D5] bg-white p-6 shadow-xs">
+          {vocab && (
+            <div className="space-y-3 text-center">
+              <div className="font-jp text-4xl font-black text-[#14213D]">{vocab.word}</div>
+              {vocab.reading !== vocab.word && (
+                <div className="font-jp text-base font-semibold text-[#647084]">{vocab.reading}</div>
+              )}
+              <div className="text-xs font-bold text-[#647084]">{vocab.romaji}</div>
+              <div className="text-xl font-black text-[#D94E41]">{vocab.meaning_vi}</div>
+              <button
+                onClick={() => speakJapanese(vocab.reading, 0.72)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#14213D] px-4 py-1.5 text-xs font-bold text-white"
+              >
+                <Volume2 className="h-3.5 w-3.5" /> Nghe phát âm
+              </button>
+              {vocab.example_ja && (
+                <div className="rounded-2xl bg-[#FAF8F3] p-3 text-left text-sm">
+                  <div className="font-jp font-bold text-[#14213D]">{vocab.example_ja}</div>
+                  {vocab.example_furigana && (
+                    <div className="font-jp text-xs text-[#647084]">{vocab.example_furigana}</div>
+                  )}
+                  {vocab.example_vi && (
+                    <div className="mt-0.5 text-xs font-semibold text-[#237A57]">{vocab.example_vi}</div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {kanji && (
+            <div className="space-y-3 text-center">
+              <div className="font-jp text-6xl font-black text-[#14213D]">{kanji.character}</div>
+              <div className="text-xl font-black text-[#D94E41]">
+                {kanji.han_viet} — {kanji.meaning_vi}
+              </div>
+              <div className="flex flex-wrap justify-center gap-2 text-xs font-bold">
+                {kanji.on_yomi.length > 0 && (
+                  <span className="rounded-full bg-[#14213D]/8 px-3 py-1 text-[#14213D]">
+                    On: {kanji.on_yomi.join('・')}
+                  </span>
+                )}
+                {kanji.kun_yomi.length > 0 && (
+                  <span className="rounded-full bg-[#237A57]/12 px-3 py-1 text-[#237A57]">
+                    Kun: {kanji.kun_yomi.join('・')}
+                  </span>
+                )}
+              </div>
+              {kanji.mnemonic_vi && (
+                <div className="rounded-2xl bg-[#E09F3E]/12 p-3 text-left text-xs font-medium text-[#14213D]">
+                  Mẹo nhớ: {kanji.mnemonic_vi}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <button
+            disabled={idx === 0}
+            onClick={() => setIdx((i) => Math.max(0, i - 1))}
+            className="inline-flex cursor-pointer items-center gap-1 rounded-2xl border border-[#EAE3D5] bg-white px-4 py-2.5 text-xs font-bold text-[#14213D] disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" /> Trước
+          </button>
+
+          {idx + 1 < total ? (
+            <button
+              onClick={() => setIdx((i) => Math.min(total - 1, i + 1))}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-2xl bg-[#14213D] py-2.5 text-xs font-extrabold text-white"
+            >
+              Từ tiếp theo <ChevronRight className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              onClick={onStartSrs}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl bg-[#D94E41] py-2.5 text-xs font-extrabold text-white shadow-md"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" /> Bắt đầu ôn SRS ngay
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 };

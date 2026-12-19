@@ -13,9 +13,9 @@ Route::prefix('v1')->group(function (): void {
     ]));
 
     Route::get('/app/version', fn () => response()->json([
-        'latest_version' => '1.2.0',
+        'latest_version' => '1.3.0',
         'min_version' => '1.0.0',
-        'dataset_version' => '2026.12.18-n5-full',
+        'dataset_version' => ContentController::DATASET_VERSION,
     ]));
 
     // Auth
@@ -36,6 +36,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/kanjis', [ContentController::class, 'kanjis']);
         Route::get('/vocabularies', [ContentController::class, 'vocabularies']);
         Route::get('/grammars', [ContentController::class, 'grammars']);
+        Route::get('/dialogues', [ContentController::class, 'dialogues']);
         Route::get('/bundle', [ContentController::class, 'bundle']);
     });
 

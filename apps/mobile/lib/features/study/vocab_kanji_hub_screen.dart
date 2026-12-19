@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/jlpt_level_picker.dart';
 import '../../core/widgets/premium_widgets.dart';
 import '../../data/local/app_database.dart';
 import '../../data/models/kanji_item.dart';
@@ -9,6 +10,7 @@ import '../../data/models/vocab_item.dart';
 import '../providers/app_providers.dart';
 import 'flashcard_session_screen.dart';
 import 'kanji_detail_sheet.dart';
+import 'topic_preview_screen.dart';
 
 class VocabKanjiHubScreen extends ConsumerStatefulWidget {
   const VocabKanjiHubScreen({super.key});
@@ -32,13 +34,23 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
     String? title,
   }) async {
     final db = ref.read(appDatabaseProvider);
+    final level = ref.read(appSettingsProvider).preferredLevel;
     final queue = await db.getStudyQueue(
       itemType: itemType,
       newLimit: 12,
       lessonNumber: lessonNumber,
       topic: topic,
+      jlptLevel: level,
     );
     if (!mounted) return;
+    if (queue.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Chưa có dữ liệu $level sẵn sàng để ôn tập.'),
+        ),
+      );
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => FlashcardSessionScreen(
@@ -49,9 +61,56 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
     );
   }
 
+  Future<void> _openPreviewSession(
+    String itemType,
+    TopicProgressSummary t,
+    String level,
+  ) async {
+    final db = ref.read(appDatabaseProvider);
+    if (itemType == 'vocab') {
+      final vocabs = await db.getVocabularies(
+        lessonNumber: t.lessonNumber,
+        topic: t.lessonNumber == null ? t.topic : null,
+        jlptLevel: level,
+      );
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => TopicPreviewScreen(
+            itemType: 'vocab',
+            topic: t.topic,
+            lessonNumber: t.lessonNumber,
+            vocabs: vocabs,
+          ),
+        ),
+      );
+    } else {
+      final kanjis = await db.getKanjis(topic: t.topic, jlptLevel: level);
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => TopicPreviewScreen(
+            itemType: 'kanji',
+            topic: t.topic,
+            kanjis: kanjis,
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _startWeakSession() async {
-    final queue = await ref.read(appDatabaseProvider).getWeakStudyQueue(limit: 15);
+    final level = ref.read(appSettingsProvider).preferredLevel;
+    final queue = await ref
+        .read(appDatabaseProvider)
+        .getWeakStudyQueue(limit: 15, jlptLevel: level);
     if (!mounted) return;
+    if (queue.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Chưa có thẻ hay quên ở cấp độ $level.')),
+      );
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => FlashcardSessionScreen(
@@ -64,15 +123,31 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<String>(
+      appSettingsProvider.select((s) => s.preferredLevel),
+      (prev, next) {
+        if (prev != next && mounted) {
+          setState(() {
+            _selectedLesson = null;
+            _selectedKanjiTopic = null;
+          });
+        }
+      },
+    );
     final db = ref.watch(appDatabaseProvider);
     final summaryAsync = ref.watch(dashboardSummaryProvider);
     final settings = ref.watch(appSettingsProvider);
+    final level = settings.preferredLevel;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Từ vựng & Kanji N5'),
+        title: Text('Từ vựng & Kanji $level'),
         actions: [
+          const Padding(
+            padding: EdgeInsets.only(right: 6),
+            child: JlptLevelPill(compact: true),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: ActionChip(
@@ -100,12 +175,12 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
               child: Row(
                 children: [
                   _HubSegmentBtn(
-                    label: 'Từ vựng N5',
+                    label: 'Từ vựng $level',
                     selected: _mode == 'vocab',
                     onTap: () => setState(() => _mode = 'vocab'),
                   ),
                   _HubSegmentBtn(
-                    label: 'Chữ Kanji N5',
+                    label: 'Chữ Kanji $level',
                     selected: _mode == 'kanji',
                     onTap: () => setState(() => _mode = 'kanji'),
                   ),
@@ -176,14 +251,22 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
           if (_topicView)
             Expanded(
               child: FutureBuilder<List<TopicProgressSummary>>(
-                future: db.getTopicSummaries(_mode),
+                future: db.getTopicSummaries(_mode, jlptLevel: level),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   }
                   final topics = snapshot.data ?? const [];
                   if (topics.isEmpty) {
-                    return const Center(child: Text('Chưa có chủ đề nào.'));
+                    return Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(20),
+                        child: JlptEmptyLevelCard(
+                          level: level,
+                          sectionTitle: _mode == 'vocab' ? 'từ vựng' : 'Kanji',
+                        ),
+                      ),
+                    );
                   }
 
                   return ListView.separated(
@@ -244,6 +327,23 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                                 ),
                                 if (t.dueCount > 0)
                                   SoftBadge(label: '${t.dueCount} ôn', color: AppTheme.sakuraAccent),
+                                IconButton(
+                                  tooltip: settings.pinnedItems.contains('topic:$_mode:${t.topic}')
+                                      ? 'Bỏ ghim khỏi Trang chủ'
+                                      : 'Ghim lên Trang chủ',
+                                  onPressed: () => ref
+                                      .read(appSettingsProvider.notifier)
+                                      .togglePin('topic:$_mode:${t.topic}'),
+                                  icon: Icon(
+                                    settings.pinnedItems.contains('topic:$_mode:${t.topic}')
+                                        ? Icons.push_pin_rounded
+                                        : Icons.push_pin_outlined,
+                                    size: 20,
+                                    color: settings.pinnedItems.contains('topic:$_mode:${t.topic}')
+                                        ? AppTheme.sakuraAccent
+                                        : AppTheme.mutedTextLight,
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 10),
@@ -259,6 +359,18 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                             const SizedBox(height: 10),
                             Row(
                               children: [
+                                OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 10,
+                                    ),
+                                  ),
+                                  onPressed: () =>
+                                      _openPreviewSession(_mode, t, level),
+                                  child: const Text('Làm quen'),
+                                ),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: OutlinedButton(
                                     style: OutlinedButton.styleFrom(
@@ -278,7 +390,7 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                                     child: Text(_mode == 'vocab' ? 'Xem từ' : 'Xem chữ'),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: FilledButton.icon(
                                     style: FilledButton.styleFrom(
@@ -292,7 +404,7 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                                       title: t.topic,
                                     ),
                                     icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                                    label: const Text('Học chủ đề'),
+                                    label: const Text('Học SRS'),
                                   ),
                                 ),
                               ],
@@ -320,7 +432,7 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
             ),
             if (_mode == 'vocab')
               FutureBuilder<List<TopicProgressSummary>>(
-                future: db.getTopicSummaries('vocab'),
+                future: db.getTopicSummaries('vocab', jlptLevel: level),
                 builder: (context, snapshot) {
                   final topics = snapshot.data ?? const [];
                   return SingleChildScrollView(
@@ -343,7 +455,7 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
               )
             else
               FutureBuilder<List<TopicProgressSummary>>(
-                future: db.getTopicSummaries('kanji'),
+                future: db.getTopicSummaries('kanji', jlptLevel: level),
                 builder: (context, snapshot) {
                   final topics = snapshot.data ?? const [];
                   return SingleChildScrollView(
@@ -364,13 +476,28 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
             Expanded(
               child: _mode == 'vocab'
                   ? FutureBuilder<List<VocabItem>>(
-                      future: db.getVocabularies(lessonNumber: _selectedLesson, search: _search),
+                      future: db.getVocabularies(
+                        lessonNumber: _selectedLesson,
+                        search: _search,
+                        jlptLevel: level,
+                      ),
                       builder: (context, snapshot) {
                         if (snapshot.connectionState == ConnectionState.waiting) {
                           return const Center(child: CircularProgressIndicator());
                         }
                         final items = snapshot.data ?? const [];
                         if (items.isEmpty) {
+                          if (_search.trim().isEmpty && _selectedLesson == null) {
+                            return Center(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.all(20),
+                                child: JlptEmptyLevelCard(
+                                  level: level,
+                                  sectionTitle: 'từ vựng',
+                                ),
+                              ),
+                            );
+                          }
                           return const Center(child: Text('Không tìm thấy từ vựng phù hợp.'));
                         }
                         return ListView.separated(
@@ -486,13 +613,28 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                       },
                     )
                   : FutureBuilder<List<KanjiItem>>(
-                      future: db.getKanjis(search: _search, topic: _selectedKanjiTopic),
+                      future: db.getKanjis(
+                        search: _search,
+                        topic: _selectedKanjiTopic,
+                        jlptLevel: level,
+                      ),
                       builder: (context, snapshot) {
                         if (snapshot.connectionState == ConnectionState.waiting) {
                           return const Center(child: CircularProgressIndicator());
                         }
                         final items = snapshot.data ?? const [];
                         if (items.isEmpty) {
+                          if (_search.trim().isEmpty && _selectedKanjiTopic == null) {
+                            return Center(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.all(20),
+                                child: JlptEmptyLevelCard(
+                                  level: level,
+                                  sectionTitle: 'Kanji',
+                                ),
+                              ),
+                            );
+                          }
                           return const Center(child: Text('Không tìm thấy Kanji phù hợp.'));
                         }
                         return GridView.builder(
@@ -567,13 +709,20 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
 
   Widget _lessonChip(int? lesson, String label) {
     final selected = _selectedLesson == lesson;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ChoiceChip(
       label: Text(
         label,
-        style: TextStyle(color: selected ? Colors.white : null, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: selected
+              ? Colors.white
+              : (isDark ? Colors.white : AppTheme.primaryIndigo),
+          fontWeight: FontWeight.w700,
+        ),
       ),
       showCheckmark: false,
       selected: selected,
+      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
       selectedColor: AppTheme.primaryIndigo,
       onSelected: (_) => setState(() => _selectedLesson = lesson),
     );
@@ -581,13 +730,20 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
 
   Widget _kanjiTopicChip(String? topic, String label) {
     final selected = _selectedKanjiTopic == topic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ChoiceChip(
       label: Text(
         label,
-        style: TextStyle(color: selected ? Colors.white : null, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: selected
+              ? Colors.white
+              : (isDark ? Colors.white : AppTheme.primaryIndigo),
+          fontWeight: FontWeight.w700,
+        ),
       ),
       showCheckmark: false,
       selected: selected,
+      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
       selectedColor: AppTheme.primaryIndigo,
       onSelected: (_) => setState(() => _selectedKanjiTopic = topic),
     );

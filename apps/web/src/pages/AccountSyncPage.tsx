@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { Cloud, Download, LogOut, RefreshCw, RotateCcw, Trash2, UserCheck } from 'lucide-react';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { useApp } from '../context/AppContext';
+import { JLPT_LEVELS } from '../lib/jlptLevels';
 import { apiClient, DEFAULT_API_URL } from '../lib/api';
 
 export const AccountSyncPage: React.FC = () => {
   const {
     settings,
+    activeLevel,
+    setActiveLevel,
     summary,
     googleClientId,
     updateSettings,
@@ -294,6 +297,31 @@ export const AccountSyncPage: React.FC = () => {
       {/* Study Preferences */}
       <div className="space-y-4 rounded-3xl border border-[#EAE3D5] bg-white p-6 shadow-xs">
         <h2 className="text-base font-extrabold text-[#14213D]">Cài đặt học tập</h2>
+
+        <div>
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <span className="font-semibold">Cấp độ JLPT đang học</span>
+            <span className="rounded-full bg-[#D94E41]/12 px-3 py-0.5 text-xs font-extrabold text-[#D94E41]">
+              {activeLevel}
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-2">
+            {JLPT_LEVELS.map((lvl) => (
+              <button
+                key={lvl.code}
+                type="button"
+                onClick={() => setActiveLevel(lvl.code)}
+                className={`cursor-pointer rounded-xl border py-2 text-xs font-extrabold transition ${
+                  activeLevel === lvl.code
+                    ? 'border-[#14213D] bg-[#14213D] text-white'
+                    : 'border-[#EAE3D5] bg-[#FAF8F3] text-[#14213D]'
+                }`}
+              >
+                {lvl.code}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div>
           <div className="mb-1 flex items-center justify-between text-sm">

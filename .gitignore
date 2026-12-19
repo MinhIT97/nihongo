@@ -1,0 +1,5 @@
+# Android build/download binaries (publish via Google Play instead of git)
+*.apk
+*.aab
+backend/public/downloads/*.apk
+backend/public/downloads/*.aab

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/jlpt_level_picker.dart';
 import '../../core/widgets/premium_widgets.dart';
 import '../../data/models/grammar_item.dart';
 import '../providers/app_providers.dart';
+import 'conjugation_trainer_screen.dart';
 import 'dialogue_screen.dart';
 import 'jlpt_mini_test_screen.dart';
 import 'sentence_builder_screen.dart';
@@ -22,38 +24,66 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<String>(
+      appSettingsProvider.select((s) => s.preferredLevel),
+      (prev, next) {
+        if (prev != next && mounted) {
+          setState(() => _selectedTopic = null);
+        }
+      },
+    );
     final db = ref.watch(appDatabaseProvider);
-    final showFurigana = ref.watch(appSettingsProvider).showFurigana;
+    final settings = ref.watch(appSettingsProvider);
+    final showFurigana = settings.showFurigana;
+    final level = settings.preferredLevel;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ngữ pháp N5'),
+        title: Text('Ngữ pháp $level'),
         actions: [
+          const Padding(
+            padding: EdgeInsets.only(right: 6),
+            child: JlptLevelPill(compact: true),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton.tonalIcon(
               onPressed: () async {
-                final vocabs = await db.getVocabularies();
-                if (!context.mounted || vocabs.isEmpty) return;
+                final vocabs = await db.getVocabularies(jlptLevel: level);
+                if (!context.mounted) return;
+                if (vocabs.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Chưa có từ vựng $level cho bài Quiz.')),
+                  );
+                  return;
+                }
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => VocabQuizScreen(items: vocabs)),
                 );
               },
               icon: const Icon(Icons.quiz_rounded, size: 18),
-              label: const Text('Quiz N5'),
+              label: Text('Quiz $level'),
             ),
           ),
         ],
       ),
       body: FutureBuilder<List<GrammarItem>>(
-        future: db.getGrammars(),
+        future: db.getGrammars(jlptLevel: level),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
           final allItems = snapshot.data ?? const [];
           if (allItems.isEmpty) {
-            return const Center(child: Text('Chưa có mẫu ngữ pháp nào.'));
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: JlptEmptyLevelCard(
+                  level: level,
+                  sectionTitle: 'ngữ pháp',
+                ),
+              ),
+            );
           }
 
           final topics = allItems
@@ -82,7 +112,8 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
                           MaterialPageRoute(
                             builder: (_) => SentenceBuilderScreen(
                               grammars: pool,
-                              topicLabel: _selectedTopic ?? 'Tất cả ngữ pháp N5',
+                              topicLabel: _selectedTopic ?? 'Tất cả ngữ pháp $level',
+                              jlptLevel: level,
                             ),
                           ),
                         );
@@ -107,7 +138,7 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
                       onPressed: () async {
-                        final vocabs = await db.getVocabularies();
+                        final vocabs = await db.getVocabularies(jlptLevel: level);
                         if (!context.mounted || vocabs.isEmpty) return;
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -127,8 +158,8 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       ),
                       onPressed: () async {
-                        final vocabs = await db.getVocabularies();
-                        final kanjis = await db.getKanjis();
+                        final vocabs = await db.getVocabularies(jlptLevel: level);
+                        final kanjis = await db.getKanjis(jlptLevel: level);
                         if (!context.mounted || vocabs.isEmpty || kanjis.isEmpty) return;
                         Navigator.of(context).push(
                           MaterialPageRoute(
@@ -136,12 +167,26 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
                               vocabularies: vocabs,
                               kanjis: kanjis,
                               grammars: allItems,
+                              jlptLevel: level,
                             ),
                           ),
                         );
                       },
                       icon: const Icon(Icons.school_rounded, size: 18),
-                      label: const Text('Thi thử N5', style: TextStyle(fontWeight: FontWeight.w800)),
+                      label: Text('Thi thử $level', style: const TextStyle(fontWeight: FontWeight.w800)),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      ),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ConjugationTrainerScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+                      label: const Text('Chia thể', style: TextStyle(fontWeight: FontWeight.w800)),
                     ),
                   ],
                 ),
@@ -266,13 +311,20 @@ class _GrammarScreenState extends ConsumerState<GrammarScreen> {
 
   Widget _topicChip(String? topic, String label) {
     final selected = _selectedTopic == topic;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ChoiceChip(
       label: Text(
         label,
-        style: TextStyle(color: selected ? Colors.white : null, fontWeight: FontWeight.w700),
+        style: TextStyle(
+          color: selected
+              ? Colors.white
+              : (isDark ? Colors.white : AppTheme.primaryIndigo),
+          fontWeight: FontWeight.w700,
+        ),
       ),
       showCheckmark: false,
       selected: selected,
+      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
       selectedColor: AppTheme.primaryIndigo,
       onSelected: (_) => setState(() => _selectedTopic = topic),
     );

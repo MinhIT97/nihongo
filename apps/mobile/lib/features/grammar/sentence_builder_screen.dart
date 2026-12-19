@@ -32,11 +32,13 @@ class SentenceBuilderScreen extends ConsumerStatefulWidget {
   const SentenceBuilderScreen({
     super.key,
     required this.grammars,
-    this.topicLabel = 'Tất cả ngữ pháp N5',
+    this.topicLabel = 'Tất cả ngữ pháp',
+    this.jlptLevel = 'N5',
   });
 
   final List<GrammarItem> grammars;
   final String topicLabel;
+  final String jlptLevel;
 
   @override
   ConsumerState<SentenceBuilderScreen> createState() =>
@@ -131,8 +133,8 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const HankoStamp(
-                    text: '達成\nN5',
+                  HankoStamp(
+                    text: '達成\n${widget.jlptLevel}',
                     size: 64,
                     color: AppTheme.matchaGreen,
                   ),

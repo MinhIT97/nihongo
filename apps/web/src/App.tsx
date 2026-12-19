@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, Cloud, Home, Languages, Layers } from 'lucide-react';
+import { LevelSwitcherBadge, LevelSwitcherModal } from './components/LevelSwitcherModal';
 import { AppProvider, useApp } from './context/AppContext';
 import { AccountSyncPage } from './pages/AccountSyncPage';
 import { DashboardPage, type NavTab } from './pages/DashboardPage';
@@ -18,8 +19,13 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ 
 
 const AppShell: React.FC = () => {
   const { settings, summary } = useApp();
+  const [levelModalOpen, setLevelModalOpen] = useState(false);
   const [tab, setTab] = useState<NavTab>('dashboard');
-  const [studySessionType, setStudySessionType] = useState<'vocab' | 'kanji' | 'weak' | null>(null);
+  const [studySessionConfig, setStudySessionConfig] = useState<{
+    type: 'vocab' | 'kanji' | 'weak';
+    topic?: string | null;
+    lessonNumber?: number | null;
+  } | null>(null);
   const [openQuiz, setOpenQuiz] = useState<QuizMode | null>(null);
 
   return (
@@ -36,6 +42,8 @@ const AppShell: React.FC = () => {
               </div>
             </div>
 
+            <LevelSwitcherBadge onClick={() => setLevelModalOpen(true)} />
+
             <nav className="space-y-1.5">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -44,7 +52,7 @@ const AppShell: React.FC = () => {
                   <button
                     key={item.id}
                     onClick={() => {
-                      setStudySessionType(null);
+                      setStudySessionConfig(null);
                       setOpenQuiz(null);
                       setTab(item.id);
                     }}
@@ -95,24 +103,28 @@ const AppShell: React.FC = () => {
               <img src="/app_icon.png" alt="Nihongo Flow" className="h-9 w-9 rounded-xl" />
               <span className="text-lg font-black text-[#14213D]">Nihongo Flow</span>
             </div>
-            <button
-              onClick={() => setTab('sync')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE3D5] bg-white px-3 py-1.5 text-xs font-bold"
-            >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  settings.token ? 'bg-[#237A57]' : 'bg-gray-400'
-                }`}
-              />
-              {settings.token ? 'Cloud' : 'Offline'}
-            </button>
+            <div className="flex items-center gap-2">
+              <LevelSwitcherBadge compact onClick={() => setLevelModalOpen(true)} />
+              <button
+                onClick={() => setTab('sync')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#EAE3D5] bg-white px-3 py-1.5 text-xs font-bold"
+              >
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    settings.token ? 'bg-[#237A57]' : 'bg-gray-400'
+                  }`}
+                />
+                {settings.token ? 'Cloud' : 'Offline'}
+              </button>
+            </div>
           </div>
 
           {tab === 'dashboard' && (
             <DashboardPage
               onNavigate={setTab}
-              onStartStudy={(type) => {
-                setStudySessionType(type);
+              onOpenLevelPicker={() => setLevelModalOpen(true)}
+              onStartStudy={(type, topic, lessonNumber) => {
+                setStudySessionConfig({ type, topic, lessonNumber });
                 setTab('study');
               }}
               onOpenQuiz={(mode = 'vocab') => {
@@ -124,13 +136,17 @@ const AppShell: React.FC = () => {
           {tab === 'kana' && <KanaPage />}
           {tab === 'study' && (
             <StudyPage
-              initialSessionType={studySessionType}
-              onClearInitialSession={() => setStudySessionType(null)}
+              initialSessionType={studySessionConfig?.type ?? null}
+              initialTopic={studySessionConfig?.topic ?? null}
+              initialLesson={studySessionConfig?.lessonNumber ?? null}
+              onOpenLevelPicker={() => setLevelModalOpen(true)}
+              onClearInitialSession={() => setStudySessionConfig(null)}
             />
           )}
           {tab === 'grammar' && (
             <GrammarQuizPage
               initialQuizMode={openQuiz}
+              onOpenLevelPicker={() => setLevelModalOpen(true)}
               onClearQuizOpen={() => setOpenQuiz(null)}
             />
           )}
@@ -148,7 +164,7 @@ const AppShell: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => {
-                  setStudySessionType(null);
+                  setStudySessionConfig(null);
                   setOpenQuiz(null);
                   setTab(item.id);
                 }}
@@ -163,6 +179,8 @@ const AppShell: React.FC = () => {
           })}
         </div>
       </nav>
+
+      <LevelSwitcherModal open={levelModalOpen} onClose={() => setLevelModalOpen(false)} />
     </div>
   );
 };

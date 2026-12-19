@@ -106,9 +106,10 @@ class _VocabQuizScreenState extends ConsumerState<VocabQuizScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final level = ref.watch(appSettingsProvider.select((s) => s.preferredLevel));
     final screenTitle = widget.listeningOnly
         ? 'Nghe & Chọn Từ vựng'
-        : 'Trắc nghiệm Từ vựng N5';
+        : 'Trắc nghiệm Từ vựng $level';
 
     if (_index >= _questions.length) {
       return Scaffold(
@@ -164,7 +165,7 @@ class _VocabQuizScreenState extends ConsumerState<VocabQuizScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.listeningOnly ? 'Nghe & Chọn' : 'Trắc nghiệm N5'),
+        title: Text(widget.listeningOnly ? 'Nghe & Chọn' : 'Trắc nghiệm $level'),
         actions: [
           if (_combo >= 2)
             Center(

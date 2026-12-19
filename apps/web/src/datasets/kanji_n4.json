@@ -1,0 +1,512 @@
+[
+  {
+    "id": "kanji_n4_1",
+    "character": "思",
+    "han_viet": "TƯ",
+    "meaning_vi": "Suy nghĩ, nghĩ rằng",
+    "on_yomi": ["シ"],
+    "kun_yomi": ["おも-う"],
+    "stroke_count": 9,
+    "radical": "心",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Bộ Điền (ruộng/đầu) đặt trên bộ Tâm (trái tim): suy nghĩ từ trong tâm trí.",
+    "examples": [
+      { "word": "思う", "reading": "おもう", "meaning_vi": "Nghĩ rằng" },
+      { "word": "思い出", "reading": "おもいで", "meaning_vi": "Kỷ niệm" }
+    ]
+  },
+  {
+    "id": "kanji_n4_2",
+    "character": "考",
+    "han_viet": "KHẢO",
+    "meaning_vi": "Suy xét, cân nhắc",
+    "on_yomi": ["コウ"],
+    "kun_yomi": ["かんが-える"],
+    "stroke_count": 6,
+    "radical": "耂",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Người lớn tuổi (耂) ngồi cân nhắc kỹ lưỡng trước khi quyết định.",
+    "examples": [
+      { "word": "考える", "reading": "かんがえる", "meaning_vi": "Suy nghĩ, cân nhắc" },
+      { "word": "参考", "reading": "さんこう", "meaning_vi": "Tham khảo" }
+    ]
+  },
+  {
+    "id": "kanji_n4_3",
+    "character": "知",
+    "han_viet": "TRI",
+    "meaning_vi": "Biết, hiểu biết",
+    "on_yomi": ["チ"],
+    "kun_yomi": ["し-る"],
+    "stroke_count": 8,
+    "radical": "矢",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Lời nói (口) nhanh và chuẩn xác như mũi tên (矢) là người hiểu biết.",
+    "examples": [
+      { "word": "知る", "reading": "しる", "meaning_vi": "Biết" },
+      { "word": "知識", "reading": "ちしき", "meaning_vi": "Kiến thức" }
+    ]
+  },
+  {
+    "id": "kanji_n4_4",
+    "character": "習",
+    "han_viet": "TẬP",
+    "meaning_vi": "Học tập, luyện tập",
+    "on_yomi": ["シュウ"],
+    "kun_yomi": ["なら-う"],
+    "stroke_count": 11,
+    "radical": "羽",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Đôi cánh (羽) vỗ liên tục trên nền trắng (白): chim non tập bay mỗi ngày.",
+    "examples": [
+      { "word": "習う", "reading": "ならう", "meaning_vi": "Học (từ ai đó)" },
+      { "word": "練習", "reading": "れんしゅう", "meaning_vi": "Luyện tập" }
+    ]
+  },
+  {
+    "id": "kanji_n4_5",
+    "character": "勉",
+    "han_viet": "MIỄN",
+    "meaning_vi": "Cố gắng, chăm chỉ",
+    "on_yomi": ["ベン"],
+    "kun_yomi": ["つと-める"],
+    "stroke_count": 10,
+    "radical": "力",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Dùng sức lực (力) rèn luyện bền bỉ để không bị tụt lại.",
+    "examples": [
+      { "word": "勉強", "reading": "べんきょう", "meaning_vi": "Học tập" },
+      { "word": "勤勉", "reading": "きんべん", "meaning_vi": "Cần cù" }
+    ]
+  },
+  {
+    "id": "kanji_n4_6",
+    "character": "強",
+    "han_viet": "CƯỜNG",
+    "meaning_vi": "Mạnh mẽ",
+    "on_yomi": ["キョウ", "ゴウ"],
+    "kun_yomi": ["つよ-い"],
+    "stroke_count": 11,
+    "radical": "弓",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Cánh cung (弓) căng mạnh — ghép với 勉 thành 勉強 (cố gắng học hành).",
+    "examples": [
+      { "word": "強い", "reading": "つよい", "meaning_vi": "Mạnh, khỏe" },
+      { "word": "勉強する", "reading": "べんきょうする", "meaning_vi": "Học bài" }
+    ]
+  },
+  {
+    "id": "kanji_n4_7",
+    "character": "意",
+    "han_viet": "Ý",
+    "meaning_vi": "Ý nghĩ, ý kiến",
+    "on_yomi": ["イ"],
+    "kun_yomi": [],
+    "stroke_count": 13,
+    "radical": "心",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Âm thanh (音) phát ra từ trong lòng (心) chính là ý định.",
+    "examples": [
+      { "word": "意味", "reading": "いみ", "meaning_vi": "Ý nghĩa" },
+      { "word": "意見", "reading": "いけん", "meaning_vi": "Ý kiến" }
+    ]
+  },
+  {
+    "id": "kanji_n4_8",
+    "character": "味",
+    "han_viet": "VỊ",
+    "meaning_vi": "Mùi vị, ý vị",
+    "on_yomi": ["ミ"],
+    "kun_yomi": ["あじ"],
+    "stroke_count": 8,
+    "radical": "口",
+    "jlpt_level": "N4",
+    "topic": "Học tập & Suy nghĩ",
+    "mnemonic_vi": "Miệng (口) nếm thử xem có hương vị gì — ghép với 意 thành 意味 (ý nghĩa).",
+    "examples": [
+      { "word": "味", "reading": "あじ", "meaning_vi": "Hương vị" },
+      { "word": "趣味", "reading": "しゅみ", "meaning_vi": "Sở thích" }
+    ]
+  },
+  {
+    "id": "kanji_n4_9",
+    "character": "仕",
+    "han_viet": "SĨ",
+    "meaning_vi": "Phục vụ, làm việc",
+    "on_yomi": ["シ", "ジ"],
+    "kun_yomi": ["つか-える"],
+    "stroke_count": 5,
+    "radical": "亻",
+    "jlpt_level": "N4",
+    "topic": "Công việc & Xã hội",
+    "mnemonic_vi": "Người (亻) và người có học thức (士) cùng đứng trong bộ máy công việc.",
+    "examples": [
+      { "word": "仕事", "reading": "しごと", "meaning_vi": "Công việc" },
+      { "word": "仕方", "reading": "しかた", "meaning_vi": "Cách làm" }
+    ]
+  },
+  {
+    "id": "kanji_n4_10",
+    "character": "事",
+    "han_viet": "SỰ",
+    "meaning_vi": "Sự việc, chuyện",
+    "on_yomi": ["ジ"],
+    "kun_yomi": ["こと"],
+    "stroke_count": 8,
+    "radical": "亅",
+    "jlpt_level": "N4",
+    "topic": "Công việc & Xã hội",
+    "mnemonic_vi": "Bàn tay cầm bút ghi lại sự việc xảy ra hàng ngày.",
+    "examples": [
+      { "word": "仕事", "reading": "しごと", "meaning_vi": "Công việc" },
+      { "word": "食事", "reading": "しょくじ", "meaning_vi": "Bữa ăn" }
+    ]
+  },
+  {
+    "id": "kanji_n4_11",
+    "character": "働",
+    "han_viet": "ĐỘNG",
+    "meaning_vi": "Lao động, làm việc",
+    "on_yomi": ["ドウ"],
+    "kun_yomi": ["はたら-く"],
+    "stroke_count": 13,
+    "radical": "亻",
+    "jlpt_level": "N4",
+    "topic": "Công việc & Xã hội",
+    "mnemonic_vi": "Người (亻) chuyển động dùng sức (動): người đang lao động.",
+    "examples": [
+      { "word": "働く", "reading": "はたらく", "meaning_vi": "Làm việc" },
+      { "word": "労働", "reading": "ろうどう", "meaning_vi": "Lao động" }
+    ]
+  },
+  {
+    "id": "kanji_n4_12",
+    "character": "使",
+    "han_viet": "SỬ",
+    "meaning_vi": "Sử dụng, sai khiến",
+    "on_yomi": ["シ"],
+    "kun_yomi": ["つか-う"],
+    "stroke_count": 8,
+    "radical": "亻",
+    "jlpt_level": "N4",
+    "topic": "Công việc & Xã hội",
+    "mnemonic_vi": "Người (亻) được giao nhiệm vụ sử dụng công cụ hoặc truyền lệnh.",
+    "examples": [
+      { "word": "使う", "reading": "つかう", "meaning_vi": "Sử dụng" },
+      { "word": "大使館", "reading": "たいしかん", "meaning_vi": "Đại sứ quán" }
+    ]
+  },
+  {
+    "id": "kanji_n4_13",
+    "character": "作",
+    "han_viet": "TÁC",
+    "meaning_vi": "Làm, chế tạo",
+    "on_yomi": ["サク", "サ"],
+    "kun_yomi": ["つく-る"],
+    "stroke_count": 7,
+    "radical": "亻",
+    "jlpt_level": "N4",
+    "topic": "Công việc & Xã hội",
+    "mnemonic_vi": "Người (亻) sáng tạo nên tác phẩm mới.",
+    "examples": [
+      { "word": "作る", "reading": "つくる", "meaning_vi": "Làm, nấu, chế tạo" },
+      { "word": "作文", "reading": "さくぶん", "meaning_vi": "Bài tập làm văn" }
+    ]
+  },
+  {
+    "id": "kanji_n4_14",
+    "character": "始",
+    "han_viet": "THỦY",
+    "meaning_vi": "Bắt đầu",
+    "on_yomi": ["シ"],
+    "kun_yomi": ["はじ-める", "はじ-まる"],
+    "stroke_count": 8,
+    "radical": "女",
+    "jlpt_level": "N4",
+    "topic": "Công việc & Xã hội",
+    "mnemonic_vi": "Bắt đầu một hành trình hoặc buổi họp mới.",
+    "examples": [
+      { "word": "始める", "reading": "はじめる", "meaning_vi": "Bắt đầu (tha động từ)" },
+      { "word": "開始", "reading": "かいし", "meaning_vi": "Khởi đầu" }
+    ]
+  },
+  {
+    "id": "kanji_n4_15",
+    "character": "終",
+    "han_viet": "CHUNG",
+    "meaning_vi": "Kết thúc",
+    "on_yomi": ["シュウ"],
+    "kun_yomi": ["お-わる", "お-える"],
+    "stroke_count": 11,
+    "radical": "糸",
+    "jlpt_level": "N4",
+    "topic": "Công việc & Xã hội",
+    "mnemonic_vi": "Sợi chỉ (糸) đi đến mùa đông (冬): kết thúc một chu kỳ.",
+    "examples": [
+      { "word": "終わる", "reading": "おわる", "meaning_vi": "Kết thúc" },
+      { "word": "終電", "reading": "しゅうでん", "meaning_vi": "Chuyến tàu cuối" }
+    ]
+  },
+  {
+    "id": "kanji_n4_16",
+    "character": "運",
+    "han_viet": "VẬN",
+    "meaning_vi": "Vận chuyển, vận may",
+    "on_yomi": ["ウン"],
+    "kun_yomi": ["はこ-ぶ"],
+    "stroke_count": 12,
+    "radical": "辶",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Con đường (辶) đưa đoàn xe di chuyển (軍) — ghép thành 運転 (lái xe).",
+    "examples": [
+      { "word": "運ぶ", "reading": "はこぶ", "meaning_vi": "Mang vác, vận chuyển" },
+      { "word": "運動", "reading": "うんどう", "meaning_vi": "Vận động, thể thao" }
+    ]
+  },
+  {
+    "id": "kanji_n4_17",
+    "character": "動",
+    "han_viet": "ĐỘNG",
+    "meaning_vi": "Chuyển động",
+    "on_yomi": ["ドウ"],
+    "kun_yomi": ["うご-く", "うご-かす"],
+    "stroke_count": 11,
+    "radical": "力",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Dùng sức (力) dịch chuyển vật nặng (重).",
+    "examples": [
+      { "word": "動く", "reading": "うごく", "meaning_vi": "Di chuyển, hoạt động" },
+      { "word": "動物", "reading": "どうぶつ", "meaning_vi": "Động vật" }
+    ]
+  },
+  {
+    "id": "kanji_n4_18",
+    "character": "乗",
+    "han_viet": "THỪA",
+    "meaning_vi": "Lên xe, đi tàu",
+    "on_yomi": ["ジョウ"],
+    "kun_yomi": ["の-る"],
+    "stroke_count": 9,
+    "radical": "丿",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Bước lên cây cầu hoặc toa tàu để di chuyển.",
+    "examples": [
+      { "word": "乗る", "reading": "のる", "meaning_vi": "Lên xe / tàu" },
+      { "word": "乗り換え", "reading": "のりかえ", "meaning_vi": "Đổi tuyến tàu" }
+    ]
+  },
+  {
+    "id": "kanji_n4_19",
+    "character": "着",
+    "han_viet": "TRƯỚC",
+    "meaning_vi": "Đến nơi, mặc áo",
+    "on_yomi": ["チャク"],
+    "kun_yomi": ["き-る", "つ-く"],
+    "stroke_count": 12,
+    "radical": "目",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Vừa chỉ việc mặc áo (着る), vừa chỉ tàu đã cập bến (着く).",
+    "examples": [
+      { "word": "着く", "reading": "つく", "meaning_vi": "Đến nơi" },
+      { "word": "着る", "reading": "きる", "meaning_vi": "Mặc (áo)" }
+    ]
+  },
+  {
+    "id": "kanji_n4_20",
+    "character": "旅",
+    "han_viet": "LỮ",
+    "meaning_vi": "Du lịch, chuyến đi",
+    "on_yomi": ["リョ"],
+    "kun_yomi": ["たび"],
+    "stroke_count": 10,
+    "radical": "方",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Mọi người đi cùng ngọn cờ phương hướng trên chuyến du hành.",
+    "examples": [
+      { "word": "旅行", "reading": "りょこう", "meaning_vi": "Du lịch" },
+      { "word": "旅館", "reading": "りょかん", "meaning_vi": "Lữ quán truyền thống" }
+    ]
+  },
+  {
+    "id": "kanji_n4_21",
+    "character": "館",
+    "han_viet": "QUÁN",
+    "meaning_vi": "Tòa nhà lớn, hội quán",
+    "on_yomi": ["カン"],
+    "kun_yomi": ["やかた"],
+    "stroke_count": 16,
+    "radical": "食",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Chữ 食 (ăn uống) đứng cạnh 官: nơi phục vụ ăn nghỉ và công trình công cộng.",
+    "examples": [
+      { "word": "図書館", "reading": "としょかん", "meaning_vi": "Thư viện" },
+      { "word": "映画館", "reading": "えいがかん", "meaning_vi": "Rạp chiếu phim" }
+    ]
+  },
+  {
+    "id": "kanji_n4_22",
+    "character": "病",
+    "han_viet": "BỆNH",
+    "meaning_vi": "Bệnh tật, ốm đau",
+    "on_yomi": ["ビョウ"],
+    "kun_yomi": ["や-む", "やまい"],
+    "stroke_count": 10,
+    "radical": "疒",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Bộ Nạch (疒) chỉ người nằm trên giường bệnh.",
+    "examples": [
+      { "word": "病院", "reading": "びょういん", "meaning_vi": "Bệnh viện" },
+      { "word": "病気", "reading": "びょうき", "meaning_vi": "Bệnh, ốm" }
+    ]
+  },
+  {
+    "id": "kanji_n4_23",
+    "character": "院",
+    "han_viet": "VIỆN",
+    "meaning_vi": "Học viện, bệnh viện",
+    "on_yomi": ["イン"],
+    "kun_yomi": [],
+    "stroke_count": 10,
+    "radical": "阝",
+    "jlpt_level": "N4",
+    "topic": "Di chuyển & Địa điểm",
+    "mnemonic_vi": "Tòa nhà có tường bao (阝) hoàn chỉnh (完): bệnh viện, học viện.",
+    "examples": [
+      { "word": "病院", "reading": "びょういん", "meaning_vi": "Bệnh viện" },
+      { "word": "大学院", "reading": "だいがくいん", "meaning_vi": "Cao học" }
+    ]
+  },
+  {
+    "id": "kanji_n4_24",
+    "character": "楽",
+    "han_viet": "LẠC",
+    "meaning_vi": "Vui vẻ, âm nhạc",
+    "on_yomi": ["ガク", "ラク"],
+    "kun_yomi": ["たの-しい"],
+    "stroke_count": 13,
+    "radical": "木",
+    "jlpt_level": "N4",
+    "topic": "Cảm xúc & Giao tiếp",
+    "mnemonic_vi": "Trống và chuông đặt trên giá gỗ (木) tạo nên âm nhạc vui tươi.",
+    "examples": [
+      { "word": "楽しい", "reading": "たのしい", "meaning_vi": "Vui vẻ" },
+      { "word": "音楽", "reading": "おんがく", "meaning_vi": "Âm nhạc" }
+    ]
+  },
+  {
+    "id": "kanji_n4_25",
+    "character": "心",
+    "han_viet": "TÂM",
+    "meaning_vi": "Trái tim, tâm trạng",
+    "on_yomi": ["シン"],
+    "kun_yomi": ["こころ"],
+    "stroke_count": 4,
+    "radical": "心",
+    "jlpt_level": "N4",
+    "topic": "Cảm xúc & Giao tiếp",
+    "mnemonic_vi": "Hình vẽ trái tim với ba chấm nhịp đập — bộ thủ cực quan trọng.",
+    "examples": [
+      { "word": "心", "reading": "こころ", "meaning_vi": "Tấm lòng, trái tim" },
+      { "word": "安心", "reading": "あんしん", "meaning_vi": "An tâm" }
+    ]
+  },
+  {
+    "id": "kanji_n4_26",
+    "character": "急",
+    "han_viet": "CẤP",
+    "meaning_vi": "Gấp gáp, khẩn cấp",
+    "on_yomi": ["キュウ"],
+    "kun_yomi": ["いそ-ぐ"],
+    "stroke_count": 9,
+    "radical": "心",
+    "jlpt_level": "N4",
+    "topic": "Cảm xúc & Giao tiếp",
+    "mnemonic_vi": "Bàn tay nắm chặt trên trái tim (心) khi gặp chuyện khẩn cấp.",
+    "examples": [
+      { "word": "急ぐ", "reading": "いそぐ", "meaning_vi": "Vội vàng" },
+      { "word": "急行", "reading": "きゅうこう", "meaning_vi": "Tàu tốc hành" }
+    ]
+  },
+  {
+    "id": "kanji_n4_27",
+    "character": "待",
+    "han_viet": "ĐÃI",
+    "meaning_vi": "Chờ đợi",
+    "on_yomi": ["タイ"],
+    "kun_yomi": ["ま-つ"],
+    "stroke_count": 9,
+    "radical": "彳",
+    "jlpt_level": "N4",
+    "topic": "Cảm xúc & Giao tiếp",
+    "mnemonic_vi": "Bước chân (彳) đứng chờ trước ngôi chùa (寺).",
+    "examples": [
+      { "word": "待つ", "reading": "まつ", "meaning_vi": "Chờ đợi" },
+      { "word": "招待", "reading": "しょうたい", "meaning_vi": "Mời đón" }
+    ]
+  },
+  {
+    "id": "kanji_n4_28",
+    "character": "送",
+    "han_viet": "TỐNG",
+    "meaning_vi": "Gửi đi, tiễn",
+    "on_yomi": ["ソウ"],
+    "kun_yomi": ["おく-る"],
+    "stroke_count": 9,
+    "radical": "辶",
+    "jlpt_level": "N4",
+    "topic": "Cảm xúc & Giao tiếp",
+    "mnemonic_vi": "Con đường (辶) đưa thư hoặc tiễn bạn lên đường.",
+    "examples": [
+      { "word": "送る", "reading": "おくる", "meaning_vi": "Gửi / Tiễn" },
+      { "word": "送料", "reading": "そうりょう", "meaning_vi": "Phí vận chuyển" }
+    ]
+  },
+  {
+    "id": "kanji_n4_29",
+    "character": "貸",
+    "han_viet": "THẢI",
+    "meaning_vi": "Cho mượn",
+    "on_yomi": ["タイ"],
+    "kun_yomi": ["か-す"],
+    "stroke_count": 12,
+    "radical": "貝",
+    "jlpt_level": "N4",
+    "topic": "Cảm xúc & Giao tiếp",
+    "mnemonic_vi": "Thay mặt (代) trao vỏ sò tiền bạc (貝) cho người khác mượn.",
+    "examples": [
+      { "word": "貸す", "reading": "かす", "meaning_vi": "Cho mượn" },
+      { "word": "貸し出し", "reading": "かしだし", "meaning_vi": "Cho thuê / Mượn sách" }
+    ]
+  },
+  {
+    "id": "kanji_n4_30",
+    "character": "借",
+    "han_viet": "TÁ",
+    "meaning_vi": "Vay, mượn",
+    "on_yomi": ["シャク"],
+    "kun_yomi": ["か-りる"],
+    "stroke_count": 10,
+    "radical": "亻",
+    "jlpt_level": "N4",
+    "topic": "Cảm xúc & Giao tiếp",
+    "mnemonic_vi": "Người (亻) mượn tạm từ hôm trước (昔) rồi trả lại sau.",
+    "examples": [
+      { "word": "借りる", "reading": "かりる", "meaning_vi": "Mượn, vay" },
+      { "word": "借金", "reading": "しゃっきん", "meaning_vi": "Tiền nợ" }
+    ]
+  }
+]

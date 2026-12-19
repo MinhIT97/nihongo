@@ -1,25 +1,36 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ApiError, apiClient, DEFAULT_API_URL } from '../lib/api';
 import { loadBonusXp, setBonusXpMax } from '../lib/gamification';
+import { normalizeJlptLevel, type JlptLevel } from '../lib/jlptLevels';
 import {
   applyServerSyncResponse,
   buildPendingSyncPayload,
   computeDashboardSummary,
+  computeLevelStats,
   formatLocalDate,
   loadContentBundle,
+  loadPinnedItems,
   loadSettings,
+  mergeItemsById,
   resetAllLocalProgress,
   saveContentBundle,
+  savePinnedItems,
   saveSettings,
   type AppSettings,
   type ContentBundle,
   type DashboardSummary,
+  type LevelContentStats,
 } from '../lib/store';
 
 interface AppContextValue {
   content: ContentBundle;
   settings: AppSettings;
+  activeLevel: JlptLevel;
+  setActiveLevel: (level: JlptLevel) => void;
+  levelStats: LevelContentStats[];
   summary: DashboardSummary;
+  pinnedItems: string[];
+  togglePin: (pinId: string) => void;
   googleClientId: string | null;
   refreshSummary: () => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
@@ -30,7 +41,7 @@ interface AppContextValue {
   sendVerification: () => Promise<string>;
   deleteAccount: () => Promise<void>;
   syncNow: () => Promise<string>;
-  refreshContentFromServer: () => Promise<string>;
+  refreshContentFromServer: (level?: JlptLevel) => Promise<string>;
   resetProgress: () => void;
 }
 
@@ -39,6 +50,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [content, setContent] = useState<ContentBundle>(() => loadContentBundle());
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [pinnedItems, setPinnedItems] = useState<string[]>(() => loadPinnedItems());
   const [summaryTick, setSummaryTick] = useState(0);
   const [accountStats, setAccountStats] = useState<{
     today_reviews: number;
@@ -102,13 +114,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const togglePin = useCallback((pinId: string) => {
+    setPinnedItems((prev) => {
+      const next = prev.includes(pinId)
+        ? prev.filter((id) => id !== pinId)
+        : [...prev, pinId];
+      savePinnedItems(next);
+      return next;
+    });
+  }, []);
+
   const refreshSummary = useCallback(() => {
     setSummaryTick((t) => t + 1);
   }, []);
 
+  const activeLevel = settings.preferredLevel ?? 'N5';
+
+  const levelStats = useMemo(() => computeLevelStats(content), [content]);
+
   const summary = useMemo(() => {
     void summaryTick;
-    const localSummary = computeDashboardSummary(content);
+    const localSummary = computeDashboardSummary(content, activeLevel);
     if (!accountStats) return localSummary;
     return {
       ...localSummary,
@@ -118,20 +144,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         accountStats.recent_days.map((day) => [day.study_date, day.reviews_count])
       ),
     };
-  }, [accountStats, content, summaryTick]);
+  }, [accountStats, activeLevel, content, summaryTick]);
 
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
       saveSettings(next);
-      if (patch.dailyGoal && next.token) {
+      if ((patch.dailyGoal || patch.preferredLevel) && next.token) {
         void apiClient
-          .updateProfile(DEFAULT_API_URL, next.token, { daily_goal: patch.dailyGoal })
+          .updateProfile(DEFAULT_API_URL, next.token, {
+            ...(patch.dailyGoal ? { daily_goal: patch.dailyGoal } : {}),
+            ...(patch.preferredLevel ? { preferred_level: patch.preferredLevel } : {}),
+          })
           .catch(() => {});
       }
       return next;
     });
   }, []);
+
+  const setActiveLevel = useCallback(
+    (level: JlptLevel) => {
+      updateSettings({ preferredLevel: normalizeJlptLevel(level) });
+    },
+    [updateSettings]
+  );
 
   const runSyncWithAuth = useCallback(
     async (token: string, since: string | null) => {
@@ -289,20 +325,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAccountStats(null);
   }, [settings]);
 
-  const refreshContentFromServer = useCallback(async () => {
-    const bundle = await apiClient.fetchContentBundle(DEFAULT_API_URL);
+  const refreshContentFromServer = useCallback(async (level?: JlptLevel) => {
+    const bundle = await apiClient.fetchContentBundle(DEFAULT_API_URL, level);
     const current = loadContentBundle();
-    const next: ContentBundle = {
-      kanas: bundle.kanas,
-      kanjis: bundle.kanjis,
-      vocabularies: bundle.vocabularies,
-      grammars: bundle.grammars,
-      dialogues: current.dialogues,
-    };
+    const next: ContentBundle = level
+      ? {
+          kanas: bundle.kanas.length > 0 ? bundle.kanas : current.kanas,
+          kanjis: mergeItemsById(current.kanjis, bundle.kanjis),
+          vocabularies: mergeItemsById(current.vocabularies, bundle.vocabularies),
+          grammars: mergeItemsById(current.grammars, bundle.grammars),
+          dialogues: mergeItemsById(current.dialogues, bundle.dialogues ?? []),
+        }
+      : {
+          kanas: bundle.kanas.length > 0 ? bundle.kanas : current.kanas,
+          kanjis: bundle.kanjis,
+          vocabularies: bundle.vocabularies,
+          grammars: bundle.grammars,
+          dialogues: (bundle.dialogues && bundle.dialogues.length > 0) ? bundle.dialogues : current.dialogues,
+        };
     saveContentBundle(next);
     setContent(next);
     refreshSummary();
-    return 'Đã cập nhật dữ liệu bài học mới nhất.';
+    return level
+      ? `Đã cập nhật gói JLPT ${level} mới nhất từ máy chủ.`
+      : 'Đã cập nhật dữ liệu bài học mới nhất.';
   }, [refreshSummary]);
 
   const resetProgress = useCallback(() => {
@@ -315,7 +361,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         content,
         settings,
+        activeLevel,
+        setActiveLevel,
+        levelStats,
         summary,
+        pinnedItems,
+        togglePin,
         googleClientId,
         refreshSummary,
         updateSettings,

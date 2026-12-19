@@ -1,0 +1,142 @@
+[
+  {
+    "id": "dlg_n3_1",
+    "lesson_number": 1,
+    "topic": "Truyền đạt & Tin tức",
+    "title_vi": "Thảo luận dự báo thời tiết & kế hoạch dã ngoại",
+    "context_vi": "Hai đồng nghiệp trao đổi về nguồn tin dự báo mưa và quyết định phương án dự phòng.",
+    "jlpt_level": "N3",
+    "key_pattern": "〜によると / 〜ことにする",
+    "lines": [
+      {
+        "speaker": "Ken",
+        "ja": "天気予報によると、土曜日は午後から雨が降るそうです。",
+        "furigana": "てんきよほうによると、どようびはごごからあめがふるそうです。",
+        "vi": "Theo dự báo thời tiết, nghe nói chiều thứ Bảy trời sẽ mưa đấy."
+      },
+      {
+        "speaker": "Lan",
+        "ja": "せっかく計画を立てたのに、残念ですね。",
+        "furigana": "せっかくけいかくをたてたのに、ざんねんですね。",
+        "vi": "Cất công lên kế hoạch thế mà tiếc nhỉ."
+      },
+      {
+        "speaker": "Ken",
+        "ja": "午前中だけ外で過ごして、午後は美術館へ行くことにしませんか。",
+        "furigana": "ごぜんちゅうだけそとですごして、ごごはびじゅつかんへいくことにしませんか。",
+        "vi": "Hay là buổi sáng chơi ngoài trời thôi, chiều mình chuyển sang đi bảo tàng nghệ thuật nhé?"
+      },
+      {
+        "speaker": "Lan",
+        "ja": "いい案ですね。チケットは早めに予約しておきますね。",
+        "furigana": "いいあんですね。チケットははやめによやくしておきますね。",
+        "vi": "Ý hay đấy. Mình sẽ đặt sẵn vé sớm nhé."
+      }
+    ]
+  },
+  {
+    "id": "dlg_n3_2",
+    "lesson_number": 2,
+    "topic": "Công việc & Văn phòng",
+    "title_vi": "Chuẩn bị tài liệu trước cuộc họp nhóm",
+    "context_vi": "Phân công in ấn, kiểm tra tiến độ và nhắc giữ sức khỏe khi bận rộn.",
+    "jlpt_level": "N3",
+    "key_pattern": "〜ておく / 〜おかげで",
+    "lines": [
+      {
+        "speaker": "Minh",
+        "ja": "午後の会議のために、資料を十部印刷しておきました。",
+        "furigana": "ごごのかいぎのために、しりょうをじゅうぶいんさつしておきました。",
+        "vi": "Tôi đã in sẵn 10 bộ tài liệu cho cuộc họp buổi chiều rồi."
+      },
+      {
+        "speaker": "Sato",
+        "ja": "助かります！ミンさんのおかげで準備が予定より早く終わりました。",
+        "furigana": "たすかります！ミンさんのおかげでじゅんびがよていよりはやくおわりました。",
+        "vi": "Đỡ quá! Nhờ có Minh mà việc chuẩn bị xong sớm hơn dự kiến."
+      },
+      {
+        "speaker": "Minh",
+        "ja": "いいえ、こちらこそ。ただ、お客様からの連絡はまだ来ていないはずです。",
+        "furigana": "いいえ、こちらこそ。ただ、おきゃくさまからのれんらくはまだきていないはずです。",
+        "vi": "Không có gì ạ. Chỉ có điều chắc khách hàng vẫn chưa gửi phản hồi đâu."
+      },
+      {
+        "speaker": "Sato",
+        "ja": "分かりました。忘れないうちに私から一度確認しておきますね。",
+        "furigana": "わかりました。わすれないうちにわたしからいちどかくにんしておきますね。",
+        "vi": "Tôi hiểu rồi. Trong lúc chưa quên tôi sẽ chủ động xác nhận lại một lần."
+      }
+    ]
+  },
+  {
+    "id": "dlg_n3_3",
+    "lesson_number": 3,
+    "topic": "Cảm xúc & Quan hệ",
+    "title_vi": "Khuyên bạn đừng quá áp lực khi mới chuyển việc",
+    "context_vi": "Bạn thân động viên nhau thích nghi trong giai đoạn đầu công việc mới.",
+    "jlpt_level": "N3",
+    "key_pattern": "〜ばかり / 〜てほしい",
+    "lines": [
+      {
+        "speaker": "Mai",
+        "ja": "転職したばかりで、毎日覚えることばかりで疲れてしまった。",
+        "furigana": "てんしょくしたばかりで、まいにちおぼえることばかりでつかれてしまった。",
+        "vi": "Mới chuyển việc nên ngày nào cũng toàn thứ phải nhớ, mệt rã rời luôn."
+      },
+      {
+        "speaker": "Tanaka",
+        "ja": "最初は誰でもそうですよ。無理をしないでほしいです。",
+        "furigana": "さいしょはだれでもそうですよ。むりをしないでほしいです。",
+        "vi": "Ban đầu ai cũng vậy mà. Mong bạn đừng ép bản thân quá nhé."
+      },
+      {
+        "speaker": "Mai",
+        "ja": "ありがとう。もう少し慣れてさえすれば楽になるかな。",
+        "furigana": "ありがとう。もうすこしなれてさえすればらくになるかな。",
+        "vi": "Cảm ơn bạn. Chỉ cần quen hơn chút nữa chắc sẽ nhẹ nhàng hơn nhỉ."
+      },
+      {
+        "speaker": "Tanaka",
+        "ja": "もちろんです。困ったときは遠慮なく相談してくださいね。",
+        "furigana": "もちろんです。こまったときはえんりょなくそうだんしてくださいね。",
+        "vi": "Đương nhiên rồi. Khi gặp khó khăn cứ thoải mái tâm sự với mình nhé."
+      }
+    ]
+  },
+  {
+    "id": "dlg_n3_4",
+    "lesson_number": 4,
+    "topic": "Đời sống & Xã hội",
+    "title_vi": "Chia sẻ trải nghiệm sống tại thành phố mới",
+    "context_vi": "So sánh môi trường sống trước và sau khi chuyển nhà đến gần công viên.",
+    "jlpt_level": "N3",
+    "key_pattern": "〜だけでなく〜も / 〜に対して",
+    "lines": [
+      {
+        "speaker": "Ken",
+        "ja": "新しいマンションの住み心地はどうですか。",
+        "furigana": "あたらしいマンションのすみごこちはどうですか。",
+        "vi": "Cảm giác sống ở chung cư mới thế nào?"
+      },
+      {
+        "speaker": "Lan",
+        "ja": "最高です！駅に近いだけでなく、静かで景色もいいんです。",
+        "furigana": "さいこうです！えきにちかいだけでなく、しずかでけしきもいいんです。",
+        "vi": "Tuyệt lắm! Không chỉ gần ga mà còn yên tĩnh và cảnh đẹp nữa."
+      },
+      {
+        "speaker": "Ken",
+        "ja": "前の町は車の音がうるさかったのに対して、ここは落ち着いていますね。",
+        "furigana": "まえのまちはくるまのおとがうるさかったのにたいして、ここはおちついていますね。",
+        "vi": "Trái với khu cũ ồn tiếng xe cộ, chỗ này thật thanh bình nhỉ."
+      },
+      {
+        "speaker": "Lan",
+        "ja": "はい。健康のために、毎朝公園を散歩することにしました。",
+        "furigana": "はい。けんこうのために、まいあさこうえんをさんぽすることにしました。",
+        "vi": "Vâng. Vì sức khỏe nên mình quyết định mỗi sáng đều đi dạo trong công viên."
+      }
+    ]
+  }
+]

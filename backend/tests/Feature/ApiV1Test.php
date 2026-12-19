@@ -21,14 +21,39 @@ class ApiV1Test extends TestCase
 
         $this->getJson('/api/v1/app/version')
             ->assertOk()
-            ->assertJsonPath('dataset_version', '2026.12.18-n5-full');
+            ->assertJsonPath('dataset_version', '2026.12.19-n5-n1');
 
         $this->getJson('/api/v1/content/summary')
             ->assertOk()
             ->assertJsonPath('counts.kanas', 208)
-            ->assertJsonPath('counts.kanjis', 109)
-            ->assertJsonPath('counts.vocabularies', 199)
-            ->assertJsonPath('counts.grammars', 35);
+            ->assertJsonPath('counts.kanjis', 229)
+            ->assertJsonPath('counts.vocabularies', 439)
+            ->assertJsonPath('counts.grammars', 99)
+            ->assertJsonPath('counts.dialogues', 28)
+            ->assertJsonPath('levels.N5.vocabularies', 199)
+            ->assertJsonPath('levels.N5.is_ready', true)
+            ->assertJsonPath('levels.N4.vocabularies', 60)
+            ->assertJsonPath('levels.N4.kanjis', 30)
+            ->assertJsonPath('levels.N4.grammars', 16)
+            ->assertJsonPath('levels.N4.dialogues', 4)
+            ->assertJsonPath('levels.N4.is_ready', true)
+            ->assertJsonPath('levels.N3.is_ready', true)
+            ->assertJsonPath('levels.N2.is_ready', true)
+            ->assertJsonPath('levels.N1.vocabularies', 60)
+            ->assertJsonPath('levels.N1.is_ready', true);
+
+        $this->getJson('/api/v1/content/dialogues?level=N1')
+            ->assertOk()
+            ->assertJsonCount(4, 'data');
+
+        $this->getJson('/api/v1/content/bundle?level=N2&include_kanas=0')
+            ->assertOk()
+            ->assertJsonPath('level', 'N2')
+            ->assertJsonCount(0, 'kanas')
+            ->assertJsonCount(60, 'vocabularies')
+            ->assertJsonCount(30, 'kanjis')
+            ->assertJsonCount(16, 'grammars')
+            ->assertJsonCount(4, 'dialogues');
 
         $this->getJson('/api/v1/content/kanas?type=hiragana&category=seion')
             ->assertOk()

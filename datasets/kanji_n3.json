@@ -1,0 +1,512 @@
+[
+  {
+    "id": "kanji_n3_1",
+    "character": "伝",
+    "han_viet": "TRUYỀN",
+    "meaning_vi": "Truyền đạt, lan truyền",
+    "on_yomi": ["デン", "テン"],
+    "kun_yomi": ["つた-える", "つた-わる"],
+    "stroke_count": 6,
+    "radical": "亻",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Người (亻) truyền lại lời nói như đám mây (云) bay đi xa.",
+    "examples": [
+      { "word": "伝える", "reading": "つたえる", "meaning_vi": "Truyền đạt" },
+      { "word": "手伝う", "reading": "てつだう", "meaning_vi": "Giúp đỡ" }
+    ]
+  },
+  {
+    "id": "kanji_n3_2",
+    "character": "達",
+    "han_viet": "ĐẠT",
+    "meaning_vi": "Đạt được, thành thạo",
+    "on_yomi": ["タツ"],
+    "kun_yomi": ["たち"],
+    "stroke_count": 12,
+    "radical": "辶",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Đi trên con đường (辶) chạm tới sự may mắn (幸): đạt mục tiêu.",
+    "examples": [
+      { "word": "達成", "reading": "たっせい", "meaning_vi": "Hoàn thành, đạt được" },
+      { "word": "友達", "reading": "ともだち", "meaning_vi": "Bạn bè" }
+    ]
+  },
+  {
+    "id": "kanji_n3_3",
+    "character": "決",
+    "han_viet": "QUYẾT",
+    "meaning_vi": "Quyết định",
+    "on_yomi": ["ケツ"],
+    "kun_yomi": ["き-める", "き-まる"],
+    "stroke_count": 7,
+    "radical": "氵",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Dòng nước (氵) phá vỡ rào chắn để chảy dứt khoát theo một hướng.",
+    "examples": [
+      { "word": "決める", "reading": "きめる", "meaning_vi": "Quyết định" },
+      { "word": "解決", "reading": "かいけつ", "meaning_vi": "Giải quyết" }
+    ]
+  },
+  {
+    "id": "kanji_n3_4",
+    "character": "定",
+    "han_viet": "ĐỊNH",
+    "meaning_vi": "Xác định, cố định",
+    "on_yomi": ["テイ", "ジョウ"],
+    "kun_yomi": ["さだ-める"],
+    "stroke_count": 8,
+    "radical": "宀",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Dưới mái nhà (宀) mọi thứ ngay ngắn, ổn định (正).",
+    "examples": [
+      { "word": "予定", "reading": "よてい", "meaning_vi": "Dự định" },
+      { "word": "決定", "reading": "けってい", "meaning_vi": "Quyết định chính thức" }
+    ]
+  },
+  {
+    "id": "kanji_n3_5",
+    "character": "選",
+    "han_viet": "TUYỂN",
+    "meaning_vi": "Lựa chọn, bầu chọn",
+    "on_yomi": ["セン"],
+    "kun_yomi": ["えら-ぶ"],
+    "stroke_count": 15,
+    "radical": "辶",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Trên con đường (辶) đưa ra lựa chọn chung (巽).",
+    "examples": [
+      { "word": "選ぶ", "reading": "えらぶ", "meaning_vi": "Lựa chọn" },
+      { "word": "選手", "reading": "せんしゅ", "meaning_vi": "Vận động viên" }
+    ]
+  },
+  {
+    "id": "kanji_n3_6",
+    "character": "払",
+    "han_viet": "PHẤT",
+    "meaning_vi": "Thanh toán, chi trả",
+    "on_yomi": ["フツ"],
+    "kun_yomi": ["はら-う"],
+    "stroke_count": 5,
+    "radical": "扌",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Dùng tay (扌) trao đi phần riêng (厶): trả tiền.",
+    "examples": [
+      { "word": "払う", "reading": "はらう", "meaning_vi": "Thanh toán" },
+      { "word": "支払い", "reading": "しはらい", "meaning_vi": "Việc chi trả" }
+    ]
+  },
+  {
+    "id": "kanji_n3_7",
+    "character": "戻",
+    "han_viet": "LỆ",
+    "meaning_vi": "Quay trở lại",
+    "on_yomi": ["レイ"],
+    "kun_yomi": ["もど-る", "もど-す"],
+    "stroke_count": 7,
+    "radical": "戸",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Quay lại cánh cửa (戸) nhà nơi chú chó (犬) đang chờ.",
+    "examples": [
+      { "word": "戻る", "reading": "もどる", "meaning_vi": "Quay lại" },
+      { "word": "戻す", "reading": "もどす", "meaning_vi": "Trả lại chỗ cũ" }
+    ]
+  },
+  {
+    "id": "kanji_n3_8",
+    "character": "続",
+    "han_viet": "TỤC",
+    "meaning_vi": "Tiếp tục, nối tiếp",
+    "on_yomi": ["ゾク"],
+    "kun_yomi": ["つづ-く", "つづ-ける"],
+    "stroke_count": 13,
+    "radical": "糸",
+    "jlpt_level": "N3",
+    "topic": "Hành động & Quyết định",
+    "mnemonic_vi": "Sợi chỉ (糸) nối dài liên tục không đứt.",
+    "examples": [
+      { "word": "続ける", "reading": "つづける", "meaning_vi": "Tiếp tục làm" },
+      { "word": "手続き", "reading": "てつづき", "meaning_vi": "Thủ tục" }
+    ]
+  },
+  {
+    "id": "kanji_n3_9",
+    "character": "組",
+    "han_viet": "TỔ",
+    "meaning_vi": "Tổ hợp, nhóm, ghép",
+    "on_yomi": ["ソ"],
+    "kun_yomi": ["く-む", "くみ"],
+    "stroke_count": 11,
+    "radical": "糸",
+    "jlpt_level": "N3",
+    "topic": "Xã hội & Tổ chức",
+    "mnemonic_vi": "Sợi chỉ (糸) xếp chồng lên nhau (且) tạo thành nhóm gắn kết.",
+    "examples": [
+      { "word": "番組", "reading": "ばんぐみ", "meaning_vi": "Chương trình truyền hình" },
+      { "word": "組織", "reading": "そしき", "meaning_vi": "Tổ chức" }
+    ]
+  },
+  {
+    "id": "kanji_n3_10",
+    "character": "関",
+    "han_viet": "QUAN",
+    "meaning_vi": "Liên quan, cửa ải",
+    "on_yomi": ["カン"],
+    "kun_yomi": ["せき", "かか-わる"],
+    "stroke_count": 14,
+    "radical": "門",
+    "jlpt_level": "N3",
+    "topic": "Xã hội & Tổ chức",
+    "mnemonic_vi": "Cánh cổng (門) có then cài nối liền hai bên: mối quan hệ.",
+    "examples": [
+      { "word": "関係", "reading": "かんけい", "meaning_vi": "Mối quan hệ" },
+      { "word": "関心", "reading": "かんしん", "meaning_vi": "Sự quan tâm" }
+    ]
+  },
+  {
+    "id": "kanji_n3_11",
+    "character": "係",
+    "han_viet": "HỆ",
+    "meaning_vi": "Phụ trách, liên hệ",
+    "on_yomi": ["ケイ"],
+    "kun_yomi": ["かか-る", "かかり"],
+    "stroke_count": 9,
+    "radical": "亻",
+    "jlpt_level": "N3",
+    "topic": "Xã hội & Tổ chức",
+    "mnemonic_vi": "Người (亻) nắm sợi dây liên kết (系) các bộ phận với nhau.",
+    "examples": [
+      { "word": "関係", "reading": "かんけい", "meaning_vi": "Quan hệ" },
+      { "word": "係員", "reading": "かかりいん", "meaning_vi": "Nhân viên phụ trách" }
+    ]
+  },
+  {
+    "id": "kanji_n3_12",
+    "character": "連",
+    "han_viet": "LIÊN",
+    "meaning_vi": "Liên kết, dẫn theo",
+    "on_yomi": ["レン"],
+    "kun_yomi": ["つ-れる", "つら-なる"],
+    "stroke_count": 10,
+    "radical": "辶",
+    "jlpt_level": "N3",
+    "topic": "Xã hội & Tổ chức",
+    "mnemonic_vi": "Đoàn xe (車) nối đuôi nhau trên đường (辶).",
+    "examples": [
+      { "word": "連絡", "reading": "れんらく", "meaning_vi": "Liên lạc" },
+      { "word": "連れて行く", "reading": "つれていく", "meaning_vi": "Dẫn đi" }
+    ]
+  },
+  {
+    "id": "kanji_n3_13",
+    "character": "参",
+    "han_viet": "THAM",
+    "meaning_vi": "Tham gia, tham khảo",
+    "on_yomi": ["サン"],
+    "kun_yomi": ["まい-る"],
+    "stroke_count": 8,
+    "radical": "厶",
+    "jlpt_level": "N3",
+    "topic": "Xã hội & Tổ chức",
+    "mnemonic_vi": "Nhiều người cùng quy tụ góp sức tham gia.",
+    "examples": [
+      { "word": "参加", "reading": "さんか", "meaning_vi": "Tham gia" },
+      { "word": "参考", "reading": "さんこう", "meaning_vi": "Tham khảo" }
+    ]
+  },
+  {
+    "id": "kanji_n3_14",
+    "character": "加",
+    "han_viet": "GIA",
+    "meaning_vi": "Thêm vào, gia nhập",
+    "on_yomi": ["カ"],
+    "kun_yomi": ["くわ-える", "くわ-わる"],
+    "stroke_count": 5,
+    "radical": "力",
+    "jlpt_level": "N3",
+    "topic": "Xã hội & Tổ chức",
+    "mnemonic_vi": "Vừa dùng sức lực (力) vừa dùng lời nói (口) để góp thêm phần.",
+    "examples": [
+      { "word": "参加", "reading": "さんか", "meaning_vi": "Tham gia" },
+      { "word": "増加", "reading": "ぞうか", "meaning_vi": "Gia tăng" }
+    ]
+  },
+  {
+    "id": "kanji_n3_15",
+    "character": "役",
+    "han_viet": "DỊCH",
+    "meaning_vi": "Vai trò, có ích",
+    "on_yomi": ["ヤク", "エキ"],
+    "kun_yomi": [],
+    "stroke_count": 7,
+    "radical": "彳",
+    "jlpt_level": "N3",
+    "topic": "Xã hội & Tổ chức",
+    "mnemonic_vi": "Bước ra ngoài (彳) cầm gậy (殳) đảm nhận nhiệm vụ công ích.",
+    "examples": [
+      { "word": "役に立つ", "reading": "やくにたつ", "meaning_vi": "Hữu ích" },
+      { "word": "市役所", "reading": "しやくしょ", "meaning_vi": "Tòa thị chính" }
+    ]
+  },
+  {
+    "id": "kanji_n3_16",
+    "character": "判",
+    "han_viet": "PHÁN",
+    "meaning_vi": "Phán đoán, phân biệt",
+    "on_yomi": ["ハン", "バン"],
+    "kun_yomi": [],
+    "stroke_count": 7,
+    "radical": "刂",
+    "jlpt_level": "N3",
+    "topic": "Tư duy & Đánh giá",
+    "mnemonic_vi": "Dùng dao (刂) chia đôi (半) rõ ràng đúng sai.",
+    "examples": [
+      { "word": "判断", "reading": "はんだん", "meaning_vi": "Phán đoán" },
+      { "word": "評判", "reading": "ひょうばん", "meaning_vi": "Danh tiếng, đánh giá" }
+    ]
+  },
+  {
+    "id": "kanji_n3_17",
+    "character": "断",
+    "han_viet": "ĐOẠN",
+    "meaning_vi": "Từ chối, quyết đoán",
+    "on_yomi": ["ダン"],
+    "kun_yomi": ["ことわ-る", "た-つ"],
+    "stroke_count": 11,
+    "radical": "斤",
+    "jlpt_level": "N3",
+    "topic": "Tư duy & Đánh giá",
+    "mnemonic_vi": "Dùng rìu (斤) chặt đứt dứt khoát.",
+    "examples": [
+      { "word": "断る", "reading": "ことわる", "meaning_vi": "Từ chối" },
+      { "word": "判断", "reading": "はんだん", "meaning_vi": "Phán đoán" }
+    ]
+  },
+  {
+    "id": "kanji_n3_18",
+    "character": "認",
+    "han_viet": "NHẬN",
+    "meaning_vi": "Công nhận, xác nhận",
+    "on_yomi": ["ニン"],
+    "kun_yomi": ["みと-める"],
+    "stroke_count": 14,
+    "radical": "言",
+    "jlpt_level": "N3",
+    "topic": "Tư duy & Đánh giá",
+    "mnemonic_vi": "Lời nói (言) kiên nhẫn (忍) xác nhận sự thật.",
+    "examples": [
+      { "word": "認める", "reading": "みとめる", "meaning_vi": "Thừa nhận" },
+      { "word": "確認", "reading": "かくにん", "meaning_vi": "Xác nhận" }
+    ]
+  },
+  {
+    "id": "kanji_n3_19",
+    "character": "感",
+    "han_viet": "CẢM",
+    "meaning_vi": "Cảm giác, cảm nhận",
+    "on_yomi": ["カン"],
+    "kun_yomi": [],
+    "stroke_count": 13,
+    "radical": "心",
+    "jlpt_level": "N3",
+    "topic": "Tư duy & Đánh giá",
+    "mnemonic_vi": "Mọi rung động đều chạm tới trái tim (心).",
+    "examples": [
+      { "word": "感じる", "reading": "かんじる", "meaning_vi": "Cảm thấy" },
+      { "word": "感動", "reading": "かんどう", "meaning_vi": "Cảm động" }
+    ]
+  },
+  {
+    "id": "kanji_n3_20",
+    "character": "想",
+    "han_viet": "TƯỞNG",
+    "meaning_vi": "Tưởng tượng, suy tưởng",
+    "on_yomi": ["ソウ", "ソ"],
+    "kun_yomi": [],
+    "stroke_count": 13,
+    "radical": "心",
+    "jlpt_level": "N3",
+    "topic": "Tư duy & Đánh giá",
+    "mnemonic_vi": "Quan sát (相) rồi khắc sâu trong tâm trí (心).",
+    "examples": [
+      { "word": "想像", "reading": "そうぞう", "meaning_vi": "Tưởng tượng" },
+      { "word": "感想", "reading": "かんそう", "meaning_vi": "Cảm tưởng" }
+    ]
+  },
+  {
+    "id": "kanji_n3_21",
+    "character": "比",
+    "han_viet": "TỈ",
+    "meaning_vi": "So sánh, tỉ lệ",
+    "on_yomi": ["ヒ"],
+    "kun_yomi": ["くら-べる"],
+    "stroke_count": 4,
+    "radical": "比",
+    "jlpt_level": "N3",
+    "topic": "Tư duy & Đánh giá",
+    "mnemonic_vi": "Hai người đứng cạnh nhau để so sánh cao thấp.",
+    "examples": [
+      { "word": "比べる", "reading": "くらべる", "meaning_vi": "So sánh" },
+      { "word": "比較的", "reading": "ひかくてき", "meaning_vi": "Tương đối" }
+    ]
+  },
+  {
+    "id": "kanji_n3_22",
+    "character": "差",
+    "han_viet": "SAI",
+    "meaning_vi": "Khác biệt, chênh lệch",
+    "on_yomi": ["サ"],
+    "kun_yomi": ["さ-す"],
+    "stroke_count": 10,
+    "radical": "工",
+    "jlpt_level": "N3",
+    "topic": "Tư duy & Đánh giá",
+    "mnemonic_vi": "Phần chênh lệch khi đo đạc trong công việc (工).",
+    "examples": [
+      { "word": "差", "reading": "さ", "meaning_vi": "Khoảng cách, chênh lệch" },
+      { "word": "時差", "reading": "じさ", "meaning_vi": "Lệch múi giờ" }
+    ]
+  },
+  {
+    "id": "kanji_n3_23",
+    "character": "過",
+    "han_viet": "QUÁ",
+    "meaning_vi": "Vượt quá, trải qua",
+    "on_yomi": ["カ"],
+    "kun_yomi": ["す-ぎる", "す-ごす"],
+    "stroke_count": 12,
+    "radical": "辶",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Con đường (辶) đi qua ranh giới rồi lố sang bên kia.",
+    "examples": [
+      { "word": "過ぎる", "reading": "すぎる", "meaning_vi": "Quá mức, trôi qua" },
+      { "word": "過去", "reading": "かこ", "meaning_vi": "Quá khứ" }
+    ]
+  },
+  {
+    "id": "kanji_n3_24",
+    "character": "期",
+    "han_viet": "KỲ",
+    "meaning_vi": "Thời kỳ, kỳ hạn",
+    "on_yomi": ["キ", "ゴ"],
+    "kun_yomi": [],
+    "stroke_count": 12,
+    "radical": "月",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Mặt trăng (月) quay hết một chu kỳ nhất định.",
+    "examples": [
+      { "word": "期間", "reading": "きかん", "meaning_vi": "Khoảng thời gian" },
+      { "word": "期待", "reading": "きたい", "meaning_vi": "Kỳ vọng" }
+    ]
+  },
+  {
+    "id": "kanji_n3_25",
+    "character": "末",
+    "han_viet": "MẠT",
+    "meaning_vi": "Cuối, ngọn",
+    "on_yomi": ["マツ", "バツ"],
+    "kun_yomi": ["すえ"],
+    "stroke_count": 5,
+    "radical": "木",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Nét ngang trên cùng của cây (木) dài hơn, chỉ phần ngọn/cuối.",
+    "examples": [
+      { "word": "週末", "reading": "しゅうまつ", "meaning_vi": "Cuối tuần" },
+      { "word": "月末", "reading": "げつまつ", "meaning_vi": "Cuối tháng" }
+    ]
+  },
+  {
+    "id": "kanji_n3_26",
+    "character": "景",
+    "han_viet": "CẢNH",
+    "meaning_vi": "Phong cảnh, tình hình",
+    "on_yomi": ["ケイ"],
+    "kun_yomi": [],
+    "stroke_count": 12,
+    "radical": "日",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Ánh mặt trời (日) chiếu rọi khắp kinh đô (京): khung cảnh rực rỡ.",
+    "examples": [
+      { "word": "景色", "reading": "けしき", "meaning_vi": "Phong cảnh" },
+      { "word": "風景", "reading": "ふうけい", "meaning_vi": "Cảnh sắc" }
+    ]
+  },
+  {
+    "id": "kanji_n3_27",
+    "character": "晴",
+    "han_viet": "TÌNH",
+    "meaning_vi": "Trời quang đãng, nắng",
+    "on_yomi": ["セイ"],
+    "kun_yomi": ["は-れる", "は-らす"],
+    "stroke_count": 12,
+    "radical": "日",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Mặt trời (日) tỏa sáng trên nền trời xanh (青).",
+    "examples": [
+      { "word": "晴れる", "reading": "はれる", "meaning_vi": "Trời hửng nắng" },
+      { "word": "素晴らしい", "reading": "すばらしい", "meaning_vi": "Tuyệt vời" }
+    ]
+  },
+  {
+    "id": "kanji_n3_28",
+    "character": "曇",
+    "han_viet": "ĐÀM",
+    "meaning_vi": "Trời nhiều mây, u ám",
+    "on_yomi": ["ドン"],
+    "kun_yomi": ["くも-る"],
+    "stroke_count": 16,
+    "radical": "日",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Mây (雲) che khuất mặt trời (日): bầu trời âm u.",
+    "examples": [
+      { "word": "曇り", "reading": "くもり", "meaning_vi": "Trời nhiều mây" },
+      { "word": "曇る", "reading": "くもる", "meaning_vi": "Trở nên u ám" }
+    ]
+  },
+  {
+    "id": "kanji_n3_29",
+    "character": "温",
+    "han_viet": "ÔN",
+    "meaning_vi": "Ấm áp, nhiệt độ",
+    "on_yomi": ["オン"],
+    "kun_yomi": ["あたた-かい", "あたた-める"],
+    "stroke_count": 12,
+    "radical": "氵",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Nước ấm (氵) đặt trong chậu (皿) dưới ánh nắng (日).",
+    "examples": [
+      { "word": "温度", "reading": "おんど", "meaning_vi": "Nhiệt độ" },
+      { "word": "温暖化", "reading": "おんだんか", "meaning_vi": "Nóng lên toàn cầu" }
+    ]
+  },
+  {
+    "id": "kanji_n3_30",
+    "character": "変",
+    "han_viet": "BIẾN",
+    "meaning_vi": "Biến đổi, lạ thường",
+    "on_yomi": ["ヘン"],
+    "kun_yomi": ["か-わる", "か-える"],
+    "stroke_count": 9,
+    "radical": "夂",
+    "jlpt_level": "N3",
+    "topic": "Tự nhiên & Thời gian",
+    "mnemonic_vi": "Trạng thái trước sau khác nhau hoàn toàn.",
+    "examples": [
+      { "word": "変化", "reading": "へんか", "meaning_vi": "Sự thay đổi" },
+      { "word": "大変", "reading": "たいへん", "meaning_vi": "Vất vả, nghiêm trọng" }
+    ]
+  }
+]

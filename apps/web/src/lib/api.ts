@@ -1,6 +1,7 @@
 import type {
   AuthUser,
   DailyStatRecord,
+  DialogueItem,
   GrammarItem,
   KanaItem,
   KanjiItem,
@@ -169,7 +170,11 @@ export const apiClient = {
     });
   },
 
-  updateProfile(baseUrl: string, token: string, payload: { daily_goal?: number }) {
+  updateProfile(
+    baseUrl: string,
+    token: string,
+    payload: { daily_goal?: number; preferred_level?: string }
+  ) {
     return requestJson<{ user: AuthUser }>(baseUrl, '/api/v1/auth/me', {
       method: 'PATCH',
       token,
@@ -177,14 +182,36 @@ export const apiClient = {
     });
   },
 
-  fetchContentBundle(baseUrl: string) {
+  fetchContentSummary(baseUrl: string) {
     return requestJson<{
       version: string;
+      counts: Record<string, number>;
+      levels: Record<
+        string,
+        {
+          level: string;
+          pack_version: string;
+          vocabularies: number;
+          kanjis: number;
+          grammars: number;
+          dialogues: number;
+          is_ready: boolean;
+        }
+      >;
+    }>(baseUrl, '/api/v1/content/summary');
+  },
+
+  fetchContentBundle(baseUrl: string, level?: string) {
+    const query = level ? `?level=${encodeURIComponent(level)}` : '';
+    return requestJson<{
+      version: string;
+      level?: string;
       kanas: KanaItem[];
       kanjis: KanjiItem[];
       vocabularies: VocabItem[];
       grammars: GrammarItem[];
-    }>(baseUrl, '/api/v1/content/bundle');
+      dialogues?: DialogueItem[];
+    }>(baseUrl, `/api/v1/content/bundle${query}`);
   },
 
   syncSrs(

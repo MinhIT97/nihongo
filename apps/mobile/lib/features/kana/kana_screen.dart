@@ -167,16 +167,20 @@ class _KanaScreenState extends ConsumerState<KanaScreen> {
 
   Widget _buildCategoryChip(String value, String label) {
     final selected = _selectedCategory == value;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return ChoiceChip(
       label: Text(
         label,
         style: TextStyle(
-          color: selected ? Colors.white : null,
+          color: selected
+              ? Colors.white
+              : (isDark ? Colors.white : AppTheme.primaryIndigo),
           fontWeight: FontWeight.w700,
         ),
       ),
       showCheckmark: false,
       selected: selected,
+      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
       selectedColor: AppTheme.primaryIndigo,
       onSelected: (_) => setState(() => _selectedCategory = value),
     );

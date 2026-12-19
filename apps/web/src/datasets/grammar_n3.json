@@ -1,0 +1,386 @@
+[
+  {
+    "id": "gram_n3_1",
+    "lesson_number": 1,
+    "topic": "Truyền đạt & Tin tức",
+    "pattern": "〜によると / 〜によれば",
+    "title_vi": "Theo như ~ (dẫn nguồn thông tin)",
+    "formation": "Danh từ + によると / によれば",
+    "explanation_vi": "Dùng để dẫn nguồn tin từ báo chí, thời sự, dự báo thời tiết hoặc lời người khác. Cuối câu thường đi kèm 〜そうだ / 〜とのことだ.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "天気予報によると、明日は晴れるそうです。",
+        "furigana": "てんきよほうによると、あしたははれるそうです。",
+        "vi": "Theo dự báo thời tiết, nghe nói ngày mai trời sẽ nắng.",
+        "chunks": ["天気予報によると、", "明日は", "晴れるそうです。"]
+      },
+      {
+        "ja": "ニュースによれば、電車が再開したらしい。",
+        "furigana": "ニュースによれば、でんしゃがさいかいしたらしい。",
+        "vi": "Theo tin tức, có vẻ tàu điện đã hoạt động trở lại.",
+        "chunks": ["ニュースによれば、", "電車が", "再開したらしい。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_2",
+    "lesson_number": 1,
+    "topic": "Truyền đạt & Tin tức",
+    "pattern": "〜わけだ / 〜わけではない",
+    "title_vi": "Chẳng trách mà ~ / Không hẳn là ~",
+    "formation": "Thể thông thường (Tính từ な + な / Danh từ + な) + わけだ・わけではない",
+    "explanation_vi": "わけだ rút ra kết luận hiển nhiên từ sự thật trước đó; わけではない dùng để phủ định một phần nhằm tránh hiểu lầm.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "毎日練習したから、上手なわけですね。",
+        "furigana": "まいにちれんしゅうしたから、じょうずなわけですね。",
+        "vi": "Luyện tập mỗi ngày nên thảo nào giỏi thế.",
+        "chunks": ["毎日練習したから、", "上手な", "わけですね。"]
+      },
+      {
+        "ja": "甘いものが嫌いなわけではありません。",
+        "furigana": "あまいものがきらいなわけではありません。",
+        "vi": "Không hẳn là tôi ghét đồ ngọt đâu.",
+        "chunks": ["甘いものが", "嫌いな", "わけではありません。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_3",
+    "lesson_number": 1,
+    "topic": "Truyền đạt & Tin tức",
+    "pattern": "〜ことにしている / 〜ことになっている",
+    "title_vi": "Tự đặt ra quy tắc / Được quy định là",
+    "formation": "Động từ thể từ điển / ない + ことにしている・ことになっている",
+    "explanation_vi": "ことにしている là thói quen do cá nhân chủ động duy trì; ことになっている diễn tả lịch trình hoặc quy định chung.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "健康のために、毎朝走ることにしています。",
+        "furigana": "けんこうのために、まいあさはしることにしています。",
+        "vi": "Vì sức khỏe nên tôi duy trì thói quen chạy bộ mỗi sáng.",
+        "chunks": ["健康のために、", "毎朝", "走ることにしています。"]
+      },
+      {
+        "ja": "会議は来週の月曜日に行うことになっています。",
+        "furigana": "かいぎはらいしゅうのげつようびにおこなうことになっています。",
+        "vi": "Cuộc họp được lên lịch tổ chức vào thứ Hai tuần sau.",
+        "chunks": ["会議は", "来週の月曜日に", "行うことになっています。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_4",
+    "lesson_number": 1,
+    "topic": "Truyền đạt & Tin tức",
+    "pattern": "〜はずだ / 〜はずがない",
+    "title_vi": "Chắc chắn là ~ / Không thể nào có chuyện ~",
+    "formation": "Thể thông thường (N + の / な-adj + な) + はずだ",
+    "explanation_vi": "Đưa ra suy đoán dựa trên căn cứ, logic hoặc lịch trình chắc chắn.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "荷物はもう届いているはずです。",
+        "furigana": "にもつはもうとどいているはずです。",
+        "vi": "Chắc hẳn hành lý đã đến nơi rồi.",
+        "chunks": ["荷物は", "もう", "届いているはずです。"]
+      },
+      {
+        "ja": "あんなに優しい人が嘘をつくはずがない。",
+        "furigana": "あんなにやさしいひとがうそをつくはずがない。",
+        "vi": "Người tốt bụng như thế không thể nào nói dối được.",
+        "chunks": ["あんなに優しい人が", "嘘をつく", "はずがない。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_5",
+    "lesson_number": 2,
+    "topic": "Công việc & Văn phòng",
+    "pattern": "〜ために / 〜ように",
+    "title_vi": "Để (mục đích chủ động vs trạng thái mong muốn)",
+    "formation": "V(từ điển) / Nの + ために | V(khả năng/ない/trạng thái) + ように",
+    "explanation_vi": "ために dùng với hành động có chủ đích cùng chủ ngữ; ように dùng khi phía trước là động từ khả năng, phủ định hoặc mục tiêu ngoài tầm kiểm soát trực tiếp.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "日本へ行くために、お金を貯めています。",
+        "furigana": "にほんへいくために、おかねをためています。",
+        "vi": "Tôi đang tiết kiệm tiền để đi Nhật.",
+        "chunks": ["日本へ行くために、", "お金を", "貯めています。"]
+      },
+      {
+        "ja": "後ろの人にも聞こえるように、大きく話します。",
+        "furigana": "うしろのひとにもきこえるように、おおきくはなします。",
+        "vi": "Tôi nói to để người phía sau cũng nghe được.",
+        "chunks": ["後ろの人にも", "聞こえるように、", "大きく話します。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_6",
+    "lesson_number": 2,
+    "topic": "Công việc & Văn phòng",
+    "pattern": "〜おかげで / 〜せいで",
+    "title_vi": "Nhờ có ~ (tích cực) / Tại vì ~ (tiêu cực)",
+    "formation": "Thể thông thường (Nの / な-adjな) + おかげで・せいで",
+    "explanation_vi": "Cùng chỉ nguyên nhân, nhưng おかげで mang sắc thái biết ơn kết quả tốt còn せいで mang ý trách móc kết quả xấu.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "先生のおかげで、N3に合格できました。",
+        "furigana": "せんせいのおかげで、N3にごうかくできました。",
+        "vi": "Nhờ có thầy giáo mà tôi đã đỗ N3.",
+        "chunks": ["先生のおかげで、", "N3に", "合格できました。"]
+      },
+      {
+        "ja": "寝不足のせいで、仕事に集中できません。",
+        "furigana": "ねぶそくのせいで、しごとにしゅうちゅうできません。",
+        "vi": "Tại thiếu ngủ nên tôi không tập trung làm việc được.",
+        "chunks": ["寝不足のせいで、", "仕事に", "集中できません。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_7",
+    "lesson_number": 2,
+    "topic": "Công việc & Văn phòng",
+    "pattern": "〜ておく",
+    "title_vi": "Làm sẵn trước để chuẩn bị",
+    "formation": "Động từ thể て + おく (khẩu ngữ: とく)",
+    "explanation_vi": "Thực hiện trước một hành động để tiện lợi về sau hoặc giữ nguyên trạng thái đã chuẩn bị.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "会議の前に資料を印刷しておきます。",
+        "furigana": "かいぎのまえにしりょうをいんさつしておきます。",
+        "vi": "Tôi sẽ in sẵn tài liệu trước cuộc họp.",
+        "chunks": ["会議の前に", "資料を", "印刷しておきます。"]
+      },
+      {
+        "ja": "ホテルは早めに予約しておいた方がいいです。",
+        "furigana": "ホテルははやめによやくしておいたほうがいいです。",
+        "vi": "Tốt hơn hết là nên đặt sẵn khách sạn sớm.",
+        "chunks": ["ホテルは", "早めに", "予約しておいた方がいいです。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_8",
+    "lesson_number": 2,
+    "topic": "Công việc & Văn phòng",
+    "pattern": "〜ばかり",
+    "title_vi": "Chỉ toàn ~ / Vừa mới ~ xong",
+    "formation": "Danh từ + ばかり | Động từ thể た + ばかり",
+    "explanation_vi": "Đi với danh từ/thể て chỉ sự lặp lại quá mức; đi với thể た nhấn mạnh hành động vừa xảy ra theo cảm nhận người nói.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "日本へ来たばかりなので、道がよく分かりません。",
+        "furigana": "にほんへきたばかりなので、みちがよくわかりません。",
+        "vi": "Vì mới sang Nhật nên tôi chưa rành đường lắm.",
+        "chunks": ["日本へ来たばかりなので、", "道が", "よく分かりません。"]
+      },
+      {
+        "ja": "スマホばかり見ないで、少し休みましょう。",
+        "furigana": "スマホばかりみないで、すこしやすみましょう。",
+        "vi": "Đừng chỉ nhìn mỗi điện thoại, nghỉ chút đi nhé.",
+        "chunks": ["スマホばかり見ないで、", "少し", "休みましょう。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_9",
+    "lesson_number": 3,
+    "topic": "Cảm xúc & Quan hệ",
+    "pattern": "〜のに",
+    "title_vi": "Mặc dù ~ thế mà lại ~ (tiếc nuối/trái ngược)",
+    "formation": "Thể thông thường (N/な-adj + な) + のに",
+    "explanation_vi": "Diễn tả kết quả trái với kỳ vọng kèm cảm giác ngạc nhiên, tiếc nuối hoặc phàn nàn.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "せっかく準備したのに、雨で中止になりました。",
+        "furigana": "せっかくじゅんびしたのに、あめでちゅうしになりました。",
+        "vi": "Cất công chuẩn bị thế mà lại bị hủy vì mưa.",
+        "chunks": ["せっかく準備したのに、", "雨で", "中止になりました。"]
+      },
+      {
+        "ja": "忙しいのに、手伝ってくれてありがとう。",
+        "furigana": "いそがしいのに、てつだってくれてありがとう。",
+        "vi": "Cảm ơn bạn dù bận mà vẫn giúp đỡ mình.",
+        "chunks": ["忙しいのに、", "手伝ってくれて", "ありがとう。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_10",
+    "lesson_number": 3,
+    "topic": "Cảm xúc & Quan hệ",
+    "pattern": "〜てほしい / 〜てもらいたい",
+    "title_vi": "Mong muốn ai đó làm gì cho mình",
+    "formation": "Động từ thể て + ほしい / ないで + ほしい",
+    "explanation_vi": "Bày tỏ mong muốn người khác làm (hoặc đừng làm) một hành động nào đó.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "困ったときは遠慮なく相談してほしいです。",
+        "furigana": "こまったときはえんりょなくそうだんしてほしいです。",
+        "vi": "Khi gặp khó khăn mong bạn đừng ngại trao đổi với mình.",
+        "chunks": ["困ったときは", "遠慮なく", "相談してほしいです。"]
+      },
+      {
+        "ja": "無理をして体調を崩さないでほしい。",
+        "furigana": "むりをしてたいちょうをくずさないでほしい。",
+        "vi": "Tôi mong bạn đừng cố quá sức kẻo ốm.",
+        "chunks": ["無理をして", "体調を", "崩さないでほしい。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_11",
+    "lesson_number": 3,
+    "topic": "Cảm xúc & Quan hệ",
+    "pattern": "〜みたいだ / 〜らしい",
+    "title_vi": "Trông giống như ~ / Nghe đâu có vẻ ~",
+    "formation": "Danh từ / Thể thông thường + みたいだ・らしい",
+    "explanation_vi": "みたいだ là phỏng đoán qua quan sát hoặc ví von; らしい nhấn mạnh thông tin nghe được hoặc đặc trưng điển hình.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "外はだいぶ涼しくなったみたいですね。",
+        "furigana": "そとはだいぶすずしくなったみたいですね。",
+        "vi": "Bên ngoài có vẻ mát mẻ hẳn lên rồi nhỉ.",
+        "chunks": ["外は", "だいぶ", "涼しくなったみたいですね。"]
+      },
+      {
+        "ja": "田中さんは来月大阪へ転勤するらしいよ。",
+        "furigana": "たなかさんはらいげつおおさかへてんきんするらしいよ。",
+        "vi": "Nghe đâu anh Tanaka tháng sau sẽ chuyển công tác vào Osaka đấy.",
+        "chunks": ["田中さんは", "来月大阪へ", "転勤するらしいよ。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_12",
+    "lesson_number": 3,
+    "topic": "Cảm xúc & Quan hệ",
+    "pattern": "〜さえ〜ば",
+    "title_vi": "Chỉ cần ~ là đủ",
+    "formation": "Danh từ + さえ + (V / Adj) thể ば",
+    "explanation_vi": "Nêu ra một điều kiện tối thiểu duy nhất để kết quả phía sau xảy ra.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "健康さえあれば、何でも挑戦できます。",
+        "furigana": "けんこうさえあれば、なんでもちょうせんできます。",
+        "vi": "Chỉ cần có sức khỏe là có thể thử thách bất cứ điều gì.",
+        "chunks": ["健康さえあれば、", "何でも", "挑戦できます。"]
+      },
+      {
+        "ja": "漢字を覚えさえすれば、読むのが楽になる。",
+        "furigana": "かんじをおぼえさえすれば、よむのがらくになる。",
+        "vi": "Chỉ cần nhớ Kanji thôi là việc đọc sẽ nhẹ nhàng hẳn.",
+        "chunks": ["漢字を覚えさえすれば、", "読むのが", "楽になる。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_13",
+    "lesson_number": 4,
+    "topic": "Đời sống & Xã hội",
+    "pattern": "〜に対して",
+    "title_vi": "Đối với ~ / Ngược lại với ~",
+    "formation": "Danh từ + に対して / に対する + N",
+    "explanation_vi": "Chỉ đối tượng hướng hành động/thái độ tới, hoặc nêu hai vế tương phản nhau.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "お客様に対して丁寧な言葉を使います。",
+        "furigana": "おきゃくさまにたいしてていねいなことばをつかいます。",
+        "vi": "Chúng tôi dùng lời lẽ lịch sự đối với khách hàng.",
+        "chunks": ["お客様に対して", "丁寧な言葉を", "使います。"]
+      },
+      {
+        "ja": "兄が活発なのに対して、弟は静かだ。",
+        "furigana": "あにがかっぱつなのにたいして、おとうとはしずかだ。",
+        "vi": "Trái với anh trai năng động, cậu em lại rất trầm tính.",
+        "chunks": ["兄が活発なのに対して、", "弟は", "静かだ。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_14",
+    "lesson_number": 4,
+    "topic": "Đời sống & Xã hội",
+    "pattern": "〜について / 〜に関して",
+    "title_vi": "Về việc ~ / Liên quan đến ~",
+    "formation": "Danh từ + について / に関して",
+    "explanation_vi": "Dùng khi nói, viết hoặc tìm hiểu về một chủ đề cụ thể; に関して trang trọng và bao quát hơn.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "日本の文化についてもっと知りたいです。",
+        "furigana": "にほんのぶんかについてもっとしりたいです。",
+        "vi": "Tôi muốn tìm hiểu thêm về văn hóa Nhật Bản.",
+        "chunks": ["日本の文化について", "もっと", "知りたいです。"]
+      },
+      {
+        "ja": "新サービスに関する質問をまとめました。",
+        "furigana": "しんサービスにかんするしつもんをまとめました。",
+        "vi": "Tôi đã tổng hợp các câu hỏi liên quan đến dịch vụ mới.",
+        "chunks": ["新サービスに関する質問を", "まとめました。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_15",
+    "lesson_number": 4,
+    "topic": "Đời sống & Xã hội",
+    "pattern": "〜うちに",
+    "title_vi": "Trong lúc ~ (chưa thay đổi)",
+    "formation": "V(đang diễn ra / chưa) / Adj / Nの + うちに",
+    "explanation_vi": "Nhấn mạnh hãy tranh thủ làm gì trong khi điều kiện còn thuận lợi trước khi nó thay đổi.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "熱いうちにラーメンを食べてください。",
+        "furigana": "あついうちにラーメンをたべてください。",
+        "vi": "Hãy ăn ramen trong lúc còn nóng nhé.",
+        "chunks": ["熱いうちに", "ラーメンを", "食べてください。"]
+      },
+      {
+        "ja": "忘れないうちにメモしておきます。",
+        "furigana": "わすれないうちにメモしておきます。",
+        "vi": "Tôi sẽ ghi chú sẵn trong lúc chưa quên.",
+        "chunks": ["忘れないうちに", "メモして", "おきます。"]
+      }
+    ]
+  },
+  {
+    "id": "gram_n3_16",
+    "lesson_number": 4,
+    "topic": "Đời sống & Xã hội",
+    "pattern": "〜だけでなく〜も",
+    "title_vi": "Không chỉ ~ mà còn ~",
+    "formation": "Thể thông thường (N + だ bỏ だ) + だけでなく〜も",
+    "explanation_vi": "Bổ sung thêm ý thứ hai bên cạnh ý thứ nhất để nhấn mạnh mức độ phong phú.",
+    "jlpt_level": "N3",
+    "examples": [
+      {
+        "ja": "東京は便利なだけでなく、公園も多いです。",
+        "furigana": "とうきょうはべんりなだけでなく、こうえんもおおいです。",
+        "vi": "Tokyo không chỉ tiện lợi mà còn có nhiều công viên.",
+        "chunks": ["東京は便利なだけでなく、", "公園も", "多いです。"]
+      },
+      {
+        "ja": "彼女は英語だけでなく日本語も話せます。",
+        "furigana": "かのじょはえいごだけでなくにほんごもはなせます。",
+        "vi": "Cô ấy không chỉ nói được tiếng Anh mà cả tiếng Nhật.",
+        "chunks": ["彼女は英語だけでなく", "日本語も", "話せます。"]
+      }
+    ]
+  }
+]

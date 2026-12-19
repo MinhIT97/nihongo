@@ -1,8 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nihongo_flow/core/srs/fsrs_scheduler.dart';
+import 'package:nihongo_flow/core/theme/app_theme.dart';
 import 'package:nihongo_flow/data/local/app_database.dart';
 import 'package:nihongo_flow/data/models/dialogue_item.dart';
 import 'package:nihongo_flow/data/models/grammar_item.dart';
+import 'package:nihongo_flow/features/grammar/conjugation_trainer_screen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -223,13 +226,41 @@ void main() {
       expect(topicOne.unlocked, isTrue);
     });
 
-    test('loads all 12 Mini Kaiwa dialogues from bundled assets and splits grammar chunks', () async {
+    test('filters content cleanly by JLPT level and reports level counts', () async {
+      final n5Vocab = await db.getVocabularies(jlptLevel: 'N5');
+      final n4Vocab = await db.getVocabularies(jlptLevel: 'N4');
+      final n4Kanjis = await db.getKanjis(jlptLevel: 'N4');
+      final n4Grammars = await db.getGrammars(jlptLevel: 'N4');
+      final n4Summary = await db.getDashboardSummary(jlptLevel: 'N4');
+      final counts = await db.getLevelContentCounts();
+
+      expect(n5Vocab.length, 1);
+      expect(n4Vocab, isEmpty);
+      expect(n4Kanjis, isEmpty);
+      expect(n4Grammars, isEmpty);
+      expect(n4Summary.totalVocab, 0);
+      expect(n4Summary.totalKanji, 0);
+      expect(n4Summary.totalGrammar, 0);
+      expect(counts['N5']?.vocab, 1);
+      expect(counts['N5']?.kanji, 2);
+      expect(counts['N5']?.grammar, 2);
+      expect(counts['N4'], (vocab: 0, kanji: 0, grammar: 0));
+    });
+
+    test('loads all 28 Mini Kaiwa dialogues (N5-N1), conjugation entries, and splits grammar chunks', () async {
       TestWidgetsFlutterBinding.ensureInitialized();
       final dialogues = await DialogueItem.loadFromAssets();
-      expect(dialogues.length, 12);
+      expect(dialogues.length, 28);
+      expect(dialogues.where((d) => d.jlptLevel == 'N5').length, 12);
+      expect(dialogues.where((d) => d.jlptLevel == 'N4').length, 4);
+      expect(dialogues.where((d) => d.jlptLevel == 'N3').length, 4);
+      expect(dialogues.where((d) => d.jlptLevel == 'N2').length, 4);
+      expect(dialogues.where((d) => d.jlptLevel == 'N1').length, 4);
       for (final d in dialogues) {
         expect(d.lines.length, greaterThanOrEqualTo(4));
       }
+
+      expect(kConjugationEntries.length, greaterThanOrEqualTo(9));
 
       const example = GrammarExample(
         ja: '私はミンです。',
@@ -238,6 +269,65 @@ void main() {
         chunks: ['私は', 'ミン', 'です。'],
       );
       expect(example.resolvedChunks(), ['私は', 'ミン', 'です。']);
+    });
+
+    test('seeds full bundled N5 to N1 assets into AppDatabase without errors', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final bundledDb = AppDatabase(
+        factory: databaseFactoryFfi,
+        customPath: inMemoryDatabasePath,
+      );
+      await bundledDb.ensureSeededFromAssets();
+      final counts = await bundledDb.getLevelContentCounts();
+      final n1Dialogues = await bundledDb.getDialogues(jlptLevel: 'N1');
+      final linkedVocab = await bundledDb.getVocabulariesForKanji('日');
+
+      expect(counts['N5']?.vocab, 199);
+      expect(counts['N5']?.kanji, 109);
+      expect(counts['N5']?.grammar, 35);
+      for (final lvl in ['N4', 'N3', 'N2', 'N1']) {
+        expect(counts[lvl]?.vocab, 60);
+        expect(counts[lvl]?.kanji, 30);
+        expect(counts[lvl]?.grammar, 16);
+      }
+      expect(n1Dialogues.length, 4);
+      expect(linkedVocab, isNotEmpty);
+
+      await bundledDb.close();
+    });
+
+    testWidgets('ChoiceChip renders high-contrast text and fill in AppTheme.light', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Scaffold(
+            body: Row(
+              children: [
+                ChoiceChip(
+                  label: const Text('Unselected'),
+                  selected: false,
+                  onSelected: (_) {},
+                ),
+                ChoiceChip(
+                  label: const Text('Selected'),
+                  selected: true,
+                  onSelected: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final unselectedRichText = tester.widget<RichText>(
+        find.descendant(of: find.text('Unselected'), matching: find.byType(RichText)),
+      );
+      final selectedRichText = tester.widget<RichText>(
+        find.descendant(of: find.text('Selected'), matching: find.byType(RichText)),
+      );
+
+      expect(unselectedRichText.text.style?.color, AppTheme.primaryIndigo);
+      expect(selectedRichText.text.style?.color, Colors.white);
     });
   });
 }

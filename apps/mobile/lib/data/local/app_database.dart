@@ -7,6 +7,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/gamification/gamification_engine.dart';
 import '../../core/srs/fsrs_scheduler.dart';
+import '../models/dialogue_item.dart';
 import '../models/grammar_item.dart';
 import '../models/kana_item.dart';
 import '../models/kanji_item.dart';
@@ -71,7 +72,7 @@ class AppDatabase {
     _db = await openFn(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 3,
+        version: 4,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       ),
@@ -201,6 +202,20 @@ class AppDatabase {
         is_dirty INTEGER NOT NULL DEFAULT 1
       )
     ''');
+
+    await db.execute('''
+      CREATE TABLE dialogues (
+        id TEXT PRIMARY KEY,
+        lesson_number INTEGER NOT NULL,
+        topic TEXT NOT NULL,
+        title_vi TEXT NOT NULL,
+        context_vi TEXT NOT NULL,
+        jlpt_level TEXT NOT NULL,
+        key_pattern TEXT NOT NULL,
+        lines TEXT NOT NULL,
+        sort_order INTEGER NOT NULL
+      )
+    ''');
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -217,6 +232,38 @@ class AppDatabase {
       await db.execute('ALTER TABLE kanjis ADD COLUMN topic TEXT');
       await db.execute('ALTER TABLE grammars ADD COLUMN topic TEXT');
     }
+    if (oldVersion < 4) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS dialogues (
+          id TEXT PRIMARY KEY,
+          lesson_number INTEGER NOT NULL,
+          topic TEXT NOT NULL,
+          title_vi TEXT NOT NULL,
+          context_vi TEXT NOT NULL,
+          jlpt_level TEXT NOT NULL,
+          key_pattern TEXT NOT NULL,
+          lines TEXT NOT NULL,
+          sort_order INTEGER NOT NULL
+        )
+      ''');
+    }
+  }
+
+  Future<List<dynamic>> _loadBundledLevelJson(
+    AssetBundle loader,
+    String prefix,
+  ) async {
+    const suffixes = ['n5', 'n4', 'n3', 'n2', 'n1'];
+    final merged = <dynamic>[];
+    for (final suffix in suffixes) {
+      try {
+        final raw = await loader.loadString('assets/datasets/${prefix}_$suffix.json');
+        merged.addAll(jsonDecode(raw) as List<dynamic>);
+      } catch (_) {
+        // Optional level pack asset not bundled.
+      }
+    }
+    return merged;
   }
 
   Future<void> ensureSeededFromAssets([AssetBundle? bundle]) async {
@@ -225,20 +272,16 @@ class AppDatabase {
     final kanas = jsonDecode(
       await loader.loadString('assets/datasets/kana.json'),
     ) as List<dynamic>;
-    final kanjis = jsonDecode(
-      await loader.loadString('assets/datasets/kanji_n5.json'),
-    ) as List<dynamic>;
-    final vocabs = jsonDecode(
-      await loader.loadString('assets/datasets/vocab_n5.json'),
-    ) as List<dynamic>;
-    final grammars = jsonDecode(
-      await loader.loadString('assets/datasets/grammar_n5.json'),
-    ) as List<dynamic>;
+    final kanjis = await _loadBundledLevelJson(loader, 'kanji');
+    final vocabs = await _loadBundledLevelJson(loader, 'vocab');
+    final grammars = await _loadBundledLevelJson(loader, 'grammar');
+    final dialogues = await _loadBundledLevelJson(loader, 'dialogues');
 
     final kanaCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanas')) ?? 0;
     final kanjiCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanjis')) ?? 0;
     final vocabCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM vocabularies')) ?? 0;
     final grammarCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM grammars')) ?? 0;
+    final dialogueCount = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM dialogues')) ?? 0;
 
     final kanjiNullTopic = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM kanjis WHERE topic IS NULL')) ?? 0;
     final grammarNullTopic = Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM grammars WHERE topic IS NULL')) ?? 0;
@@ -250,6 +293,7 @@ class AppDatabase {
         kanjiCount >= kanjis.length &&
         vocabCount >= vocabs.length &&
         grammarCount >= grammars.length &&
+        dialogueCount >= dialogues.length &&
         kanjiNullTopic == 0 &&
         grammarNullTopic == 0 &&
         hasGrammarChunks) {
@@ -261,6 +305,7 @@ class AppDatabase {
       kanjis: kanjis.cast<Map<String, dynamic>>(),
       vocabularies: vocabs.cast<Map<String, dynamic>>(),
       grammars: grammars.cast<Map<String, dynamic>>(),
+      dialogues: dialogues.cast<Map<String, dynamic>>(),
     );
   }
 
@@ -269,6 +314,7 @@ class AppDatabase {
     required List<Map<String, dynamic>> kanjis,
     required List<Map<String, dynamic>> vocabularies,
     required List<Map<String, dynamic>> grammars,
+    List<Map<String, dynamic>>? dialogues,
   }) async {
     final db = await database;
     await db.transaction((txn) async {
@@ -346,6 +392,22 @@ class AppDatabase {
         }, conflictAlgorithm: ConflictAlgorithm.replace);
       }
 
+      final dialogueRows = dialogues ?? const <Map<String, dynamic>>[];
+      for (var i = 0; i < dialogueRows.length; i++) {
+        final item = dialogueRows[i];
+        batch.insert('dialogues', {
+          'id': item['id'],
+          'lesson_number': item['lesson_number'] ?? 1,
+          'topic': item['topic'] ?? '',
+          'title_vi': item['title_vi'] ?? '',
+          'context_vi': item['context_vi'] ?? '',
+          'jlpt_level': item['jlpt_level'] ?? 'N5',
+          'key_pattern': item['key_pattern'] ?? '',
+          'lines': jsonEncode(item['lines'] ?? const []),
+          'sort_order': item['sort_order'] ?? (i + 1),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+
       await batch.commit(noResult: true);
     });
   }
@@ -373,11 +435,19 @@ class AppDatabase {
     return rows.map(KanaItem.fromMap).toList();
   }
 
-  Future<List<KanjiItem>> getKanjis({String? search, String? topic}) async {
+  Future<List<KanjiItem>> getKanjis({
+    String? search,
+    String? topic,
+    String? jlptLevel,
+  }) async {
     final db = await database;
     final whereParts = <String>[];
     final args = <Object?>[];
 
+    if (jlptLevel != null && jlptLevel.isNotEmpty) {
+      whereParts.add('jlpt_level = ?');
+      args.add(jlptLevel);
+    }
     if (topic != null && topic.isNotEmpty) {
       whereParts.add('topic = ?');
       args.add(topic);
@@ -401,11 +471,16 @@ class AppDatabase {
     int? lessonNumber,
     String? topic,
     String? search,
+    String? jlptLevel,
   }) async {
     final db = await database;
     final whereParts = <String>[];
     final args = <Object?>[];
 
+    if (jlptLevel != null && jlptLevel.isNotEmpty) {
+      whereParts.add('jlpt_level = ?');
+      args.add(jlptLevel);
+    }
     if (lessonNumber != null) {
       whereParts.add('lesson_number = ?');
       args.add(lessonNumber);
@@ -431,10 +506,18 @@ class AppDatabase {
     return rows.map(VocabItem.fromMap).toList();
   }
 
-  Future<List<GrammarItem>> getGrammars({int? lessonNumber, String? topic}) async {
+  Future<List<GrammarItem>> getGrammars({
+    int? lessonNumber,
+    String? topic,
+    String? jlptLevel,
+  }) async {
     final db = await database;
     final whereParts = <String>[];
     final args = <Object?>[];
+    if (jlptLevel != null && jlptLevel.isNotEmpty) {
+      whereParts.add('jlpt_level = ?');
+      args.add(jlptLevel);
+    }
     if (lessonNumber != null) {
       whereParts.add('lesson_number = ?');
       args.add(lessonNumber);
@@ -452,13 +535,54 @@ class AppDatabase {
     return rows.map(GrammarItem.fromMap).toList();
   }
 
-  Future<List<TopicProgressSummary>> getTopicSummaries(String itemType) async {
+  Future<List<DialogueItem>> getDialogues({String? jlptLevel}) async {
+    final db = await database;
+    final whereParts = <String>[];
+    final args = <Object?>[];
+    if (jlptLevel != null && jlptLevel.isNotEmpty) {
+      whereParts.add('jlpt_level = ?');
+      args.add(jlptLevel);
+    }
+    final rows = await db.query(
+      'dialogues',
+      where: whereParts.isEmpty ? null : whereParts.join(' AND '),
+      whereArgs: args.isEmpty ? null : args,
+      orderBy: 'sort_order ASC',
+    );
+    if (rows.isNotEmpty) {
+      return rows.map(DialogueItem.fromMap).toList();
+    }
+    final bundled = await DialogueItem.loadFromAssets();
+    if (jlptLevel == null || jlptLevel.isEmpty) return bundled;
+    return bundled.where((d) => d.jlptLevel == jlptLevel).toList();
+  }
+
+  Future<List<VocabItem>> getVocabulariesForKanji(
+    String character, {
+    int limit = 8,
+  }) async {
+    final db = await database;
+    final q = '%$character%';
+    final rows = await db.query(
+      'vocabularies',
+      where: 'word LIKE ? OR kanji_refs LIKE ?',
+      whereArgs: [q, q],
+      orderBy: 'sort_order ASC',
+      limit: limit,
+    );
+    return rows.map(VocabItem.fromMap).toList();
+  }
+
+  Future<List<TopicProgressSummary>> getTopicSummaries(
+    String itemType, {
+    String? jlptLevel,
+  }) async {
     final now = DateTime.now().toUtc();
     final cardMap = await getSrsCardMap(itemType);
     final grouped = <String, _MutableTopicSummary>{};
 
     if (itemType == 'vocab') {
-      final items = await getVocabularies();
+      final items = await getVocabularies(jlptLevel: jlptLevel);
       for (final item in items) {
         final g = grouped.putIfAbsent(
           item.topic,
@@ -478,7 +602,7 @@ class AppDatabase {
         }
       }
     } else {
-      final items = await getKanjis();
+      final items = await getKanjis(jlptLevel: jlptLevel);
       for (final item in items) {
         final t = item.topic ?? 'Khác';
         final g = grouped.putIfAbsent(
@@ -520,6 +644,7 @@ class AppDatabase {
     int newLimit = 10,
     int? lessonNumber,
     String? topic,
+    String? jlptLevel,
     bool dueOnly = false,
   }) async {
     final now = DateTime.now().toUtc();
@@ -529,7 +654,11 @@ class AppDatabase {
     final newQueue = <StudyQueueItem>[];
 
     if (itemType == 'vocab') {
-      final items = await getVocabularies(lessonNumber: lessonNumber, topic: topic);
+      final items = await getVocabularies(
+        lessonNumber: lessonNumber,
+        topic: topic,
+        jlptLevel: jlptLevel,
+      );
       for (final item in items) {
         final existing = cardMap[item.id];
         if (existing == null) {
@@ -555,7 +684,7 @@ class AppDatabase {
         }
       }
     } else if (itemType == 'kanji') {
-      final items = await getKanjis(topic: topic);
+      final items = await getKanjis(topic: topic, jlptLevel: jlptLevel);
       for (final item in items) {
         final existing = cardMap[item.id];
         if (existing == null) {
@@ -585,22 +714,30 @@ class AppDatabase {
     return [...dueQueue, ...newQueue];
   }
 
-  Future<List<StudyQueueItem>> getWeakStudyQueue({int limit = 15}) async {
+  Future<List<StudyQueueItem>> getWeakStudyQueue({
+    int limit = 15,
+    String? jlptLevel,
+  }) async {
     final db = await database;
     final weakRows = await db.query(
       'srs_cards',
       where:
           "item_type IN ('vocab', 'kanji') AND (lapses > 0 OR state = 'relearning' OR (reps > 0 AND difficulty >= 6.5))",
       orderBy: 'lapses DESC, difficulty DESC',
-      limit: limit,
+      limit: limit * 2,
     );
     if (weakRows.isEmpty) return const [];
 
-    final vocabs = {for (final v in await getVocabularies()) v.id: v};
-    final kanjis = {for (final k in await getKanjis()) k.id: k};
+    final vocabs = {
+      for (final v in await getVocabularies(jlptLevel: jlptLevel)) v.id: v,
+    };
+    final kanjis = {
+      for (final k in await getKanjis(jlptLevel: jlptLevel)) k.id: k,
+    };
     final queue = <StudyQueueItem>[];
 
     for (final row in weakRows) {
+      if (queue.length >= limit) break;
       final card = SrsCardRecord.fromDb(row);
       if (card.itemType == 'vocab') {
         final v = vocabs[card.itemId];
@@ -816,62 +953,78 @@ class AppDatabase {
     return nextState;
   }
 
-  Future<StudyDashboardSummary> getDashboardSummary() async {
+  Future<Map<String, ({int vocab, int kanji, int grammar})>>
+      getLevelContentCounts() async {
+    final db = await database;
+    final counts = <String, ({int vocab, int kanji, int grammar})>{};
+
+    Future<Map<String, int>> groupTable(String table) async {
+      final rows = await db.rawQuery(
+        'SELECT jlpt_level, COUNT(*) as cnt FROM $table GROUP BY jlpt_level',
+      );
+      return {
+        for (final r in rows)
+          (r['jlpt_level'] as String? ?? 'N5'): (r['cnt'] as num?)?.toInt() ?? 0,
+      };
+    }
+
+    final voc = await groupTable('vocabularies');
+    final kan = await groupTable('kanjis');
+    final gra = await groupTable('grammars');
+    final levels = {...voc.keys, ...kan.keys, ...gra.keys, 'N5', 'N4', 'N3', 'N2', 'N1'};
+    for (final lvl in levels) {
+      counts[lvl] = (
+        vocab: voc[lvl] ?? 0,
+        kanji: kan[lvl] ?? 0,
+        grammar: gra[lvl] ?? 0,
+      );
+    }
+    return counts;
+  }
+
+  Future<StudyDashboardSummary> getDashboardSummary({String? jlptLevel}) async {
     final db = await database;
     final nowIso = DateTime.now().toUtc().toIso8601String();
     final today = _formatDate(DateTime.now());
 
-    final totalVocab =
-        Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM vocabularies'),
-        ) ??
-        0;
-    final totalKanji =
-        Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM kanjis'),
-        ) ??
-        0;
+    final levelVocabs = await getVocabularies(jlptLevel: jlptLevel);
+    final levelKanjis = await getKanjis(jlptLevel: jlptLevel);
+    final levelGrammars = await getGrammars(jlptLevel: jlptLevel);
+    final totalVocab = levelVocabs.length;
+    final totalKanji = levelKanjis.length;
     final totalKana =
         Sqflite.firstIntValue(
           await db.rawQuery('SELECT COUNT(*) FROM kanas'),
         ) ??
         0;
-    final totalGrammar =
-        Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM grammars'),
-        ) ??
-        0;
+    final totalGrammar = levelGrammars.length;
 
-    final startedVocab =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            "SELECT COUNT(*) FROM srs_cards WHERE item_type = 'vocab'",
-          ),
-        ) ??
-        0;
-    final dueVocabCount =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            "SELECT COUNT(*) FROM srs_cards WHERE item_type = 'vocab' AND (due_at IS NULL OR due_at <= ?)",
-            [nowIso],
-          ),
-        ) ??
-        0;
-    final dueKanjiCount =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            "SELECT COUNT(*) FROM srs_cards WHERE item_type = 'kanji' AND (due_at IS NULL OR due_at <= ?)",
-            [nowIso],
-          ),
-        ) ??
-        0;
-    final weakCount =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            "SELECT COUNT(*) FROM srs_cards WHERE item_type IN ('vocab', 'kanji') AND (lapses > 0 OR state = 'relearning' OR (reps > 0 AND difficulty >= 6.5))",
-          ),
-        ) ??
-        0;
+    final vocabIds = {for (final v in levelVocabs) v.id};
+    final kanjiIds = {for (final k in levelKanjis) k.id};
+    final nowDt = DateTime.now().toUtc();
+
+    final vocabCards = (await getSrsCardMap('vocab')).values
+        .where((c) => jlptLevel == null || vocabIds.contains(c.itemId))
+        .toList();
+    final kanjiCards = (await getSrsCardMap('kanji')).values
+        .where((c) => jlptLevel == null || kanjiIds.contains(c.itemId))
+        .toList();
+
+    final startedVocab = vocabCards.length;
+    final dueVocabCount = vocabCards
+        .where((c) => c.dueAt == null || !c.dueAt!.isAfter(nowDt))
+        .length;
+    final dueKanjiCount = kanjiCards
+        .where((c) => c.dueAt == null || !c.dueAt!.isAfter(nowDt))
+        .length;
+    final weakCount = [...vocabCards, ...kanjiCards]
+        .where(
+          (c) =>
+              c.lapses > 0 ||
+              c.state == 'relearning' ||
+              (c.reps > 0 && c.difficulty >= 6.5),
+        )
+        .length;
     final masteredCount =
         Sqflite.firstIntValue(
           await db.rawQuery(
@@ -879,6 +1032,7 @@ class AppDatabase {
           ),
         ) ??
         0;
+    final _ = nowIso;
 
     final statRows = await db.query(
       'daily_stats',

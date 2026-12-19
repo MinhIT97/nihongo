@@ -1,0 +1,62 @@
+[
+  {
+    "id": "dlg_n2_1",
+    "lesson_number": 1,
+    "topic": "Kinh doanh & Đàm phán",
+    "title_vi": "Đề xuất điều chỉnh kế hoạch dựa trên dữ liệu",
+    "context_vi": "Trưởng nhóm trình bày lý do thay đổi tiến độ dựa vào kết quả khảo sát khách hàng.",
+    "jlpt_level": "N2",
+    "key_pattern": "〜に基づいて / 〜ざるを得ない",
+    "lines": [
+      { "speaker": "Minh", "ja": "先月の調査データに基づいて、新機能の優先順位を見直しました。", "furigana": "せんげつのちょうさデータにもとづいて、しんきのうのゆうせんじゅんいをみなおしました。", "vi": "Dựa trên dữ liệu khảo sát tháng trước, tôi đã rà soát lại thứ tự ưu tiên của tính năng mới." },
+      { "speaker": "Trưởng phòng", "ja": "なるほど。納期に影響は出ませんか。", "furigana": "なるほど。のうきにえいきょうはでませんか。", "vi": "Ra vậy. Liệu có ảnh hưởng đến hạn bàn giao không?" },
+      { "speaker": "Minh", "ja": "品質を守るため、一部は来月に延期せざるを得ない状況です。", "furigana": "ひんしつをまもるため、いちぶはらいげつにえんきせざるをえないじょうきょうです。", "vi": "Để đảm bảo chất lượng, một phần đành phải lùi sang tháng sau." },
+      { "speaker": "Trưởng phòng", "ja": "分かりました。顧客のニーズに応じて丁寧に説明しておきましょう。", "furigana": "わかりました。こきゃくのニーズにおうじてていねいにせつめいしておきましょう。", "vi": "Tôi hiểu rồi. Hãy giải thích cẩn thận tùy theo nhu cầu của khách hàng." }
+    ]
+  },
+  {
+    "id": "dlg_n2_2",
+    "lesson_number": 2,
+    "topic": "Truyền thông & Kinh tế",
+    "title_vi": "Phân tích xu hướng thị trường cùng đồng nghiệp",
+    "context_vi": "Bàn luận về sự phổ biến của làm việc từ xa và thanh toán không tiền mặt.",
+    "jlpt_level": "N2",
+    "key_pattern": "〜つつある / 〜一方で",
+    "lines": [
+      { "speaker": "Sato", "ja": "最近は在宅勤務が業界全体に定着しつつありますね。", "furigana": "さいきんはざいたくきんむがぎょうかいぜんたいにていちゃくしつつありますね。", "vi": "Dạo này làm việc từ xa đang dần ổn định trong toàn ngành nhỉ." },
+      { "speaker": "Lan", "ja": "ええ。通勤時間が減る一方で、チーム内の連携が課題になっています。", "furigana": "ええ。つうきんじかんがへるいっぽうで、チームないのれんけいがかだいになっています。", "vi": "Vâng. Thời gian đi lại giảm nhưng mặt khác sự phối hợp trong nhóm lại trở thành thách thức." },
+      { "speaker": "Sato", "ja": "業務効率を保つために、定例ミーティングを増やすべきでしょうか。", "furigana": "ぎょうむこうりつをたもつために、ていれいミーティングをふやすべきでしょうか。", "vi": "Để duy trì hiệu suất, có nên tăng họp định kỳ không?" },
+      { "speaker": "Lan", "ja": "そうですね。チャットに加えて週二回の短い共有会が効果的だと思います。", "furigana": "そうですね。チャットにくわえてしゅうにかいのみじかいきょうゆうかいがこうかてきだとおもいます。", "vi": "Đúng vậy. Ngoài chat, tôi nghĩ họp chia sẻ ngắn 2 lần/tuần sẽ rất hiệu quả." }
+    ]
+  },
+  {
+    "id": "dlg_n2_3",
+    "lesson_number": 3,
+    "topic": "Phân tích & Lập luận",
+    "title_vi": "Trao đổi về trách nhiệm và quy chuẩn bảo mật",
+    "context_vi": "Kiểm tra điều khoản hợp đồng và trách nhiệm xử lý thông tin trước khi ký kết.",
+    "jlpt_level": "N2",
+    "key_pattern": "〜ものの / 〜わけにはいかない",
+    "lines": [
+      { "speaker": "Ken", "ja": "契約書案は確認したものの、データ保護の条項が少し曖昧です。", "furigana": "けいやくしょあんはかくにんしたものの、データほごのじょうこうがすこしあいまいです。", "vi": "Tuy đã xem dự thảo hợp đồng nhưng điều khoản bảo vệ dữ liệu vẫn hơi mơ hồ." },
+      { "speaker": "Minh", "ja": "ご指摘ありがとうございます。リスクがあるまま進めるわけにはいきませんね。", "furigana": "ごしてきありがとうございます。リスクがあるまますすめるわけにはいきませんね。", "vi": "Cảm ơn anh đã góp ý. Không thể để nguyên rủi ro mà triển khai được." },
+      { "speaker": "Ken", "ja": "私が調べた限り、責任範囲を明記すれば先方も納得するはずです。", "furigana": "わたしがしらべたかぎり、せきにんはんいをめいきすればせんぽうもなっとくするはずです。", "vi": "Theo phạm vi tôi tìm hiểu, chỉ cần ghi rõ trách nhiệm thì phía bên kia chắc sẽ đồng ý." },
+      { "speaker": "Minh", "ja": "承知しました。本日中に修正版を提出いたします。", "furigana": "しょうちしました。ほんじつちゅうにしゅうせいばんをていしゅついたします。", "vi": "Tôi đã rõ. Trong ngày hôm nay tôi sẽ gửi bản chỉnh sửa." }
+    ]
+  },
+  {
+    "id": "dlg_n2_4",
+    "lesson_number": 4,
+    "topic": "Xã hội & Văn hóa",
+    "title_vi": "Trình bày bước ngoặt cải thiện quy trình làm việc",
+    "context_vi": "Nhân viên chia sẻ kinh nghiệm tối ưu năng suất nhóm trong buổi tổng kết quý.",
+    "jlpt_level": "N2",
+    "key_pattern": "〜をきっかけに / 〜に違いない",
+    "lines": [
+      { "speaker": "Mai", "ja": "前回の障害対応をきっかけに、手順書の全面改善に取り組みました。", "furigana": "ぜんかいのしょうがいたいおうをきっかけに、てじゅんしょのぜんめんかいぜんにとりくみました。", "vi": "Lấy sự cố lần trước làm bước ngoặt, chúng tôi đã cải thiện toàn diện tài liệu quy trình." },
+      { "speaker": "Trưởng phòng", "ja": "その結果、対応時間が三割ほど短縮されましたね。", "furigana": "そのけっか、たいおうじかんがさんわりほどたんしゅくされましたね。", "vi": "Kết quả là thời gian xử lý đã rút ngắn khoảng 30% nhỉ." },
+      { "speaker": "Mai", "ja": "はい。まだ改善の余地はありますが、大きな一歩だと感じます。", "furigana": "はい。まだかいぜんのよちはありますが、おおきないっぽだとかんじます。", "vi": "Vâng. Tuy vẫn còn chỗ có thể tối ưu thêm nhưng tôi thấy đây là bước tiến lớn." },
+      { "speaker": "Trưởng phòng", "ja": "素晴らしい成果です。他部署にも広めれば良い効果を生むに違いありません。", "furigana": "すばらしいせいかです。たぶしょにもひろめればよいこうかをうむにちがいありません。", "vi": "Thành quả rất tuyệt. Nếu nhân rộng sang phòng ban khác chắc chắn sẽ mang lại hiệu quả tốt." }
+    ]
+  }
+]

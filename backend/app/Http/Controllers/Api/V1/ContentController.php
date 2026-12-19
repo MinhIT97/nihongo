@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Dialogue;
 use App\Models\Grammar;
 use App\Models\Kana;
 use App\Models\Kanji;
@@ -12,16 +13,66 @@ use Illuminate\Http\Request;
 
 class ContentController extends Controller
 {
+    public const DATASET_VERSION = '2026.12.19-n5-n1';
+
+    private const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'];
+
+    private function normalizeLevel(?string $raw): ?string
+    {
+        if ($raw === null || trim($raw) === '') {
+            return null;
+        }
+        $upper = strtoupper(trim($raw));
+
+        return in_array($upper, self::LEVELS, true) ? $upper : null;
+    }
+
     public function summary(): JsonResponse
     {
+        $vocabByLevel = Vocabulary::query()
+            ->selectRaw('jlpt_level, COUNT(*) as total')
+            ->groupBy('jlpt_level')
+            ->pluck('total', 'jlpt_level');
+        $kanjiByLevel = Kanji::query()
+            ->selectRaw('jlpt_level, COUNT(*) as total')
+            ->groupBy('jlpt_level')
+            ->pluck('total', 'jlpt_level');
+        $grammarByLevel = Grammar::query()
+            ->selectRaw('jlpt_level, COUNT(*) as total')
+            ->groupBy('jlpt_level')
+            ->pluck('total', 'jlpt_level');
+        $dialogueByLevel = Dialogue::query()
+            ->selectRaw('jlpt_level, COUNT(*) as total')
+            ->groupBy('jlpt_level')
+            ->pluck('total', 'jlpt_level');
+
+        $levels = [];
+        foreach (self::LEVELS as $lvl) {
+            $v = (int) ($vocabByLevel[$lvl] ?? 0);
+            $k = (int) ($kanjiByLevel[$lvl] ?? 0);
+            $g = (int) ($grammarByLevel[$lvl] ?? 0);
+            $d = (int) ($dialogueByLevel[$lvl] ?? 0);
+            $levels[$lvl] = [
+                'level' => $lvl,
+                'pack_version' => self::DATASET_VERSION,
+                'vocabularies' => $v,
+                'kanjis' => $k,
+                'grammars' => $g,
+                'dialogues' => $d,
+                'is_ready' => ($v + $k + $g + $d) > 0,
+            ];
+        }
+
         return response()->json([
-            'version' => '2026.12.18-n5-full',
+            'version' => self::DATASET_VERSION,
             'counts' => [
                 'kanas' => Kana::count(),
                 'kanjis' => Kanji::count(),
                 'vocabularies' => Vocabulary::count(),
                 'grammars' => Grammar::count(),
+                'dialogues' => Dialogue::count(),
             ],
+            'levels' => $levels,
         ]);
     }
 
@@ -43,8 +94,8 @@ class ContentController extends Controller
     {
         $query = Kanji::query()->orderBy('sort_order');
 
-        if ($request->filled('level')) {
-            $query->where('jlpt_level', $request->string('level')->toString());
+        if ($level = $this->normalizeLevel($request->input('level'))) {
+            $query->where('jlpt_level', $level);
         }
         if ($request->filled('topic')) {
             $query->where('topic', $request->string('topic')->toString());
@@ -65,11 +116,8 @@ class ContentController extends Controller
     {
         $query = Vocabulary::query()->orderBy('sort_order');
 
-        if ($request->filled('level')) {
-            $query->where('jlpt_level', $request->string('level')->toString());
-        }
-        if ($request->filled('topic')) {
-            $query->where('topic', $request->string('topic')->toString());
+        if ($level = $this->normalizeLevel($request->input('level'))) {
+            $query->where('jlpt_level', $level);
         }
         if ($request->filled('lesson')) {
             $query->where('lesson_number', $request->integer('lesson'));
@@ -94,11 +142,8 @@ class ContentController extends Controller
     {
         $query = Grammar::query()->orderBy('sort_order');
 
-        if ($request->filled('level')) {
-            $query->where('jlpt_level', $request->string('level')->toString());
-        }
-        if ($request->filled('topic')) {
-            $query->where('topic', $request->string('topic')->toString());
+        if ($level = $this->normalizeLevel($request->input('level'))) {
+            $query->where('jlpt_level', $level);
         }
         if ($request->filled('lesson')) {
             $query->where('lesson_number', $request->integer('lesson'));
@@ -110,14 +155,48 @@ class ContentController extends Controller
         return response()->json(['data' => $query->get()]);
     }
 
-    public function bundle(): JsonResponse
+    public function dialogues(Request $request): JsonResponse
     {
+        $query = Dialogue::query()->orderBy('sort_order');
+
+        if ($level = $this->normalizeLevel($request->input('level'))) {
+            $query->where('jlpt_level', $level);
+        }
+        if ($request->filled('lesson')) {
+            $query->where('lesson_number', $request->integer('lesson'));
+        }
+        if ($request->filled('topic')) {
+            $query->where('topic', $request->string('topic')->toString());
+        }
+
+        return response()->json(['data' => $query->get()]);
+    }
+
+    public function bundle(Request $request): JsonResponse
+    {
+        $level = $this->normalizeLevel($request->input('level'));
+        $includeKanas = $request->boolean('include_kanas', true);
+
+        $kanjis = Kanji::query()->orderBy('sort_order');
+        $vocabularies = Vocabulary::query()->orderBy('sort_order');
+        $grammars = Grammar::query()->orderBy('sort_order');
+        $dialogues = Dialogue::query()->orderBy('sort_order');
+
+        if ($level !== null) {
+            $kanjis->where('jlpt_level', $level);
+            $vocabularies->where('jlpt_level', $level);
+            $grammars->where('jlpt_level', $level);
+            $dialogues->where('jlpt_level', $level);
+        }
+
         return response()->json([
-            'version' => '2026.12.18-n5-full',
-            'kanas' => Kana::query()->orderBy('sort_order')->get(),
-            'kanjis' => Kanji::query()->orderBy('sort_order')->get(),
-            'vocabularies' => Vocabulary::query()->orderBy('sort_order')->get(),
-            'grammars' => Grammar::query()->orderBy('sort_order')->get(),
+            'version' => self::DATASET_VERSION,
+            'level' => $level ?? 'ALL',
+            'kanas' => $includeKanas ? Kana::query()->orderBy('sort_order')->get() : [],
+            'kanjis' => $kanjis->get(),
+            'vocabularies' => $vocabularies->get(),
+            'grammars' => $grammars->get(),
+            'dialogues' => $dialogues->get(),
         ]);
     }
 }

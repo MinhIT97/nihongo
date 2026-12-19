@@ -6,6 +6,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/api_config.dart';
+import '../../core/constants/jlpt_levels.dart';
 import '../../core/gamification/gamification_engine.dart';
 import '../../core/services/tts_service.dart';
 import '../../core/srs/fsrs_scheduler.dart';
@@ -40,10 +41,10 @@ final dashboardSummaryProvider = FutureProvider<StudyDashboardSummary>((
   ref,
 ) async {
   await ref.watch(appInitProvider.future);
+  final settings = ref.watch(appSettingsProvider);
   final localSummary = await ref
       .read(appDatabaseProvider)
-      .getDashboardSummary();
-  final settings = ref.watch(appSettingsProvider);
+      .getDashboardSummary(jlptLevel: settings.preferredLevel);
   if (!settings.isLoggedIn) return localSummary;
 
   try {
@@ -103,14 +104,33 @@ final gamificationProvider = FutureProvider<GamificationSnapshot>((ref) async {
       );
 });
 
+final levelCountsProvider =
+    FutureProvider<Map<String, ({int vocab, int kanji, int grammar})>>((
+      ref,
+    ) async {
+      await ref.watch(appInitProvider.future);
+      return ref.read(appDatabaseProvider).getLevelContentCounts();
+    });
+
+const List<String> kDefaultPinnedItems = [
+  'topic:vocab:Chào hỏi & Giao tiếp',
+  'topic:kanji:Số đếm & Tiền tệ',
+  'mode:kaiwa',
+  'mode:builder',
+  'mode:listening',
+  'mode:jlpt',
+];
+
 class AppSettingsState {
   const AppSettingsState({
     required this.apiBaseUrl,
     required this.dailyGoal,
+    this.preferredLevel = 'N5',
     required this.showFurigana,
     required this.showRomaji,
     required this.darkMode,
     this.bonusXp = 0,
+    this.pinnedItems = kDefaultPinnedItems,
     this.token,
     this.user,
     this.lastSyncedAt,
@@ -119,10 +139,12 @@ class AppSettingsState {
 
   final String apiBaseUrl;
   final int dailyGoal;
+  final String preferredLevel;
   final bool showFurigana;
   final bool showRomaji;
   final bool darkMode;
   final int bonusXp;
+  final List<String> pinnedItems;
   final String? token;
   final AuthUser? user;
   final String? lastSyncedAt;
@@ -133,10 +155,12 @@ class AppSettingsState {
   AppSettingsState copyWith({
     String? apiBaseUrl,
     int? dailyGoal,
+    String? preferredLevel,
     bool? showFurigana,
     bool? showRomaji,
     bool? darkMode,
     int? bonusXp,
+    List<String>? pinnedItems,
     String? token,
     AuthUser? user,
     String? lastSyncedAt,
@@ -146,10 +170,12 @@ class AppSettingsState {
     return AppSettingsState(
       apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
       dailyGoal: dailyGoal ?? this.dailyGoal,
+      preferredLevel: preferredLevel ?? this.preferredLevel,
       showFurigana: showFurigana ?? this.showFurigana,
       showRomaji: showRomaji ?? this.showRomaji,
       darkMode: darkMode ?? this.darkMode,
       bonusXp: bonusXp ?? this.bonusXp,
+      pinnedItems: pinnedItems ?? this.pinnedItems,
       token: clearAuth ? null : (token ?? this.token),
       user: clearAuth ? null : (user ?? this.user),
       lastSyncedAt: clearAuth ? null : (lastSyncedAt ?? this.lastSyncedAt),
@@ -162,10 +188,12 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
   static const _secureStorage = FlutterSecureStorage();
   static const _kBaseUrl = 'api_base_url';
   static const _kDailyGoal = 'daily_goal';
+  static const _kPreferredLevel = 'preferred_level';
   static const _kFurigana = 'show_furigana';
   static const _kRomaji = 'show_romaji';
   static const _kDarkMode = 'dark_mode';
   static const _kBonusXp = 'bonus_xp';
+  static const _kPinnedItems = 'pinned_items';
   static const _kToken = 'auth_token';
   static const _kUser = 'auth_user';
   static const _kLastSync = 'last_synced_at';
@@ -211,10 +239,12 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     state = AppSettingsState(
       apiBaseUrl: prefs.getString(_kBaseUrl) ?? ApiConfig.defaultBaseUrl,
       dailyGoal: prefs.getInt(_kDailyGoal) ?? 20,
+      preferredLevel: normalizeJlptLevel(prefs.getString(_kPreferredLevel)),
       showFurigana: prefs.getBool(_kFurigana) ?? true,
       showRomaji: prefs.getBool(_kRomaji) ?? true,
       darkMode: prefs.getBool(_kDarkMode) ?? false,
       bonusXp: prefs.getInt(_kBonusXp) ?? 0,
+      pinnedItems: prefs.getStringList(_kPinnedItems) ?? kDefaultPinnedItems,
       token: token,
       user: savedUser,
       lastSyncedAt: prefs.getString(_kLastSync),
@@ -264,6 +294,25 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     }
   }
 
+  Future<void> setPreferredLevel(String level) async {
+    final normalized = normalizeJlptLevel(level);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kPreferredLevel, normalized);
+    state = state.copyWith(preferredLevel: normalized);
+    if (state.isLoggedIn) {
+      try {
+        final updated = await ref
+            .read(apiClientProvider)
+            .updateProfile(
+              baseUrl: state.apiBaseUrl,
+              token: state.token!,
+              preferredLevel: normalized,
+            );
+        await _persistAuth(state.token!, updated);
+      } catch (_) {}
+    }
+  }
+
   Future<void> toggleFurigana(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kFurigana, value);
@@ -282,6 +331,18 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     final next = state.bonusXp + delta;
     await prefs.setInt(_kBonusXp, next);
     state = state.copyWith(bonusXp: next);
+  }
+
+  Future<void> togglePin(String pinId) async {
+    final current = [...state.pinnedItems];
+    if (current.contains(pinId)) {
+      current.remove(pinId);
+    } else {
+      current.add(pinId);
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kPinnedItems, current);
+    state = state.copyWith(pinnedItems: current);
   }
 
   Future<void> toggleDarkMode(bool value) async {
@@ -483,20 +544,27 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
     return 'Đã đồng bộ ${accepted['cards'] ?? 0} thẻ, ${accepted['review_logs'] ?? 0} lượt ôn.';
   }
 
-  Future<String> refreshContentFromServer() async {
+  Future<String> refreshContentFromServer({String? level}) async {
     final api = ref.read(apiClientProvider);
     final db = ref.read(appDatabaseProvider);
-    final bundle = await api.fetchContentBundle(state.apiBaseUrl);
+    final bundle = await api.fetchContentBundle(state.apiBaseUrl, level: level);
     await db.seedFromLists(
-      kanas: (bundle['kanas'] as List<dynamic>).cast<Map<String, dynamic>>(),
-      kanjis: (bundle['kanjis'] as List<dynamic>).cast<Map<String, dynamic>>(),
-      vocabularies: (bundle['vocabularies'] as List<dynamic>)
+      kanas: (bundle['kanas'] as List<dynamic>? ?? const [])
           .cast<Map<String, dynamic>>(),
-      grammars: (bundle['grammars'] as List<dynamic>)
+      kanjis: (bundle['kanjis'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>(),
+      vocabularies: (bundle['vocabularies'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>(),
+      grammars: (bundle['grammars'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>(),
+      dialogues: (bundle['dialogues'] as List<dynamic>? ?? const [])
           .cast<Map<String, dynamic>>(),
     );
     ref.invalidate(dashboardSummaryProvider);
-    return 'Đã cập nhật dữ liệu bài học mới nhất.';
+    ref.invalidate(levelCountsProvider);
+    return level != null
+        ? 'Đã cập nhật gói JLPT $level mới nhất.'
+        : 'Đã cập nhật dữ liệu bài học mới nhất.';
   }
 
   Future<void> _persistAuth(String token, AuthUser user) async {
@@ -514,8 +582,15 @@ class AppSettingsNotifier extends Notifier<AppSettingsState> {
         'preferred_level': user.preferredLevel,
       }),
     );
+    final normalizedLevel = normalizeJlptLevel(user.preferredLevel);
     await prefs.setInt(_kDailyGoal, user.dailyGoal);
-    state = state.copyWith(token: token, user: user, dailyGoal: user.dailyGoal);
+    await prefs.setString(_kPreferredLevel, normalizedLevel);
+    state = state.copyWith(
+      token: token,
+      user: user,
+      dailyGoal: user.dailyGoal,
+      preferredLevel: normalizedLevel,
+    );
   }
 }
 

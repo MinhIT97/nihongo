@@ -1,0 +1,142 @@
+[
+  {
+    "id": "dlg_n4_1",
+    "lesson_number": 1,
+    "topic": "Khả năng & Dự định",
+    "title_vi": "Phỏng vấn công việc làm thêm",
+    "context_vi": "Minh trao đổi với quản lý cửa hàng về khả năng tiếng Nhật và lịch làm thêm.",
+    "jlpt_level": "N4",
+    "key_pattern": "Thể khả năng & 〜ようと思う",
+    "lines": [
+      {
+        "speaker": "Quản lý",
+        "ja": "ミンさんは日本語で接客ができますか。",
+        "furigana": "ミンさんはにほんごでせっきゃくができますか。",
+        "vi": "Minh có thể tiếp khách bằng tiếng Nhật không?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "はい、簡単な会話なら話せます。",
+        "furigana": "はい、かんたんなかいわならはなせます。",
+        "vi": "Vâng, nếu là hội thoại đơn giản thì tôi nói được ạ."
+      },
+      {
+        "speaker": "Minh",
+        "ja": "もっと上手になるように、毎日練習しようと思っています。",
+        "furigana": "もっとじょうずになるように、まいにちれんしゅうしようとおもっています。",
+        "vi": "Để nói giỏi hơn, tôi đang dự định luyện tập mỗi ngày."
+      },
+      {
+        "speaker": "Quản lý",
+        "ja": "いいですね。まずはレジの仕事をやってみましょう。",
+        "furigana": "いいですね。まずはレジのしごとをやってみましょう。",
+        "vi": "Tốt đấy. Trước hết hãy thử làm công việc thu ngân xem sao nhé."
+      }
+    ]
+  },
+  {
+    "id": "dlg_n4_2",
+    "lesson_number": 2,
+    "topic": "Đời sống & Công việc",
+    "title_vi": "Đi tàu trễ & Xin về sớm ở công ty",
+    "context_vi": "Báo cáo lý do đi muộn và xin phép về sớm do không khỏe.",
+    "jlpt_level": "N4",
+    "key_pattern": "〜ので / 〜てしまう",
+    "lines": [
+      {
+        "speaker": "Minh",
+        "ja": "すみません、電車が遅れたので少し遅刻してしまいました。",
+        "furigana": "すみません、でんしゃがおくれたので すこしちこくしてしまいました。",
+        "vi": "Xin lỗi, vì tàu đến muộn nên tôi lỡ đi làm trễ một chút ạ."
+      },
+      {
+        "speaker": "Tanaka",
+        "ja": "そうですか、大変でしたね。顔色が少し悪いようですが、大丈夫ですか。",
+        "furigana": "そうですか、たいへんでしたね。かおいろがすこしわるいようですが、だいじょうぶですか。",
+        "vi": "Vậy à, vất vả cho bạn rồi. Sắc mặt bạn trông hơi kém, ổn không?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "実は熱が出たので、仕事が終わったらすぐ病院へ行こうと思います。",
+        "furigana": "じつはねつがでたので、しごとがおわったらすぐびょういんへいこうとおもいます。",
+        "vi": "Thực ra tôi bị sốt nên xong việc tôi định đi bệnh viện ngay ạ."
+      },
+      {
+        "speaker": "Tanaka",
+        "ja": "無理をしないで、今日は早めに帰ってください。",
+        "furigana": "むりをしないで、きょうははやめにかえってください。",
+        "vi": "Đừng cố quá nhé, hôm nay bạn cứ về sớm đi."
+      }
+    ]
+  },
+  {
+    "id": "dlg_n4_3",
+    "lesson_number": 3,
+    "topic": "Cho nhận & Giao tiếp",
+    "title_vi": "Nhờ tiền bối kiểm tra báo cáo",
+    "context_vi": "Trao đổi giúp đỡ nhau ở văn phòng và gợi ý đặt câu điều kiện.",
+    "jlpt_level": "N4",
+    "key_pattern": "〜てもらう / 〜たら",
+    "lines": [
+      {
+        "speaker": "Lan",
+        "ja": "先輩、お時間があるときに資料を見ていただけませんか。",
+        "furigana": "せんぱい、おじかんがあるときにしりょうをみていただけませんか。",
+        "vi": "Tiền bối ơi, lúc nào anh có thời gian xem giúp em tài liệu được không ạ?"
+      },
+      {
+        "speaker": "Ken",
+        "ja": "いいよ。午後の会議が終わったら、すぐ確認してあげるよ。",
+        "furigana": "いいよ。ごごのかいぎがおわったら、すぐかくにんしてあげるよ。",
+        "vi": "Được chứ. Sau khi họp buổi chiều xong anh sẽ kiểm tra giúp em ngay."
+      },
+      {
+        "speaker": "Lan",
+        "ja": "ありがとうございます！分からないところを教えてもらえて助かります。",
+        "furigana": "ありがとうございます！わからないところをおしえてもらえてたすかります。",
+        "vi": "Em cảm ơn ạ! Được anh chỉ chỗ chưa rõ thật là đỡ quá."
+      },
+      {
+        "speaker": "Ken",
+        "ja": "もし修正が必要なら、メールで送るよ。",
+        "furigana": "もししゅうせいがひつようなら、メールでおくるよ。",
+        "vi": "Nếu cần chỉnh sửa chỗ nào thì anh sẽ gửi qua email nhé."
+      }
+    ]
+  },
+  {
+    "id": "dlg_n4_4",
+    "lesson_number": 4,
+    "topic": "Kinh nghiệm & Thay đổi",
+    "title_vi": "Chia sẻ tiến bộ sau nửa năm học tiếng Nhật",
+    "context_vi": "Hai người bạn trò chuyện về trải nghiệm leo núi và sự tiến bộ tiếng Nhật.",
+    "jlpt_level": "N4",
+    "key_pattern": "〜たことがある / 〜ようになる",
+    "lines": [
+      {
+        "speaker": "Sato",
+        "ja": "ミンさん、最近日本語がとても上手になりましたね。",
+        "furigana": "ミンさん、さいきんにほんごがとてもじょうずになりましたね。",
+        "vi": "Minh dạo này tiếng Nhật giỏi lên nhiều rồi đấy nhé."
+      },
+      {
+        "speaker": "Minh",
+        "ja": "ありがとうございます。ニュースも少しずつ読めるようになりました。",
+        "furigana": "ありがとうございます。ニュースもすこしずつよめるようになりました。",
+        "vi": "Cảm ơn bạn. Mình cũng dần dần đọc được cả tin tức nữa."
+      },
+      {
+        "speaker": "Sato",
+        "ja": "すごい！来月、一緒に富士山へ行きませんか。登ったことがありますか。",
+        "furigana": "すごい！らいげつ、いっしょにふじさんへいきませんか。のぼったことがありますか。",
+        "vi": "Tuyệt quá! Tháng sau cùng đi núi Phú Sĩ không? Bạn đã từng leo bao giờ chưa?"
+      },
+      {
+        "speaker": "Minh",
+        "ja": "まだ行ったことがありません。ぜひ行ってみたいです！",
+        "furigana": "まだいったことがありません。ぜひいってみたいです！",
+        "vi": "Mình chưa từng đi bao giờ. Nhất định mình muốn đi thử!"
+      }
+    ]
+  }
+]

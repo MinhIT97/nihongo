@@ -36,11 +36,13 @@ class JlptMiniTestScreen extends ConsumerStatefulWidget {
     required this.vocabularies,
     required this.kanjis,
     required this.grammars,
+    this.jlptLevel = 'N5',
   });
 
   final List<VocabItem> vocabularies;
   final List<KanjiItem> kanjis;
   final List<GrammarItem> grammars;
+  final String jlptLevel;
 
   @override
   ConsumerState<JlptMiniTestScreen> createState() => _JlptMiniTestScreenState();
@@ -106,7 +108,7 @@ class _JlptMiniTestScreenState extends ConsumerState<JlptMiniTestScreen> {
         _MockQuestion(
           section: 'Kanji',
           prompt: k.character,
-          subPrompt: '${k.strokeCount} nét • ${k.topic ?? 'N5'}',
+          subPrompt: '${k.strokeCount} nét • ${k.topic ?? widget.jlptLevel}',
           options: opts,
           answer: ans,
         ),
@@ -206,7 +208,7 @@ class _JlptMiniTestScreenState extends ConsumerState<JlptMiniTestScreen> {
       }
 
       return Scaffold(
-        appBar: AppBar(title: const Text('Kết quả Thi thử JLPT N5')),
+        appBar: AppBar(title: Text('Kết quả Thi thử JLPT ${widget.jlptLevel}')),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -297,7 +299,7 @@ class _JlptMiniTestScreenState extends ConsumerState<JlptMiniTestScreen> {
     final q = _questions[_index];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Thi thử Mini JLPT N5'),
+        title: Text('Thi thử Mini JLPT ${widget.jlptLevel}'),
         actions: [
           Center(
             child: Padding(

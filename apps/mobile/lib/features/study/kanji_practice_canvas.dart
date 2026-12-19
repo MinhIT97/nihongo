@@ -65,6 +65,7 @@ class _KanjiPracticeCanvasScreenState
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final level = ref.watch(appSettingsProvider.select((s) => s.preferredLevel));
     const inkOptions = [
       (label: 'Indigo', color: AppTheme.primaryIndigo),
       (label: 'Mực đen', color: Color(0xFF1A1A1A)),
@@ -73,7 +74,7 @@ class _KanjiPracticeCanvasScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tập viết Kanji N5'),
+        title: Text('Tập viết Kanji $level'),
         actions: [
           IconButton(
             tooltip: _showGuide ? 'Ẩn chữ mẫu' : 'Hiện chữ mẫu',

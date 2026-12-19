@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:nihongo_flow/data/models/vocab_item.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/premium_widgets.dart';
 import '../../data/models/kanji_item.dart';
@@ -162,6 +163,62 @@ void showKanjiDetailSheet(
                   ),
                 ),
               ],
+              FutureBuilder<List<VocabItem>>(
+                future: ref
+                    .read(appDatabaseProvider)
+                    .getVocabulariesForKanji(kanji.character, limit: 6),
+                builder: (context, vocabSnap) {
+                  final related = vocabSnap.data ?? const [];
+                  if (related.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 10),
+                      Text(
+                        'Mạng lưới từ vựng Hán-Việt (${related.length} từ)',
+                        style: Theme.of(ctx).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      ...related.map(
+                        (v) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: PremiumSurfaceCard(
+                            radius: 14,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            onTap: () =>
+                                ref.read(ttsServiceProvider).speak(v.reading),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${v.word} (${v.reading})',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        '${v.meaningVi} • ${v.jlptLevel}',
+                                        style: Theme.of(ctx).textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.volume_up_rounded),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ],
           ),
         ),

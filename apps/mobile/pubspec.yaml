@@ -63,9 +63,25 @@ flutter:
     - assets/images/app_icon.png
     - assets/datasets/kana.json
     - assets/datasets/kanji_n5.json
+    - assets/datasets/kanji_n4.json
+    - assets/datasets/kanji_n3.json
+    - assets/datasets/kanji_n2.json
+    - assets/datasets/kanji_n1.json
     - assets/datasets/vocab_n5.json
+    - assets/datasets/vocab_n4.json
+    - assets/datasets/vocab_n3.json
+    - assets/datasets/vocab_n2.json
+    - assets/datasets/vocab_n1.json
     - assets/datasets/grammar_n5.json
+    - assets/datasets/grammar_n4.json
+    - assets/datasets/grammar_n3.json
+    - assets/datasets/grammar_n2.json
+    - assets/datasets/grammar_n1.json
     - assets/datasets/dialogues_n5.json
+    - assets/datasets/dialogues_n4.json
+    - assets/datasets/dialogues_n3.json
+    - assets/datasets/dialogues_n2.json
+    - assets/datasets/dialogues_n1.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:
