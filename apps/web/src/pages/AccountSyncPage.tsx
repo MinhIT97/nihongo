@@ -372,6 +372,15 @@ export const AccountSyncPage: React.FC = () => {
             <RotateCcw className="h-3.5 w-3.5" /> Đặt lại tiến độ học trên thiết bị
           </button>
         </div>
+
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#EAE3D5] pt-3 text-xs font-semibold text-[#647084]">
+          <a href="/privacy" className="hover:text-[#14213D] hover:underline">
+            Chính sách quyền riêng tư
+          </a>
+          <a href="/delete-account" className="hover:text-[#14213D] hover:underline">
+            Hướng dẫn xóa tài khoản
+          </a>
+        </div>
       </div>
     </div>
   );

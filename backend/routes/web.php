@@ -9,6 +9,33 @@ Route::get('/', function () {
     return response()->json(['status' => 'ok']);
 });
 
+$statelessLegal = [
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+];
+
+$resolveContactEmail = static function (): string {
+    $configured = (string) config('mail.from.address', '');
+    if ($configured === '' || str_ends_with($configured, '@example.com') || str_ends_with($configured, '.local')) {
+        return 'support@nihongo.minhnv.work';
+    }
+
+    return $configured;
+};
+
+Route::get('/privacy', function () use ($resolveContactEmail) {
+    return view('legal.privacy', [
+        'contactEmail' => $resolveContactEmail(),
+    ]);
+})->withoutMiddleware($statelessLegal)->name('legal.privacy');
+
+Route::get('/delete-account', function () use ($resolveContactEmail) {
+    return view('legal.delete-account', [
+        'contactEmail' => $resolveContactEmail(),
+    ]);
+})->withoutMiddleware($statelessLegal)->name('legal.delete-account');
+
 if (app()->isLocal()) {
     $statelessWeb = [
         StartSession::class,
