@@ -17,14 +17,26 @@ class ContentController extends Controller
 
     private const LEVELS = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
-    private function normalizeLevel(?string $raw): ?string
+    private function validateLevelParam(Request $request): ?string
     {
-        if ($raw === null || trim($raw) === '') {
-            return null;
+        $raw = $request->input('level');
+        if ($raw !== null && is_string($raw)) {
+            $trimmed = strtoupper(trim($raw));
+            $request->merge(['level' => $trimmed === '' ? null : $trimmed]);
         }
-        $upper = strtoupper(trim($raw));
 
-        return in_array($upper, self::LEVELS, true) ? $upper : null;
+        $validated = $request->validate([
+            'level' => ['nullable', 'string', 'in:N5,N4,N3,N2,N1'],
+        ], [
+            'level.in' => 'Cấp độ JLPT không hợp lệ (chỉ hỗ trợ N5 đến N1).',
+        ]);
+
+        return $validated['level'] ?? null;
+    }
+
+    private function escapeLike(string $value): string
+    {
+        return addcslashes($value, '\\%_');
     }
 
     public function summary(): JsonResponse
@@ -78,13 +90,21 @@ class ContentController extends Controller
 
     public function kanas(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'type' => ['nullable', 'string', 'in:hiragana,katakana'],
+            'category' => ['nullable', 'string', 'in:seion,dakuon,handakuon,yoon'],
+        ], [
+            'type.in' => 'Loại bảng chữ cái không hợp lệ (chỉ hỗ trợ hiragana hoặc katakana).',
+            'category.in' => 'Nhóm chữ cái không hợp lệ.',
+        ]);
+
         $query = Kana::query()->orderBy('sort_order');
 
-        if ($request->filled('type')) {
-            $query->where('type', $request->string('type')->toString());
+        if (! empty($validated['type'])) {
+            $query->where('type', $validated['type']);
         }
-        if ($request->filled('category')) {
-            $query->where('category', $request->string('category')->toString());
+        if (! empty($validated['category'])) {
+            $query->where('category', $validated['category']);
         }
 
         return response()->json(['data' => $query->get()]);
@@ -92,16 +112,25 @@ class ContentController extends Controller
 
     public function kanjis(Request $request): JsonResponse
     {
+        $level = $this->validateLevelParam($request);
+        $validated = $request->validate([
+            'topic' => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ], [
+            'topic.max' => 'Tên chủ đề quá dài (tối đa 100 ký tự).',
+            'q.max' => 'Từ khóa tìm kiếm quá dài (tối đa 100 ký tự).',
+        ]);
+
         $query = Kanji::query()->orderBy('sort_order');
 
-        if ($level = $this->normalizeLevel($request->input('level'))) {
+        if ($level !== null) {
             $query->where('jlpt_level', $level);
         }
-        if ($request->filled('topic')) {
-            $query->where('topic', $request->string('topic')->toString());
+        if (! empty($validated['topic'])) {
+            $query->where('topic', trim($validated['topic']));
         }
-        if ($request->filled('q')) {
-            $q = '%'.$request->string('q')->toString().'%';
+        if (isset($validated['q']) && trim($validated['q']) !== '') {
+            $q = '%'.$this->escapeLike(trim($validated['q'])).'%';
             $query->where(function ($sub) use ($q): void {
                 $sub->where('character', 'like', $q)
                     ->orWhere('han_viet', 'like', $q)
@@ -114,19 +143,32 @@ class ContentController extends Controller
 
     public function vocabularies(Request $request): JsonResponse
     {
+        $level = $this->validateLevelParam($request);
+        $validated = $request->validate([
+            'lesson' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'topic' => ['nullable', 'string', 'max:100'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ], [
+            'lesson.integer' => 'Số bài học phải là số nguyên.',
+            'lesson.min' => 'Số bài học phải lớn hơn 0.',
+            'lesson.max' => 'Số bài học không hợp lệ.',
+            'topic.max' => 'Tên chủ đề quá dài (tối đa 100 ký tự).',
+            'q.max' => 'Từ khóa tìm kiếm quá dài (tối đa 100 ký tự).',
+        ]);
+
         $query = Vocabulary::query()->orderBy('sort_order');
 
-        if ($level = $this->normalizeLevel($request->input('level'))) {
+        if ($level !== null) {
             $query->where('jlpt_level', $level);
         }
-        if ($request->filled('lesson')) {
-            $query->where('lesson_number', $request->integer('lesson'));
+        if (isset($validated['lesson'])) {
+            $query->where('lesson_number', (int) $validated['lesson']);
         }
-        if ($request->filled('topic')) {
-            $query->where('topic', $request->string('topic')->toString());
+        if (! empty($validated['topic'])) {
+            $query->where('topic', trim($validated['topic']));
         }
-        if ($request->filled('q')) {
-            $q = '%'.$request->string('q')->toString().'%';
+        if (isset($validated['q']) && trim($validated['q']) !== '') {
+            $q = '%'.$this->escapeLike(trim($validated['q'])).'%';
             $query->where(function ($sub) use ($q): void {
                 $sub->where('word', 'like', $q)
                     ->orWhere('reading', 'like', $q)
@@ -140,16 +182,27 @@ class ContentController extends Controller
 
     public function grammars(Request $request): JsonResponse
     {
+        $level = $this->validateLevelParam($request);
+        $validated = $request->validate([
+            'lesson' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'topic' => ['nullable', 'string', 'max:100'],
+        ], [
+            'lesson.integer' => 'Số bài học phải là số nguyên.',
+            'lesson.min' => 'Số bài học phải lớn hơn 0.',
+            'lesson.max' => 'Số bài học không hợp lệ.',
+            'topic.max' => 'Tên chủ đề quá dài (tối đa 100 ký tự).',
+        ]);
+
         $query = Grammar::query()->orderBy('sort_order');
 
-        if ($level = $this->normalizeLevel($request->input('level'))) {
+        if ($level !== null) {
             $query->where('jlpt_level', $level);
         }
-        if ($request->filled('lesson')) {
-            $query->where('lesson_number', $request->integer('lesson'));
+        if (isset($validated['lesson'])) {
+            $query->where('lesson_number', (int) $validated['lesson']);
         }
-        if ($request->filled('topic')) {
-            $query->where('topic', $request->string('topic')->toString());
+        if (! empty($validated['topic'])) {
+            $query->where('topic', trim($validated['topic']));
         }
 
         return response()->json(['data' => $query->get()]);
@@ -157,16 +210,27 @@ class ContentController extends Controller
 
     public function dialogues(Request $request): JsonResponse
     {
+        $level = $this->validateLevelParam($request);
+        $validated = $request->validate([
+            'lesson' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'topic' => ['nullable', 'string', 'max:100'],
+        ], [
+            'lesson.integer' => 'Số bài học phải là số nguyên.',
+            'lesson.min' => 'Số bài học phải lớn hơn 0.',
+            'lesson.max' => 'Số bài học không hợp lệ.',
+            'topic.max' => 'Tên chủ đề quá dài (tối đa 100 ký tự).',
+        ]);
+
         $query = Dialogue::query()->orderBy('sort_order');
 
-        if ($level = $this->normalizeLevel($request->input('level'))) {
+        if ($level !== null) {
             $query->where('jlpt_level', $level);
         }
-        if ($request->filled('lesson')) {
-            $query->where('lesson_number', $request->integer('lesson'));
+        if (isset($validated['lesson'])) {
+            $query->where('lesson_number', (int) $validated['lesson']);
         }
-        if ($request->filled('topic')) {
-            $query->where('topic', $request->string('topic')->toString());
+        if (! empty($validated['topic'])) {
+            $query->where('topic', trim($validated['topic']));
         }
 
         return response()->json(['data' => $query->get()]);
@@ -174,7 +238,7 @@ class ContentController extends Controller
 
     public function bundle(Request $request): JsonResponse
     {
-        $level = $this->normalizeLevel($request->input('level'));
+        $level = $this->validateLevelParam($request);
         $includeKanas = $request->boolean('include_kanas', true);
 
         $kanjis = Kanji::query()->orderBy('sort_order');

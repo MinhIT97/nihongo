@@ -50,12 +50,10 @@ class TopicProgressSummary {
 
 class AppDatabase {
   AppDatabase({
-    DatabaseFactory? factory,
-    String? customPath,
+    this._factory,
+    this._customPath,
     FsrsScheduler? scheduler,
-  }) : _factory = factory,
-       _customPath = customPath,
-       _scheduler = scheduler ?? const FsrsScheduler();
+  }) : _scheduler = scheduler ?? const FsrsScheduler();
 
   final DatabaseFactory? _factory;
   final String? _customPath;
@@ -72,7 +70,7 @@ class AppDatabase {
     _db = await openFn(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 4,
+        version: 5,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
       ),
@@ -216,6 +214,29 @@ class AppDatabase {
         sort_order INTEGER NOT NULL
       )
     ''');
+
+    await _createIndexes(db);
+  }
+
+  Future<void> _createIndexes(Database db) async {
+    const statements = [
+      'CREATE INDEX IF NOT EXISTS kanjis_level_sort_idx ON kanjis(jlpt_level, sort_order)',
+      'CREATE INDEX IF NOT EXISTS kanjis_level_topic_idx ON kanjis(jlpt_level, topic)',
+      'CREATE INDEX IF NOT EXISTS vocabs_level_sort_idx ON vocabularies(jlpt_level, sort_order)',
+      'CREATE INDEX IF NOT EXISTS vocabs_level_topic_idx ON vocabularies(jlpt_level, topic)',
+      'CREATE INDEX IF NOT EXISTS vocabs_level_lesson_idx ON vocabularies(jlpt_level, lesson_number)',
+      'CREATE INDEX IF NOT EXISTS grammars_level_sort_idx ON grammars(jlpt_level, sort_order)',
+      'CREATE INDEX IF NOT EXISTS grammars_level_topic_idx ON grammars(jlpt_level, topic)',
+      'CREATE INDEX IF NOT EXISTS dialogues_level_sort_idx ON dialogues(jlpt_level, sort_order)',
+      'CREATE INDEX IF NOT EXISTS srs_cards_dirty_idx ON srs_cards(is_dirty)',
+      'CREATE INDEX IF NOT EXISTS srs_cards_mastered_idx ON srs_cards(state, scheduled_days)',
+      'CREATE INDEX IF NOT EXISTS review_logs_synced_idx ON review_logs(is_synced)',
+      'CREATE INDEX IF NOT EXISTS review_logs_study_date_idx ON review_logs(study_date)',
+      'CREATE INDEX IF NOT EXISTS daily_stats_dirty_idx ON daily_stats(is_dirty)',
+    ];
+    for (final sql in statements) {
+      await db.execute(sql);
+    }
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -246,6 +267,9 @@ class AppDatabase {
           sort_order INTEGER NOT NULL
         )
       ''');
+    }
+    if (oldVersion < 5) {
+      await _createIndexes(db);
     }
   }
 
@@ -984,29 +1008,44 @@ class AppDatabase {
 
   Future<StudyDashboardSummary> getDashboardSummary({String? jlptLevel}) async {
     final db = await database;
-    final nowIso = DateTime.now().toUtc().toIso8601String();
     final today = _formatDate(DateTime.now());
 
-    final levelVocabs = await getVocabularies(jlptLevel: jlptLevel);
-    final levelKanjis = await getKanjis(jlptLevel: jlptLevel);
-    final levelGrammars = await getGrammars(jlptLevel: jlptLevel);
+    final results = await Future.wait([
+      getVocabularies(jlptLevel: jlptLevel),
+      getKanjis(jlptLevel: jlptLevel),
+      getGrammars(jlptLevel: jlptLevel),
+      getSrsCardMap('vocab'),
+      getSrsCardMap('kanji'),
+      db.rawQuery('SELECT COUNT(*) FROM kanas'),
+      db.query('daily_stats', orderBy: 'study_date DESC', limit: 60),
+      db.rawQuery('SELECT COUNT(*) FROM srs_cards WHERE is_dirty = 1'),
+      db.rawQuery('SELECT COUNT(*) FROM review_logs WHERE is_synced = 0'),
+      db.rawQuery('SELECT COUNT(*) FROM daily_stats WHERE is_dirty = 1'),
+    ]);
+
+    final levelVocabs = results[0] as List<VocabItem>;
+    final levelKanjis = results[1] as List<KanjiItem>;
+    final levelGrammars = results[2] as List<GrammarItem>;
+    final vocabMap = results[3] as Map<String, SrsCardRecord>;
+    final kanjiMap = results[4] as Map<String, SrsCardRecord>;
+    final totalKana = Sqflite.firstIntValue(results[5] as List<Map<String, Object?>>) ?? 0;
+    final statRows = results[6] as List<Map<String, Object?>>;
+    final dirtyCards = Sqflite.firstIntValue(results[7] as List<Map<String, Object?>>) ?? 0;
+    final unsyncedLogs = Sqflite.firstIntValue(results[8] as List<Map<String, Object?>>) ?? 0;
+    final dirtyStats = Sqflite.firstIntValue(results[9] as List<Map<String, Object?>>) ?? 0;
+
     final totalVocab = levelVocabs.length;
     final totalKanji = levelKanjis.length;
-    final totalKana =
-        Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM kanas'),
-        ) ??
-        0;
     final totalGrammar = levelGrammars.length;
 
     final vocabIds = {for (final v in levelVocabs) v.id};
     final kanjiIds = {for (final k in levelKanjis) k.id};
     final nowDt = DateTime.now().toUtc();
 
-    final vocabCards = (await getSrsCardMap('vocab')).values
+    final vocabCards = vocabMap.values
         .where((c) => jlptLevel == null || vocabIds.contains(c.itemId))
         .toList();
-    final kanjiCards = (await getSrsCardMap('kanji')).values
+    final kanjiCards = kanjiMap.values
         .where((c) => jlptLevel == null || kanjiIds.contains(c.itemId))
         .toList();
 
@@ -1025,46 +1064,14 @@ class AppDatabase {
               (c.reps > 0 && c.difficulty >= 6.5),
         )
         .length;
-    final masteredCount =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            "SELECT COUNT(*) FROM srs_cards WHERE state = 'review' AND scheduled_days >= 7",
-          ),
-        ) ??
-        0;
-    final _ = nowIso;
+    final masteredCount = [...vocabCards, ...kanjiCards]
+        .where((c) => c.state == 'review' && c.scheduledDays >= 7)
+        .length;
 
-    final statRows = await db.query(
-      'daily_stats',
-      orderBy: 'study_date DESC',
-      limit: 60,
-    );
     final countsByDate = <String, int>{};
     for (final row in statRows) {
       countsByDate[row['study_date'] as String] = row['reviews_count'] as int;
     }
-
-    final dirtyCards =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            'SELECT COUNT(*) FROM srs_cards WHERE is_dirty = 1',
-          ),
-        ) ??
-        0;
-    final unsyncedLogs =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            'SELECT COUNT(*) FROM review_logs WHERE is_synced = 0',
-          ),
-        ) ??
-        0;
-    final dirtyStats =
-        Sqflite.firstIntValue(
-          await db.rawQuery(
-            'SELECT COUNT(*) FROM daily_stats WHERE is_dirty = 1',
-          ),
-        ) ??
-        0;
 
     return StudyDashboardSummary(
       totalVocab: totalVocab,

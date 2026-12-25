@@ -1,13 +1,32 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { BookOpen, Cloud, Home, Languages, Layers } from 'lucide-react';
 import { LevelSwitcherBadge, LevelSwitcherModal } from './components/LevelSwitcherModal';
-import { AppProvider, useApp } from './context/AppContext';
-import { AccountSyncPage } from './pages/AccountSyncPage';
+import { AppProvider } from './context/AppContext';
+import { useApp } from './context/appContextDef';
 import { DashboardPage, type NavTab } from './pages/DashboardPage';
-import { GrammarQuizPage, type QuizMode } from './pages/GrammarQuizPage';
-import { KanaPage } from './pages/KanaPage';
-import { PasswordResetPage } from './pages/PasswordResetPage';
-import { StudyPage } from './pages/StudyPage';
+import type { QuizMode } from './pages/GrammarQuizPage';
+
+const AccountSyncPage = lazy(() =>
+  import('./pages/AccountSyncPage').then((m) => ({ default: m.AccountSyncPage }))
+);
+const GrammarQuizPage = lazy(() =>
+  import('./pages/GrammarQuizPage').then((m) => ({ default: m.GrammarQuizPage }))
+);
+const KanaPage = lazy(() =>
+  import('./pages/KanaPage').then((m) => ({ default: m.KanaPage }))
+);
+const PasswordResetPage = lazy(() =>
+  import('./pages/PasswordResetPage').then((m) => ({ default: m.PasswordResetPage }))
+);
+const StudyPage = lazy(() =>
+  import('./pages/StudyPage').then((m) => ({ default: m.StudyPage }))
+);
+
+const PageLoadingFallback: React.FC = () => (
+  <div className="flex min-h-[240px] items-center justify-center rounded-3xl border border-[#EAE3D5] bg-white/70 p-8 text-sm font-bold text-[#647084]">
+    Đang tải nội dung…
+  </div>
+);
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'dashboard', label: 'Tổng quan', icon: Home },
@@ -119,38 +138,40 @@ const AppShell: React.FC = () => {
             </div>
           </div>
 
-          {tab === 'dashboard' && (
-            <DashboardPage
-              onNavigate={setTab}
-              onOpenLevelPicker={() => setLevelModalOpen(true)}
-              onStartStudy={(type, topic, lessonNumber) => {
-                setStudySessionConfig({ type, topic, lessonNumber });
-                setTab('study');
-              }}
-              onOpenQuiz={(mode = 'vocab') => {
-                setOpenQuiz(mode);
-                setTab('grammar');
-              }}
-            />
-          )}
-          {tab === 'kana' && <KanaPage />}
-          {tab === 'study' && (
-            <StudyPage
-              initialSessionType={studySessionConfig?.type ?? null}
-              initialTopic={studySessionConfig?.topic ?? null}
-              initialLesson={studySessionConfig?.lessonNumber ?? null}
-              onOpenLevelPicker={() => setLevelModalOpen(true)}
-              onClearInitialSession={() => setStudySessionConfig(null)}
-            />
-          )}
-          {tab === 'grammar' && (
-            <GrammarQuizPage
-              initialQuizMode={openQuiz}
-              onOpenLevelPicker={() => setLevelModalOpen(true)}
-              onClearQuizOpen={() => setOpenQuiz(null)}
-            />
-          )}
-          {tab === 'sync' && <AccountSyncPage />}
+          <Suspense fallback={<PageLoadingFallback />}>
+            {tab === 'dashboard' && (
+              <DashboardPage
+                onNavigate={setTab}
+                onOpenLevelPicker={() => setLevelModalOpen(true)}
+                onStartStudy={(type, topic, lessonNumber) => {
+                  setStudySessionConfig({ type, topic, lessonNumber });
+                  setTab('study');
+                }}
+                onOpenQuiz={(mode = 'vocab') => {
+                  setOpenQuiz(mode);
+                  setTab('grammar');
+                }}
+              />
+            )}
+            {tab === 'kana' && <KanaPage />}
+            {tab === 'study' && (
+              <StudyPage
+                initialSessionType={studySessionConfig?.type ?? null}
+                initialTopic={studySessionConfig?.topic ?? null}
+                initialLesson={studySessionConfig?.lessonNumber ?? null}
+                onOpenLevelPicker={() => setLevelModalOpen(true)}
+                onClearInitialSession={() => setStudySessionConfig(null)}
+              />
+            )}
+            {tab === 'grammar' && (
+              <GrammarQuizPage
+                initialQuizMode={openQuiz}
+                onOpenLevelPicker={() => setLevelModalOpen(true)}
+                onClearQuizOpen={() => setOpenQuiz(null)}
+              />
+            )}
+            {tab === 'sync' && <AccountSyncPage />}
+          </Suspense>
         </main>
       </div>
 
@@ -187,7 +208,11 @@ const AppShell: React.FC = () => {
 
 export function App() {
   if (window.location.pathname.startsWith('/reset-password/')) {
-    return <PasswordResetPage />;
+    return (
+      <Suspense fallback={<PageLoadingFallback />}>
+        <PasswordResetPage />
+      </Suspense>
+    );
   }
 
   return (

@@ -14,10 +14,19 @@ export const DEFAULT_API_URL: string = import.meta.env.VITE_API_URL ?? '';
 
 export class ApiError extends Error {
   statusCode?: number;
-  constructor(message: string, statusCode?: number) {
+  fieldErrors: Record<string, string>;
+  constructor(message: string, statusCode?: number, fieldErrors: Record<string, string> = {}) {
     super(message);
+    this.name = 'ApiError';
     this.statusCode = statusCode;
+    this.fieldErrors = fieldErrors;
   }
+}
+
+export function toErrorMessage(err: unknown, fallback = 'Đã xảy ra lỗi. Vui lòng thử lại.'): string {
+  if (err instanceof Error && err.message.trim()) return err.message.trim();
+  if (typeof err === 'string' && err.trim()) return err.trim();
+  return fallback;
 }
 
 function buildUrl(baseUrl: string, path: string): string {
@@ -25,52 +34,98 @@ function buildUrl(baseUrl: string, path: string): string {
   return cleaned ? `${cleaned}${path}` : path;
 }
 
+function statusFallbackMessage(status: number): string {
+  if (status === 401) return 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.';
+  if (status === 403) return 'Bạn không có quyền thực hiện thao tác này.';
+  if (status === 404) return 'Không tìm thấy dữ liệu yêu cầu.';
+  if (status === 413) return 'Dữ liệu gửi lên quá lớn.';
+  if (status === 429) return 'Bạn thao tác quá nhanh. Vui lòng đợi ít phút rồi thử lại.';
+  if (status === 502 || status === 503 || status === 504) {
+    return 'Máy chủ đang tạm bận hoặc bảo trì. Vui lòng thử lại sau.';
+  }
+  return `Lỗi máy chủ (${status}). Vui lòng thử lại.`;
+}
+
+async function fetchWithTimeout(
+  input: string,
+  init: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiError('Kết nối quá hạn. Vui lòng kiểm tra mạng và thử lại.');
+    }
+    throw new ApiError('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.');
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 async function requestJson<T>(
   baseUrl: string,
   path: string,
-  options: RequestInit & { token?: string } = {}
+  options: RequestInit & { token?: string; timeoutMs?: number } = {}
 ): Promise<T> {
-  const { token, headers, ...rest } = options;
+  const { token, headers, timeoutMs = 12000, ...rest } = options;
   const xsrfCookie = document.cookie
     .split('; ')
     .find((cookie) => cookie.startsWith('XSRF-TOKEN='))
     ?.slice('XSRF-TOKEN='.length);
-  const res = await fetch(buildUrl(baseUrl, path), {
-    ...rest,
-    credentials: 'include',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...(token && token !== 'session' ? { Authorization: `Bearer ${token}` } : {}),
-      ...(xsrfCookie && rest.method && rest.method !== 'GET'
-        ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrfCookie) }
-        : {}),
-      ...(headers ?? {}),
+  const res = await fetchWithTimeout(
+    buildUrl(baseUrl, path),
+    {
+      ...rest,
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        ...(token && token !== 'session' ? { Authorization: `Bearer ${token}` } : {}),
+        ...(xsrfCookie && rest.method && rest.method !== 'GET'
+          ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrfCookie) }
+          : {}),
+        ...(headers ?? {}),
+      },
     },
-  });
+    timeoutMs
+  );
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    let msg = `Lỗi máy chủ (${res.status})`;
-    if (typeof data?.message === 'string') {
-      msg = data.message;
-    } else if (data?.errors && typeof data.errors === 'object') {
-      const first = Object.values(data.errors)[0];
-      if (Array.isArray(first) && first.length > 0) {
-        msg = String(first[0]);
+    const fieldErrors: Record<string, string> = {};
+    if (data?.errors && typeof data.errors === 'object') {
+      for (const [key, value] of Object.entries(data.errors as Record<string, unknown>)) {
+        if (Array.isArray(value) && value.length > 0 && value[0] != null) {
+          fieldErrors[key] = String(value[0]);
+        } else if (typeof value === 'string' && value.trim()) {
+          fieldErrors[key] = value.trim();
+        }
       }
     }
-    throw new ApiError(msg, res.status);
+
+    const firstFieldMsg = Object.values(fieldErrors)[0];
+    let msg = firstFieldMsg || statusFallbackMessage(res.status);
+    if (!firstFieldMsg && typeof data?.message === 'string' && data.message.trim()) {
+      msg = data.message.trim();
+    }
+    throw new ApiError(msg, res.status, fieldErrors);
   }
 
   return data as T;
 }
 
 async function initializeCsrf(baseUrl: string): Promise<void> {
-  await fetch(buildUrl(baseUrl, '/sanctum/csrf-cookie'), {
-    credentials: 'include',
-    headers: { Accept: 'application/json' },
-  });
+  await fetchWithTimeout(
+    buildUrl(baseUrl, '/sanctum/csrf-cookie'),
+    {
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    },
+    8000
+  );
 }
 
 export const apiClient = {

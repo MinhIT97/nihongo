@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Lock, RefreshCw, Sparkles, X } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextDef';
 import { JLPT_LEVELS, type JlptLevel } from '../lib/jlptLevels';
 
 export const LevelSwitcherBadge: React.FC<{

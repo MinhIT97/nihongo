@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpenCheck, Brush, ChevronLeft, ChevronRight, CloudUpload, Eye, EyeOff, Flame, FolderKanban, Gauge, LayoutGrid, Lightbulb, Pin, Play, RefreshCw, RotateCw, Search, Sparkles, Trash2, Undo2, Volume2, X } from 'lucide-react';
 import { HankoStamp } from '../components/JapaneseArt';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextDef';
 import { previewIntervalLabel, SRS_RATINGS, type SrsRating, type SrsScheduleState } from '../lib/fsrs';
 import { playFeedbackTone } from '../lib/gamification';
 import { buildStudyQueue, buildWeakStudyQueue, computeTopicSummaries, makeTopicPinId, recordCardReview } from '../lib/store';

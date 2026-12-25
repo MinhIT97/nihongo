@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -26,6 +28,66 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
   int? _selectedLesson;
   String? _selectedKanjiTopic;
   String? _expandedVocabId;
+  Timer? _searchDebounce;
+  String? _topicsCacheKey;
+  Future<List<TopicProgressSummary>>? _topicsFuture;
+  String? _vocabCacheKey;
+  Future<List<VocabItem>>? _vocabFuture;
+  String? _kanjiCacheKey;
+  Future<List<KanjiItem>>? _kanjiFuture;
+
+  @override
+  void dispose() {
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  Future<List<TopicProgressSummary>> _cachedTopics(
+    AppDatabase db,
+    String mode,
+    String level,
+  ) {
+    final key = '$mode|$level';
+    if (_topicsCacheKey != key || _topicsFuture == null) {
+      _topicsCacheKey = key;
+      _topicsFuture = db.getTopicSummaries(mode, jlptLevel: level);
+    }
+    return _topicsFuture!;
+  }
+
+  Future<List<VocabItem>> _cachedVocabs(AppDatabase db, String level) {
+    final key = '$level|$_selectedLesson|$_search';
+    if (_vocabCacheKey != key || _vocabFuture == null) {
+      _vocabCacheKey = key;
+      _vocabFuture = db.getVocabularies(
+        lessonNumber: _selectedLesson,
+        search: _search,
+        jlptLevel: level,
+      );
+    }
+    return _vocabFuture!;
+  }
+
+  Future<List<KanjiItem>> _cachedKanjis(AppDatabase db, String level) {
+    final key = '$level|$_selectedKanjiTopic|$_search';
+    if (_kanjiCacheKey != key || _kanjiFuture == null) {
+      _kanjiCacheKey = key;
+      _kanjiFuture = db.getKanjis(
+        search: _search,
+        topic: _selectedKanjiTopic,
+        jlptLevel: level,
+      );
+    }
+    return _kanjiFuture!;
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 180), () {
+      if (!mounted || _search == value) return;
+      setState(() => _search = value);
+    });
+  }
 
   Future<void> _startSrsSession(
     String itemType, {
@@ -427,12 +489,12 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                       : 'Tìm Kanji, chủ đề, âm Hán-Việt hoặc nghĩa...',
                   prefixIcon: const Icon(Icons.search_rounded),
                 ),
-                onChanged: (value) => setState(() => _search = value),
+                onChanged: _onSearchChanged,
               ),
             ),
             if (_mode == 'vocab')
               FutureBuilder<List<TopicProgressSummary>>(
-                future: db.getTopicSummaries('vocab', jlptLevel: level),
+                future: _cachedTopics(db, 'vocab', level),
                 builder: (context, snapshot) {
                   final topics = snapshot.data ?? const [];
                   return SingleChildScrollView(
@@ -455,7 +517,7 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
               )
             else
               FutureBuilder<List<TopicProgressSummary>>(
-                future: db.getTopicSummaries('kanji', jlptLevel: level),
+                future: _cachedTopics(db, 'kanji', level),
                 builder: (context, snapshot) {
                   final topics = snapshot.data ?? const [];
                   return SingleChildScrollView(
@@ -476,13 +538,10 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
             Expanded(
               child: _mode == 'vocab'
                   ? FutureBuilder<List<VocabItem>>(
-                      future: db.getVocabularies(
-                        lessonNumber: _selectedLesson,
-                        search: _search,
-                        jlptLevel: level,
-                      ),
+                      future: _cachedVocabs(db, level),
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
+                        if (snapshot.connectionState == ConnectionState.waiting &&
+                            !snapshot.hasData) {
                           return const Center(child: CircularProgressIndicator());
                         }
                         final items = snapshot.data ?? const [];
@@ -613,13 +672,10 @@ class _VocabKanjiHubScreenState extends ConsumerState<VocabKanjiHubScreen> {
                       },
                     )
                   : FutureBuilder<List<KanjiItem>>(
-                      future: db.getKanjis(
-                        search: _search,
-                        topic: _selectedKanjiTopic,
-                        jlptLevel: level,
-                      ),
+                      future: _cachedKanjis(db, level),
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
+                        if (snapshot.connectionState == ConnectionState.waiting &&
+                            !snapshot.hasData) {
                           return const Center(child: CircularProgressIndicator());
                         }
                         final items = snapshot.data ?? const [];

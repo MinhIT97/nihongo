@@ -20,7 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import { DailyGoalRing, HankoStamp, WeeklyStreakStrip } from '../components/JapaneseArt';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextDef';
 import { computeGamificationSnapshot } from '../lib/gamification';
 import { JLPT_LEVELS } from '../lib/jlptLevels';
 import { computeTopicSummaries, makeTopicPinId } from '../lib/store';

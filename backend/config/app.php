@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'mobile_latest_version' => env('APP_MOBILE_LATEST_VERSION', '1.0.1'),
+
 ];

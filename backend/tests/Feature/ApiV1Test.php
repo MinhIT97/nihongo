@@ -21,6 +21,7 @@ class ApiV1Test extends TestCase
 
         $this->getJson('/api/v1/app/version')
             ->assertOk()
+            ->assertJsonPath('latest_version', '1.0.1')
             ->assertJsonPath('dataset_version', '2026.12.19-n5-n1');
 
         $this->getJson('/api/v1/content/summary')
@@ -205,5 +206,48 @@ class ApiV1Test extends TestCase
         $this->postJson('/api/v1/auth/google', [
             'id_token' => 'wrong-aud-token',
         ])->assertUnauthorized();
+    }
+
+    public function test_validation_returns_accurate_vietnamese_errors_and_normalizes_email(): void
+    {
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'A',
+            'email' => 'not-an-email',
+            'password' => '123456',
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.name.0', 'Họ và tên cần tối thiểu 2 ký tự.')
+            ->assertJsonPath('errors.email.0', 'Địa chỉ email không đúng định dạng.')
+            ->assertJsonPath('errors.password.0', 'Mật khẩu cần tối thiểu 8 ký tự.');
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => '  Minh Nguyen  ',
+            'email' => '  MINH@EXAMPLE.COM  ',
+            'password' => 'secret123',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('user.name', 'Minh Nguyen')
+            ->assertJsonPath('user.email', 'minh@example.com');
+
+        $this->postJson('/api/v1/auth/register', [
+            'name' => 'Minh 2',
+            'email' => 'minh@example.com',
+            'password' => 'secret123',
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.email.0', 'Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.');
+
+        $this->postJson('/api/v1/auth/password/reset', [
+            'token' => 'fake-token',
+            'email' => 'minh@example.com',
+            'password' => 'newpass123',
+            'password_confirmation' => 'mismatch123',
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.password.0', 'Mật khẩu xác nhận không khớp.');
+
+        $this->getJson('/api/v1/content/vocabularies?level=N9')
+            ->assertStatus(422)
+            ->assertJsonPath('errors.level.0', 'Cấp độ JLPT không hợp lệ (chỉ hỗ trợ N5 đến N1).');
     }
 }

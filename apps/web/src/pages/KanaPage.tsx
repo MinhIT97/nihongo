@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eraser, Eye, EyeOff, HelpCircle, RotateCcw, Undo2, Volume2, X } from 'lucide-react';
 import { HankoStamp } from '../components/JapaneseArt';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextDef';
 import { speakJapanese } from '../lib/tts';
 import type { KanaItem } from '../types/japanese';
 
@@ -110,6 +110,7 @@ export const KanaPage: React.FC = () => {
       {/* Interactive Detail + Writing Canvas Modal */}
       {selectedIndex !== null && filtered[selectedIndex] && (
         <KanaPracticeModal
+          key={selectedIndex}
           items={filtered}
           index={selectedIndex}
           onChangeIndex={setSelectedIndex}
@@ -137,11 +138,6 @@ const KanaPracticeModal: React.FC<{
   const [showGuide, setShowGuide] = useState(true);
   const [inkColor, setInkColor] = useState('#14213D');
   const [strokeWidth, setStrokeWidth] = useState(12);
-
-  useEffect(() => {
-    setStrokes([]);
-    setCurrentStroke([]);
-  }, [index]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -371,11 +367,33 @@ const KanaPracticeModal: React.FC<{
   );
 };
 
+function seededShuffle<T>(input: readonly T[], seedValue: number): T[] {
+  const arr = [...input];
+  let s = seedValue >>> 0;
+  for (let i = arr.length - 1; i > 0; i--) {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    const rand = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    const j = Math.floor(rand * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function hashString(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 const KanaQuizModal: React.FC<{ items: KanaItem[]; onClose: () => void }> = ({ items, onClose }) => {
-  const [seed, setSeed] = useState(0);
+  const [seed, setSeed] = useState(1);
   const questions = useMemo(() => {
-    void seed;
-    return [...items].sort(() => Math.random() - 0.5).slice(0, Math.min(10, items.length));
+    return seededShuffle(items, seed * 2654435761 + items.length).slice(0, Math.min(10, items.length));
   }, [items, seed]);
 
   const [idx, setIdx] = useState(0);
@@ -385,13 +403,13 @@ const KanaQuizModal: React.FC<{ items: KanaItem[]; onClose: () => void }> = ({ i
   const current = questions[idx];
   const options = useMemo(() => {
     if (!current) return [];
-    const distractors = Array.from(
-      new Set(items.filter((i) => i.romaji !== current.romaji).map((i) => i.romaji))
-    )
-      .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
-    return [current.romaji, ...distractors].sort(() => Math.random() - 0.5);
-  }, [current, items]);
+    const baseSeed = hashString(current.romaji) ^ (seed * 2654435761);
+    const distractors = seededShuffle(
+      Array.from(new Set(items.filter((i) => i.romaji !== current.romaji).map((i) => i.romaji))),
+      baseSeed
+    ).slice(0, 3);
+    return seededShuffle([current.romaji, ...distractors], baseSeed ^ 0x9e3779b9);
+  }, [current, items, seed]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#14213D]/55 p-4 backdrop-blur-xs">

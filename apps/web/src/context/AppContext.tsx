@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppContext } from './appContextDef';
 import { ApiError, apiClient, DEFAULT_API_URL } from '../lib/api';
 import { loadBonusXp, setBonusXpMax } from '../lib/gamification';
 import { normalizeJlptLevel, type JlptLevel } from '../lib/jlptLevels';
@@ -18,34 +19,7 @@ import {
   saveSettings,
   type AppSettings,
   type ContentBundle,
-  type DashboardSummary,
-  type LevelContentStats,
 } from '../lib/store';
-
-interface AppContextValue {
-  content: ContentBundle;
-  settings: AppSettings;
-  activeLevel: JlptLevel;
-  setActiveLevel: (level: JlptLevel) => void;
-  levelStats: LevelContentStats[];
-  summary: DashboardSummary;
-  pinnedItems: string[];
-  togglePin: (pinId: string) => void;
-  googleClientId: string | null;
-  refreshSummary: () => void;
-  updateSettings: (patch: Partial<AppSettings>) => void;
-  login: (email: string, password: string) => Promise<string>;
-  register: (name: string, email: string, password: string) => Promise<string>;
-  googleLogin: (idToken: string) => Promise<string>;
-  logout: () => Promise<void>;
-  sendVerification: () => Promise<string>;
-  deleteAccount: () => Promise<void>;
-  syncNow: () => Promise<string>;
-  refreshContentFromServer: (level?: JlptLevel) => Promise<string>;
-  resetProgress: () => void;
-}
-
-const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [content, setContent] = useState<ContentBundle>(() => loadContentBundle());
@@ -385,9 +359,3 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     </AppContext.Provider>
   );
 };
-
-export function useApp(): AppContextValue {
-  const ctx = useContext(AppContext);
-  if (!ctx) throw new Error('useApp must be used within AppProvider');
-  return ctx;
-}

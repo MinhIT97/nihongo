@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { Cloud, Download, LogOut, RefreshCw, RotateCcw, Trash2, UserCheck } from 'lucide-react';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextDef';
 import { JLPT_LEVELS } from '../lib/jlptLevels';
-import { apiClient, DEFAULT_API_URL } from '../lib/api';
+import { ApiError, apiClient, DEFAULT_API_URL, toErrorMessage } from '../lib/api';
+import {
+  normalizeEmail,
+  validateAuthForm,
+  validateEmail,
+  type FieldErrors,
+} from '../lib/validation';
 
 export const AccountSyncPage: React.FC = () => {
   const {
@@ -29,30 +35,58 @@ export const AccountSyncPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const showNotice = (type: 'ok' | 'err', text: string) => setNotice({ type, text });
+  const clearFieldError = (field: keyof FieldErrors) =>
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
+    const errors = validateAuthForm({ isRegister, name, email, password });
+    setFieldErrors(errors);
+    const firstErr = errors.name ?? errors.email ?? errors.password;
+    if (firstErr) {
+      showNotice('err', firstErr);
+      return;
+    }
+
+    const cleanName = name.trim();
+    const cleanEmail = normalizeEmail(email);
     setBusy(true);
+    setNotice(null);
     try {
-      const msg = isRegister ? await register(name, email, password) : await login(email, password);
+      const msg = isRegister
+        ? await register(cleanName, cleanEmail, password)
+        : await login(cleanEmail, password);
+      setFieldErrors({});
+      setPassword('');
       showNotice('ok', msg);
     } catch (err) {
-      showNotice('err', err instanceof Error ? err.message : String(err));
+      if (err instanceof ApiError && Object.keys(err.fieldErrors).length > 0) {
+        setFieldErrors({
+          name: err.fieldErrors.name,
+          email: err.fieldErrors.email,
+          password: err.fieldErrors.password,
+        });
+      }
+      showNotice('err', toErrorMessage(err));
     } finally {
       setBusy(false);
     }
   };
 
   const handleGoogleToken = async (idToken: string) => {
+    if (busy) return;
     setBusy(true);
+    setNotice(null);
     try {
       const msg = await googleLogin(idToken);
       showNotice('ok', msg);
     } catch (err) {
-      showNotice('err', err instanceof Error ? err.message : String(err));
+      showNotice('err', toErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -119,7 +153,7 @@ export const AccountSyncPage: React.FC = () => {
                 onClick={async () => {
                   setBusy(true);
                   try { showNotice('ok', await sendVerification()); }
-                  catch (err) { showNotice('err', String(err)); }
+                  catch (err) { showNotice('err', toErrorMessage(err)); }
                   finally { setBusy(false); }
                 }}
                 className="font-bold underline"
@@ -136,7 +170,7 @@ export const AccountSyncPage: React.FC = () => {
                   const msg = await syncNow();
                   showNotice('ok', msg);
                 } catch (err) {
-                  showNotice('err', String(err));
+                  showNotice('err', toErrorMessage(err));
                 } finally {
                   setBusy(false);
                 }
@@ -153,7 +187,7 @@ export const AccountSyncPage: React.FC = () => {
                   const msg = await refreshContentFromServer();
                   showNotice('ok', msg);
                 } catch (err) {
-                  showNotice('err', String(err));
+                  showNotice('err', toErrorMessage(err));
                 } finally {
                   setBusy(false);
                 }
@@ -184,7 +218,7 @@ export const AccountSyncPage: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={handleAuth}>
+          <form onSubmit={handleAuth} noValidate>
             <div className="mb-4 inline-flex rounded-2xl border border-[#EAE3D5] bg-[#F6F3EC] p-1">
               {[
                 { val: false, label: 'Đăng nhập' },
@@ -193,7 +227,11 @@ export const AccountSyncPage: React.FC = () => {
                 <button
                   type="button"
                   key={String(t.val)}
-                  onClick={() => setIsRegister(t.val)}
+                  onClick={() => {
+                    setIsRegister(t.val);
+                    setFieldErrors({});
+                    setNotice(null);
+                  }}
                   className={`cursor-pointer rounded-xl px-5 py-2 text-sm font-bold ${
                     isRegister === t.val ? 'bg-[#14213D] text-white' : 'text-[#647084]'
                   }`}
@@ -205,39 +243,85 @@ export const AccountSyncPage: React.FC = () => {
 
             <div className="space-y-3">
               {isRegister && (
-                <input
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Họ tên"
-                  className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
-                />
+                <div>
+                  <input
+                    autoComplete="name"
+                    aria-invalid={Boolean(fieldErrors.name)}
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      clearFieldError('name');
+                    }}
+                    placeholder="Họ và tên"
+                    className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${
+                      fieldErrors.name
+                        ? 'border-[#D94E41] bg-[#D94E41]/5 focus:border-[#D94E41]'
+                        : 'border-[#EAE3D5] focus:border-[#14213D]'
+                    }`}
+                  />
+                  {fieldErrors.name && (
+                    <p className="mt-1 px-1 text-xs font-semibold text-[#D94E41]">{fieldErrors.name}</p>
+                  )}
+                </div>
               )}
-              <input
-                required
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email"
-                className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
-              />
-              <input
-                required
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mật khẩu"
-                className="w-full rounded-2xl border border-[#EAE3D5] px-4 py-3 text-sm outline-none focus:border-[#14213D]"
-              />
+              <div>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  aria-invalid={Boolean(fieldErrors.email)}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearFieldError('email');
+                  }}
+                  placeholder="Email"
+                  className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${
+                    fieldErrors.email
+                      ? 'border-[#D94E41] bg-[#D94E41]/5 focus:border-[#D94E41]'
+                      : 'border-[#EAE3D5] focus:border-[#14213D]'
+                  }`}
+                />
+                {fieldErrors.email && (
+                  <p className="mt-1 px-1 text-xs font-semibold text-[#D94E41]">{fieldErrors.email}</p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="password"
+                  autoComplete={isRegister ? 'new-password' : 'current-password'}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearFieldError('password');
+                  }}
+                  placeholder={isRegister ? 'Mật khẩu (tối thiểu 8 ký tự)' : 'Mật khẩu'}
+                  className={`w-full rounded-2xl border px-4 py-3 text-sm outline-none transition ${
+                    fieldErrors.password
+                      ? 'border-[#D94E41] bg-[#D94E41]/5 focus:border-[#D94E41]'
+                      : 'border-[#EAE3D5] focus:border-[#14213D]'
+                  }`}
+                />
+                {fieldErrors.password ? (
+                  <p className="mt-1 px-1 text-xs font-semibold text-[#D94E41]">{fieldErrors.password}</p>
+                ) : (
+                  isRegister && (
+                    <p className="mt-1 px-1 text-xs text-[#647084]">
+                      Mật khẩu phải có ít nhất 8 ký tự.
+                    </p>
+                  )
+                )}
+              </div>
             </div>
 
             <div className="mt-4">
               <button
                 disabled={busy}
                 type="submit"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#D94E41] px-6 py-3 text-sm font-extrabold text-white"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#D94E41] px-6 py-3 text-sm font-extrabold text-white disabled:opacity-60"
               >
-                <Cloud className="h-4 w-4" /> {isRegister ? 'Tạo tài khoản' : 'Đăng nhập'}
+                <Cloud className="h-4 w-4" />{' '}
+                {busy ? 'Đang xử lý…' : isRegister ? 'Tạo tài khoản' : 'Đăng nhập'}
               </button>
             </div>
             {!isRegister && (
@@ -245,15 +329,27 @@ export const AccountSyncPage: React.FC = () => {
                 type="button"
                 disabled={busy}
                 onClick={async () => {
-                  if (!email) { showNotice('err', 'Nhập email trước khi yêu cầu đặt lại mật khẩu.'); return; }
+                  const emailErr = validateEmail(email);
+                  if (emailErr) {
+                    setFieldErrors({ email: emailErr });
+                    showNotice('err', emailErr);
+                    return;
+                  }
                   setBusy(true);
+                  setNotice(null);
                   try {
-                    const result = await apiClient.sendPasswordResetLink(DEFAULT_API_URL, email);
+                    const result = await apiClient.sendPasswordResetLink(
+                      DEFAULT_API_URL,
+                      normalizeEmail(email)
+                    );
                     showNotice('ok', result.message);
-                  } catch (err) { showNotice('err', String(err)); }
-                  finally { setBusy(false); }
+                  } catch (err) {
+                    showNotice('err', toErrorMessage(err));
+                  } finally {
+                    setBusy(false);
+                  }
                 }}
-                className="mt-3 block text-sm font-bold text-[#D94E41] underline"
+                className="mt-3 block cursor-pointer text-sm font-bold text-[#D94E41] underline disabled:opacity-60"
               >Quên mật khẩu?</button>
             )}
           </form>
@@ -275,7 +371,7 @@ export const AccountSyncPage: React.FC = () => {
                 link.click();
                 URL.revokeObjectURL(url);
                 showNotice('ok', 'Đã tải bản sao dữ liệu tài khoản.');
-              } catch (err) { showNotice('err', String(err)); }
+              } catch (err) { showNotice('err', toErrorMessage(err)); }
               finally { setBusy(false); }
             }}
             className="inline-flex items-center gap-2 rounded-xl border border-[#EAE3D5] px-4 py-2 text-sm font-bold"
@@ -286,7 +382,7 @@ export const AccountSyncPage: React.FC = () => {
               if (!window.confirm('Xóa tài khoản và toàn bộ tiến độ đã đồng bộ? Thao tác này không thể hoàn tác.')) return;
               setBusy(true);
               try { await deleteAccount(); showNotice('ok', 'Tài khoản đã được xóa.'); }
-              catch (err) { showNotice('err', String(err)); }
+              catch (err) { showNotice('err', toErrorMessage(err)); }
               finally { setBusy(false); }
             }}
             className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-bold text-red-700"

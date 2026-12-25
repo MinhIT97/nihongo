@@ -13,7 +13,7 @@ Route::prefix('v1')->group(function (): void {
     ]));
 
     Route::get('/app/version', fn () => response()->json([
-        'latest_version' => '1.3.0',
+        'latest_version' => config('app.mobile_latest_version', '1.0.1'),
         'min_version' => '1.0.0',
         'dataset_version' => ContentController::DATASET_VERSION,
     ]));

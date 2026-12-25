@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { HankoStamp } from '../components/JapaneseArt';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextDef';
 import { buildConjugationDrill, CONJUGATION_ENTRIES } from '../lib/conjugation';
 import { addBonusXp, playFeedbackTone, splitSentenceChunks } from '../lib/gamification';
 import { speakJapanese } from '../lib/tts';

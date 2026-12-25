@@ -67,6 +67,21 @@ class SrsSyncController extends Controller
             'daily_stats.*.study_seconds' => ['sometimes', 'integer', 'min:0'],
             'daily_stats.*.client_updated_at' => ['nullable', 'date'],
             'bonus_xp' => ['sometimes', 'integer', 'min:0', 'max:10000000'],
+        ], [
+            'since.date' => 'Mốc thời gian đồng bộ không hợp lệ.',
+            'cards.array' => 'Danh sách thẻ học không hợp lệ.',
+            'cards.max' => 'Mỗi lần đồng bộ tối đa 200 thẻ.',
+            'cards.*.item_type.in' => 'Loại thẻ học không hợp lệ.',
+            'cards.*.state.in' => 'Trạng thái thẻ SRS không hợp lệ.',
+            'cards.*.client_updated_at.required_with' => 'Thiếu thời gian cập nhật của thẻ học.',
+            'review_logs.max' => 'Mỗi lần đồng bộ tối đa 300 lượt ôn.',
+            'review_logs.*.rating.min' => 'Mức đánh giá không hợp lệ (1–4).',
+            'review_logs.*.rating.max' => 'Mức đánh giá không hợp lệ (1–4).',
+            'daily_stats.max' => 'Mỗi lần đồng bộ tối đa 90 ngày thống kê.',
+            'daily_stats.*.study_date.date_format' => 'Định dạng ngày học phải là YYYY-MM-DD.',
+            'bonus_xp.integer' => 'Điểm kinh nghiệm không hợp lệ.',
+            'bonus_xp.min' => 'Điểm kinh nghiệm không được âm.',
+            'bonus_xp.max' => 'Điểm kinh nghiệm vượt quá giới hạn cho phép.',
         ]);
 
         $user = $request->user();
@@ -75,15 +90,25 @@ class SrsSyncController extends Controller
         $acceptedStats = 0;
 
         DB::transaction(function () use ($validated, $user, &$acceptedCards, &$acceptedLogs, &$acceptedStats): void {
-            foreach ($validated['cards'] ?? [] as $cardData) {
+            $incomingCards = $validated['cards'] ?? [];
+            $existingCardsMap = [];
+            if ($incomingCards !== []) {
+                $itemIds = array_values(array_unique(array_column($incomingCards, 'item_id')));
+                $existingCards = UserSrsCard::where('user_id', $user->id)
+                    ->whereIn('item_id', $itemIds)
+                    ->get();
+                foreach ($existingCards as $card) {
+                    $existingCardsMap[$card->item_type.':'.$card->item_id] = $card;
+                }
+            }
+
+            foreach ($incomingCards as $cardData) {
                 $incomingUpdatedAt = Carbon::parse($cardData['client_updated_at']);
-                $existing = UserSrsCard::where('user_id', $user->id)
-                    ->where('item_type', $cardData['item_type'])
-                    ->where('item_id', $cardData['item_id'])
-                    ->first();
+                $mapKey = $cardData['item_type'].':'.$cardData['item_id'];
+                $existing = $existingCardsMap[$mapKey] ?? null;
 
                 if (! $existing || ! $existing->client_updated_at || $incomingUpdatedAt->gte($existing->client_updated_at)) {
-                    UserSrsCard::updateOrCreate(
+                    $saved = UserSrsCard::updateOrCreate(
                         [
                             'user_id' => $user->id,
                             'item_type' => $cardData['item_type'],
@@ -104,6 +129,7 @@ class SrsSyncController extends Controller
                             'client_updated_at' => $incomingUpdatedAt,
                         ]
                     );
+                    $existingCardsMap[$mapKey] = $saved;
                     $acceptedCards++;
                 }
             }
@@ -133,20 +159,31 @@ class SrsSyncController extends Controller
                 }
             }
 
-            foreach ($validated['daily_stats'] ?? [] as $statData) {
-                $existingStat = DailyStat::where('user_id', $user->id)
-                    ->where('study_date', $statData['study_date'])
-                    ->first();
+            $incomingStats = $validated['daily_stats'] ?? [];
+            $existingStatsMap = [];
+            if ($incomingStats !== []) {
+                $dates = array_values(array_unique(array_column($incomingStats, 'study_date')));
+                $existingStats = DailyStat::where('user_id', $user->id)
+                    ->whereIn('study_date', $dates)
+                    ->get();
+                foreach ($existingStats as $stat) {
+                    $existingStatsMap[$stat->study_date->toDateString()] = $stat;
+                }
+            }
+
+            foreach ($incomingStats as $statData) {
+                $dateKey = $statData['study_date'];
+                $existingStat = $existingStatsMap[$dateKey] ?? null;
 
                 $reviewsCount = max($existingStat?->reviews_count ?? 0, (int) $statData['reviews_count']);
                 $newCardsCount = max($existingStat?->new_cards_count ?? 0, (int) ($statData['new_cards_count'] ?? 0));
                 $correctCount = max($existingStat?->correct_count ?? 0, (int) ($statData['correct_count'] ?? 0));
                 $studySeconds = max($existingStat?->study_seconds ?? 0, (int) ($statData['study_seconds'] ?? 0));
 
-                DailyStat::updateOrCreate(
+                $savedStat = DailyStat::updateOrCreate(
                     [
                         'user_id' => $user->id,
-                        'study_date' => $statData['study_date'],
+                        'study_date' => $dateKey,
                     ],
                     [
                         'reviews_count' => $reviewsCount,
@@ -158,6 +195,7 @@ class SrsSyncController extends Controller
                             : now(),
                     ]
                 );
+                $existingStatsMap[$dateKey] = $savedStat;
                 $acceptedStats++;
             }
 
@@ -196,6 +234,8 @@ class SrsSyncController extends Controller
     {
         $validated = $request->validate([
             'today' => ['sometimes', 'date_format:Y-m-d'],
+        ], [
+            'today.date_format' => 'Định dạng ngày không hợp lệ (YYYY-MM-DD).',
         ]);
         $user = $request->user();
         $now = now();

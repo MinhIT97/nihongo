@@ -28,16 +28,61 @@ class AuthController extends Controller
         ]);
     }
 
+    private function normalizeEmail(mixed $email): mixed
+    {
+        return is_string($email) ? mb_strtolower(trim($email)) : $email;
+    }
+
+    private function normalizeName(mixed $name): mixed
+    {
+        return is_string($name) ? trim($name) : $name;
+    }
+
+    private function validationMessages(): array
+    {
+        return [
+            'name.required' => 'Vui lòng nhập họ và tên.',
+            'name.string' => 'Họ và tên không hợp lệ.',
+            'name.min' => 'Họ và tên cần tối thiểu 2 ký tự.',
+            'name.max' => 'Họ và tên không được vượt quá 100 ký tự.',
+            'email.required' => 'Vui lòng nhập địa chỉ email.',
+            'email.string' => 'Địa chỉ email không hợp lệ.',
+            'email.email' => 'Địa chỉ email không đúng định dạng.',
+            'email.max' => 'Địa chỉ email không được vượt quá 255 ký tự.',
+            'email.unique' => 'Email này đã được đăng ký. Vui lòng đăng nhập hoặc dùng email khác.',
+            'password.required' => 'Vui lòng nhập mật khẩu.',
+            'password.string' => 'Mật khẩu không hợp lệ.',
+            'password.min' => 'Mật khẩu cần tối thiểu 8 ký tự.',
+            'password.max' => 'Mật khẩu không được vượt quá 128 ký tự.',
+            'password.confirmed' => 'Mật khẩu xác nhận không khớp.',
+            'token.required' => 'Liên kết đặt lại mật khẩu bị thiếu hoặc không hợp lệ.',
+            'token.string' => 'Liên kết đặt lại mật khẩu không hợp lệ.',
+            'id_token.required' => 'Thiếu mã xác thực từ Google.',
+            'id_token.string' => 'Mã xác thực Google không hợp lệ.',
+            'id_token.max' => 'Mã xác thực Google vượt quá giới hạn cho phép.',
+            'daily_goal.integer' => 'Mục tiêu mỗi ngày phải là số nguyên.',
+            'daily_goal.min' => 'Mục tiêu mỗi ngày tối thiểu là 5 thẻ.',
+            'daily_goal.max' => 'Mục tiêu mỗi ngày tối đa là 200 thẻ.',
+            'preferred_level.in' => 'Cấp độ JLPT không hợp lệ (chỉ hỗ trợ N5 đến N1).',
+            'device_name.max' => 'Tên thiết bị không được vượt quá 100 ký tự.',
+        ];
+    }
+
     public function register(Request $request): JsonResponse
     {
+        $request->merge([
+            'name' => $this->normalizeName($request->input('name')),
+            'email' => $this->normalizeEmail($request->input('email')),
+        ]);
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8'],
+            'name' => ['required', 'string', 'min:2', 'max:100'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'max:128'],
             'daily_goal' => ['sometimes', 'integer', 'min:5', 'max:200'],
             'preferred_level' => ['sometimes', 'string', 'in:N5,N4,N3,N2,N1'],
             'device_name' => ['sometimes', 'string', 'max:100'],
-        ]);
+        ], $this->validationMessages());
 
         $user = User::create([
             'name' => $validated['name'],
@@ -67,11 +112,15 @@ class AuthController extends Controller
 
     public function login(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
-            'device_name' => ['sometimes', 'string', 'max:100'],
+        $request->merge([
+            'email' => $this->normalizeEmail($request->input('email')),
         ]);
+
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
+            'password' => ['required', 'string', 'max:128'],
+            'device_name' => ['sometimes', 'string', 'max:100'],
+        ], $this->validationMessages());
 
         $user = User::where('email', $validated['email'])->first();
 
@@ -104,7 +153,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'id_token' => ['required', 'string', 'max:8192'],
             'device_name' => ['sometimes', 'string', 'max:100'],
-        ]);
+        ], $this->validationMessages());
 
         $allowedClientIds = config('services.google.allowed_client_ids', []);
         if (empty($allowedClientIds)) {
@@ -244,7 +293,14 @@ class AuthController extends Controller
 
     public function sendPasswordResetLink(Request $request): JsonResponse
     {
-        $request->validate(['email' => ['required', 'email', 'max:255']]);
+        $request->merge([
+            'email' => $this->normalizeEmail($request->input('email')),
+        ]);
+
+        $request->validate(
+            ['email' => ['required', 'string', 'email:rfc', 'max:255']],
+            $this->validationMessages()
+        );
 
         $status = Password::sendResetLink($request->only('email'));
         if ($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER) {
@@ -258,11 +314,15 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request): JsonResponse
     {
+        $request->merge([
+            'email' => $this->normalizeEmail($request->input('email')),
+        ]);
+
         $validated = $request->validate([
             'token' => ['required', 'string'],
-            'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
+            'password' => ['required', 'string', 'min:8', 'max:128', 'confirmed'],
+        ], $this->validationMessages());
 
         $status = Password::reset(
             $validated,
@@ -312,11 +372,17 @@ class AuthController extends Controller
 
     public function updateProfile(Request $request): JsonResponse
     {
+        if ($request->has('name')) {
+            $request->merge([
+                'name' => $this->normalizeName($request->input('name')),
+            ]);
+        }
+
         $validated = $request->validate([
-            'name' => ['sometimes', 'string', 'max:100'],
+            'name' => ['sometimes', 'string', 'min:2', 'max:100'],
             'daily_goal' => ['sometimes', 'integer', 'min:5', 'max:200'],
             'preferred_level' => ['sometimes', 'string', 'in:N5,N4,N3,N2,N1'],
-        ]);
+        ], $this->validationMessages());
 
         $user = $request->user();
         $user->update($validated);

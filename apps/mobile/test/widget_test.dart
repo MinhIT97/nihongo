@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nihongo_flow/core/srs/fsrs_scheduler.dart';
 import 'package:nihongo_flow/core/theme/app_theme.dart';
+import 'package:nihongo_flow/core/utils/validators.dart';
 import 'package:nihongo_flow/data/local/app_database.dart';
 import 'package:nihongo_flow/data/models/dialogue_item.dart';
 import 'package:nihongo_flow/data/models/grammar_item.dart';
@@ -245,6 +246,50 @@ void main() {
       expect(counts['N5']?.kanji, 2);
       expect(counts['N5']?.grammar, 2);
       expect(counts['N4'], (vocab: 0, kanji: 0, grammar: 0));
+
+      // A mastered N5 card must not leak into N4 masteredCount.
+      final n5VocabCard = await db.getStudyQueue(itemType: 'vocab', jlptLevel: 'N5');
+      await db.recordReview(
+        itemType: 'vocab',
+        itemId: n5VocabCard.first.itemId,
+        currentState: const SrsScheduleState(
+          state: 'review',
+          stability: 14,
+          difficulty: 4,
+          elapsedDays: 5,
+          scheduledDays: 10,
+          reps: 4,
+          lapses: 0,
+          dueAt: null,
+          lastReviewedAt: null,
+        ),
+        rating: SrsRating.good,
+      );
+      final n5After = await db.getDashboardSummary(jlptLevel: 'N5');
+      final n4After = await db.getDashboardSummary(jlptLevel: 'N4');
+      expect(n5After.masteredCount, 1);
+      expect(n4After.masteredCount, 0);
+    });
+
+    test('validates auth forms with accurate Vietnamese messages', () {
+      expect(AppValidators.normalizeEmail('  User@Example.COM '), 'user@example.com');
+      final regErrors = AppValidators.validateAuthForm(
+        isRegister: true,
+        name: 'A',
+        email: 'bad-email',
+        password: '123',
+      );
+      expect(regErrors.name, 'Họ và tên cần tối thiểu 2 ký tự.');
+      expect(regErrors.email, 'Địa chỉ email không đúng định dạng.');
+      expect(regErrors.password, 'Mật khẩu cần tối thiểu 8 ký tự.');
+
+      final loginErrors = AppValidators.validateAuthForm(
+        isRegister: false,
+        name: '',
+        email: 'user@example.com',
+        password: 'secret',
+      );
+      expect(loginErrors.hasErrors, isFalse);
     });
 
     test('loads all 28 Mini Kaiwa dialogues (N5-N1), conjugation entries, and splits grammar chunks', () async {

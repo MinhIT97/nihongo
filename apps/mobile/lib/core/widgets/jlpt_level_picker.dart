@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nihongo_flow/core/constants/jlpt_levels.dart';
 import 'package:nihongo_flow/core/theme/app_theme.dart';

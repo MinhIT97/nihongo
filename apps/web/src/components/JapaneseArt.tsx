@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Check } from 'lucide-react';
 import { formatLocalDate } from '../lib/store';
 
@@ -82,7 +82,7 @@ export const DailyGoalRing: React.FC<{
 export const WeeklyStreakStrip: React.FC<{ countsByDate: Record<string, number> }> = ({
   countsByDate,
 }) => {
-  const today = new Date();
+  const [today] = useState(() => new Date());
   const labels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   const days = Array.from({ length: 7 }, (_, i) => {
     const dt = new Date(today);

@@ -1,12 +1,16 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/constants/api_config.dart';
 import '../../core/constants/jlpt_levels.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/validators.dart';
 import '../../core/widgets/jlpt_level_picker.dart';
 import '../../core/widgets/premium_widgets.dart';
+import '../../data/remote/api_client.dart';
 import '../providers/app_providers.dart';
 
 class AccountSyncScreen extends ConsumerStatefulWidget {
@@ -23,6 +27,9 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
   bool _isRegisterMode = false;
   bool _obscurePassword = true;
   bool _busy = false;
+  String? _nameError;
+  String? _emailError;
+  String? _passwordError;
 
   @override
   void dispose() {
@@ -38,20 +45,52 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
   }
 
   Future<void> _submitAuth() async {
+    if (_busy) return;
+    final errors = AppValidators.validateAuthForm(
+      isRegister: _isRegisterMode,
+      name: _nameCtrl.text,
+      email: _emailCtrl.text,
+      password: _passwordCtrl.text,
+    );
+    setState(() {
+      _nameError = errors.name;
+      _emailError = errors.email;
+      _passwordError = errors.password;
+    });
+    if (errors.hasErrors) {
+      _showMsg(errors.firstError!);
+      return;
+    }
+
+    final cleanName = _nameCtrl.text.trim();
+    final cleanEmail = AppValidators.normalizeEmail(_emailCtrl.text);
     setState(() => _busy = true);
     try {
       final notifier = ref.read(appSettingsProvider.notifier);
       if (_isRegisterMode) {
-        await notifier.register(
-          _nameCtrl.text.trim(),
-          _emailCtrl.text.trim(),
-          _passwordCtrl.text,
-        );
+        await notifier.register(cleanName, cleanEmail, _passwordCtrl.text);
         _showMsg('Đăng ký và đồng bộ thành công!');
       } else {
-        await notifier.login(_emailCtrl.text.trim(), _passwordCtrl.text);
+        await notifier.login(cleanEmail, _passwordCtrl.text);
         _showMsg('Đăng nhập và đồng bộ thành công!');
       }
+      if (mounted) {
+        _passwordCtrl.clear();
+        setState(() {
+          _nameError = null;
+          _emailError = null;
+          _passwordError = null;
+        });
+      }
+    } on ApiException catch (e) {
+      if (mounted && e.fieldErrors.isNotEmpty) {
+        setState(() {
+          _nameError = e.fieldErrors['name'];
+          _emailError = e.fieldErrors['email'];
+          _passwordError = e.fieldErrors['password'];
+        });
+      }
+      _showMsg(e.message);
     } catch (e) {
       _showMsg('$e');
     } finally {
@@ -60,6 +99,7 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
   }
 
   Future<void> _submitGoogle() async {
+    if (_busy) return;
     setState(() => _busy = true);
     try {
       await ref.read(appSettingsProvider.notifier).loginWithGoogle();
@@ -72,22 +112,38 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
   }
 
   Future<void> _requestPasswordReset(String fallbackEmail) async {
-    final email = _emailCtrl.text.trim().isEmpty
+    if (_busy) return;
+    final rawEmail = _emailCtrl.text.trim().isEmpty
         ? fallbackEmail
         : _emailCtrl.text.trim();
-    if (email.isEmpty) {
-      _showMsg('Nhập email trước khi yêu cầu đặt lại mật khẩu.');
+    final emailErr = AppValidators.validateEmail(rawEmail);
+    if (emailErr != null) {
+      setState(() => _emailError = emailErr);
+      _showMsg(emailErr);
       return;
     }
-    setState(() => _busy = true);
+    setState(() {
+      _emailError = null;
+      _busy = true;
+    });
     try {
       _showMsg(
-        await ref.read(appSettingsProvider.notifier).requestPasswordReset(email),
+        await ref
+            .read(appSettingsProvider.notifier)
+            .requestPasswordReset(AppValidators.normalizeEmail(rawEmail)),
       );
     } catch (e) {
       _showMsg('$e');
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _openLegalPage(String path) async {
+    final uri = Uri.parse('${ApiConfig.defaultBaseUrl}$path');
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok) {
+      _showMsg('Không thể mở trình duyệt cho $uri');
     }
   }
 
@@ -105,11 +161,13 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
     BuildContext context, {
     required String hint,
     required IconData icon,
+    String? errorText,
     Widget? suffix,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
       hintText: hint,
+      errorText: errorText,
       prefixIcon: Icon(
         icon,
         size: 20,
@@ -134,6 +192,14 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
         borderSide: const BorderSide(color: AppTheme.primaryIndigo, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: AppTheme.sakuraAccent, width: 1.3),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(15),
+        borderSide: const BorderSide(color: AppTheme.sakuraAccent, width: 1.5),
       ),
     );
   }
@@ -591,12 +657,22 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
                         _AuthTabButton(
                           label: 'Đăng nhập',
                           selected: !_isRegisterMode,
-                          onTap: () => setState(() => _isRegisterMode = false),
+                          onTap: () => setState(() {
+                            _isRegisterMode = false;
+                            _nameError = null;
+                            _emailError = null;
+                            _passwordError = null;
+                          }),
                         ),
                         _AuthTabButton(
                           label: 'Đăng ký mới',
                           selected: _isRegisterMode,
-                          onTap: () => setState(() => _isRegisterMode = true),
+                          onTap: () => setState(() {
+                            _isRegisterMode = true;
+                            _nameError = null;
+                            _emailError = null;
+                            _passwordError = null;
+                          }),
                         ),
                       ],
                     ),
@@ -606,11 +682,19 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
                   if (_isRegisterMode) ...[
                     TextField(
                       controller: _nameCtrl,
+                      textCapitalization: TextCapitalization.words,
+                      autofillHints: const [AutofillHints.name],
                       textInputAction: TextInputAction.next,
+                      onChanged: (_) {
+                        if (_nameError != null) {
+                          setState(() => _nameError = null);
+                        }
+                      },
                       decoration: _fieldDecoration(
                         context,
                         hint: 'Họ và tên',
                         icon: Icons.person_outline_rounded,
+                        errorText: _nameError,
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -618,23 +702,43 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
                   TextField(
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
+                    onChanged: (_) {
+                      if (_emailError != null) {
+                        setState(() => _emailError = null);
+                      }
+                    },
                     decoration: _fieldDecoration(
                       context,
                       hint: 'Địa chỉ email',
                       icon: Icons.mail_outline_rounded,
+                      errorText: _emailError,
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextField(
                     controller: _passwordCtrl,
                     obscureText: _obscurePassword,
+                    autofillHints: [
+                      _isRegisterMode
+                          ? AutofillHints.newPassword
+                          : AutofillHints.password,
+                    ],
                     textInputAction: TextInputAction.done,
+                    onChanged: (_) {
+                      if (_passwordError != null) {
+                        setState(() => _passwordError = null);
+                      }
+                    },
                     onSubmitted: (_) => _busy ? null : _submitAuth(),
                     decoration: _fieldDecoration(
                       context,
-                      hint: 'Mật khẩu',
+                      hint: _isRegisterMode
+                          ? 'Mật khẩu (tối thiểu 8 ký tự)'
+                          : 'Mật khẩu',
                       icon: Icons.lock_outline_rounded,
+                      errorText: _passwordError,
                       suffix: IconButton(
                         onPressed: () => setState(
                           () => _obscurePassword = !_obscurePassword,
@@ -1023,6 +1127,60 @@ class _AccountSyncScreenState extends ConsumerState<AccountSyncScreen> {
                     ref.invalidate(dashboardSummaryProvider);
                     _showMsg('Đã đặt lại tiến độ học trên thiết bị.');
                   },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Legal & Account Deletion Links
+          PremiumSurfaceCard(
+            radius: 22,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            child: Column(
+              children: [
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryIndigo.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.privacy_tip_outlined,
+                      color: AppTheme.primaryIndigo,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text(
+                    'Chính sách quyền riêng tư',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => _openLegalPage('/privacy'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppTheme.sakuraAccent.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(
+                      Icons.person_remove_outlined,
+                      color: AppTheme.sakuraAccent,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text(
+                    'Hướng dẫn xóa tài khoản',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => _openLegalPage('/delete-account'),
                 ),
               ],
             ),
