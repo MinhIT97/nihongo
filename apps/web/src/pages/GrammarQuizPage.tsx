@@ -718,25 +718,27 @@ const SentenceBuilderModal: React.FC<{
             )}
 
             {/* Word Bank */}
-            <div className="flex flex-wrap justify-center gap-2 pt-1">
-              {current.pool.map((chunk) => {
-                const used = selectedIds.includes(chunk.id);
-                return (
-                  <button
-                    key={chunk.id}
-                    disabled={used || checked !== 'idle'}
-                    onClick={() => setSelectedIds((prev) => [...prev, chunk.id])}
-                    className={`cursor-pointer rounded-xl border px-3.5 py-2 font-jp text-sm font-bold transition ${
-                      used
-                        ? 'border-transparent bg-[#EAE3D5]/60 text-transparent'
-                        : 'border-[#EAE3D5] bg-white text-[#14213D] shadow-xs hover:border-[#14213D]/40'
-                    }`}
-                  >
-                    {chunk.text}
-                  </button>
-                );
-              })}
-            </div>
+            {checked === 'idle' && (
+              <div className="flex flex-wrap justify-center gap-2 pt-1">
+                {current.pool.map((chunk) => {
+                  const used = selectedIds.includes(chunk.id);
+                  return (
+                    <button
+                      key={chunk.id}
+                      disabled={used}
+                      onClick={() => setSelectedIds((prev) => [...prev, chunk.id])}
+                      className={`cursor-pointer rounded-xl border px-3.5 py-2 font-jp text-sm font-bold transition ${
+                        used
+                          ? 'border-[#EAE3D5] bg-[#EAE3D5]/45 text-transparent'
+                          : 'border-[#EAE3D5] bg-white text-[#14213D] shadow-xs hover:border-[#14213D]/40'
+                      }`}
+                    >
+                      {chunk.text}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="flex gap-2 pt-1">
               {checked === 'idle' ? (

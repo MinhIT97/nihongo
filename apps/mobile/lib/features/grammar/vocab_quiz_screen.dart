@@ -114,21 +114,30 @@ class _VocabQuizScreenState extends ConsumerState<VocabQuizScreen> {
     if (_index >= _questions.length) {
       return Scaffold(
         appBar: AppBar(title: Text(screenTitle)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: PremiumSurfaceCard(
-              padding: const EdgeInsets.all(28),
-              radius: 26,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const HankoStamp(text: '満点\nGOOD', size: 64, color: AppTheme.matchaGreen),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Kết quả: $_score / ${_questions.length}',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-                  ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: PremiumSurfaceCard(
+                padding: const EdgeInsets.all(28),
+                radius: 26,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const HankoStamp(
+                      text: '満点\nGOOD',
+                      size: 68,
+                      color: AppTheme.matchaGreen,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Kết quả: $_score / ${_questions.length}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
                   const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
@@ -156,6 +165,7 @@ class _VocabQuizScreenState extends ConsumerState<VocabQuizScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ),
       );

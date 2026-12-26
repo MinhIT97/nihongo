@@ -209,30 +209,32 @@ class _JlptMiniTestScreenState extends ConsumerState<JlptMiniTestScreen> {
 
       return Scaffold(
         appBar: AppBar(title: Text('Kết quả Thi thử JLPT ${widget.jlptLevel}')),
-        body: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: PremiumSurfaceCard(
-              radius: 26,
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  HankoStamp(
-                    text: totalScore >= 8 ? '合格' : '努力',
-                    size: 62,
-                    color: totalScore >= 8
-                        ? AppTheme.matchaGreen
-                        : AppTheme.sakuraAccent,
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Điểm số: $totalScore / ${_questions.length}',
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w900),
-                  ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: PremiumSurfaceCard(
+                radius: 26,
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HankoStamp(
+                      text: totalScore >= 8 ? '合格' : '努力',
+                      size: 66,
+                      color: totalScore >= 8
+                          ? AppTheme.matchaGreen
+                          : AppTheme.sakuraAccent,
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Điểm số: $totalScore / ${_questions.length}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w900),
+                    ),
                   const SizedBox(height: 8),
                   SoftBadge(
                     label: '+${20 + totalScore * 5} XP thưởng',
@@ -292,6 +294,7 @@ class _JlptMiniTestScreenState extends ConsumerState<JlptMiniTestScreen> {
               ),
             ),
           ),
+        ),
         ),
       );
     }

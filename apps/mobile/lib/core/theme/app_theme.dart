@@ -99,6 +99,9 @@ class AppTheme {
           if (states.contains(WidgetState.selected)) {
             return primaryIndigo;
           }
+          if (states.contains(WidgetState.disabled)) {
+            return const Color(0xFFF0ECE2);
+          }
           return Colors.white;
         }),
         labelStyle: const TextStyle(
@@ -184,6 +187,9 @@ class AppTheme {
         color: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return sakuraAccent;
+          }
+          if (states.contains(WidgetState.disabled)) {
+            return darkSurface.withValues(alpha: 0.55);
           }
           return darkSurface;
         }),

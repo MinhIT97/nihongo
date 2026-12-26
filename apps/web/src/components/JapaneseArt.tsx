@@ -6,28 +6,33 @@ export const HankoStamp: React.FC<{
   text: string;
   color?: string;
   size?: number;
-}> = ({ text, color = '#D94E41', size = 40 }) => (
-  <div
-    className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 p-0.5 font-jp font-black leading-none select-none"
-    style={{
-      width: size,
-      height: size,
-      borderColor: color,
-      color,
-      transform: 'rotate(-6deg)',
-    }}
-  >
+}> = ({ text, color = '#D94E41', size = 40 }) => {
+  const maxLineLen = Math.max(...text.split('\n').map((line) => line.length), 1);
+  const ratio = maxLineLen >= 4 ? 0.22 : maxLineLen === 3 ? 0.27 : 0.31;
+  return (
     <div
-      className="flex h-full w-full items-center justify-center rounded border text-center whitespace-pre-line"
+      className="inline-flex shrink-0 items-center justify-center rounded-lg border-2 p-0.5 font-jp font-black leading-none select-none"
       style={{
-        borderColor: `${color}80`,
-        fontSize: Math.max(9, Math.round(size * 0.3)),
+        width: size,
+        height: size,
+        borderColor: color,
+        color,
+        transform: 'rotate(-6deg)',
       }}
     >
-      {text}
+      <div
+        className="flex h-full w-full items-center justify-center overflow-hidden rounded border px-0.5 text-center whitespace-pre"
+        style={{
+          borderColor: `${color}80`,
+          fontSize: Math.max(8, Math.round(size * ratio)),
+          lineHeight: 1.1,
+        }}
+      >
+        {text}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const DailyGoalRing: React.FC<{
   progress: number;

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nihongo_flow/core/srs/fsrs_scheduler.dart';
 import 'package:nihongo_flow/core/theme/app_theme.dart';
 import 'package:nihongo_flow/core/utils/validators.dart';
+import 'package:nihongo_flow/core/widgets/premium_widgets.dart';
 import 'package:nihongo_flow/data/local/app_database.dart';
 import 'package:nihongo_flow/data/models/dialogue_item.dart';
 import 'package:nihongo_flow/data/models/grammar_item.dart';
@@ -290,6 +291,29 @@ void main() {
         password: 'secret',
       );
       expect(loginErrors.hasErrors, isFalse);
+    });
+
+    testWidgets('HankoStamp scales multi-line text without overflow at large text scale', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: const Scaffold(
+            body: Center(
+              child: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(1.5)),
+                child: HankoStamp(
+                  text: '完了\nGOOD',
+                  size: 68,
+                  color: AppTheme.matchaGreen,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('完了\nGOOD'), findsOneWidget);
     });
 
     test('loads all 28 Mini Kaiwa dialogues (N5-N1), conjugation entries, and splits grammar chunks', () async {

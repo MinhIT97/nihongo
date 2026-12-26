@@ -117,19 +117,24 @@ class HankoStamp extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: 0.78), width: 1.8),
         ),
         child: Container(
+          padding: EdgeInsets.all(size * 0.08),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(5),
             border: Border.all(color: color.withValues(alpha: 0.45), width: 0.8),
           ),
           alignment: Alignment.center,
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: color,
-              fontSize: size * 0.34,
-              fontWeight: FontWeight.w900,
-              height: 1.0,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              softWrap: false,
+              style: TextStyle(
+                color: color,
+                fontSize: size * 0.34,
+                fontWeight: FontWeight.w900,
+                height: 1.08,
+              ),
             ),
           ),
         ),

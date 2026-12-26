@@ -300,6 +300,7 @@ class _ConjugationTrainerScreenState
                 const SizedBox(height: 14),
                 Text(
                   'Hoàn thành: $_score / ${_questions.length}',
+                  textAlign: TextAlign.center,
                   style: Theme.of(context)
                       .textTheme
                       .headlineSmall
@@ -461,15 +462,17 @@ class _ConjugationTrainerScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${e.dictionary} (${e.reading}) — ${e.meaningVi}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 15,
+                  Expanded(
+                    child: Text(
+                      '${e.dictionary} (${e.reading}) — ${e.meaningVi}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   SoftBadge(label: e.group, color: AppTheme.primaryIndigo),
                 ],
               ),

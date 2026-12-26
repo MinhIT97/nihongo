@@ -76,31 +76,36 @@ class _KanaQuizScreenState extends ConsumerState<KanaQuizScreen> {
     if (_currentIndex >= _questions.length) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.title)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: PremiumSurfaceCard(
-              padding: const EdgeInsets.all(28),
-              radius: 26,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppTheme.warmAmber.withValues(alpha: 0.14),
-                      shape: BoxShape.circle,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: PremiumSurfaceCard(
+                padding: const EdgeInsets.all(28),
+                radius: 26,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppTheme.warmAmber.withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.emoji_events_rounded, size: 58, color: AppTheme.warmAmber),
                     ),
-                    child: const Icon(Icons.emoji_events_rounded, size: 58, color: AppTheme.warmAmber),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Hoàn thành bài kiểm tra!',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 8),
-                  Text('Điểm của bạn: $_score / ${_questions.length}',
-                      style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Hoàn thành bài kiểm tra!',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Điểm của bạn: $_score / ${_questions.length}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity,
@@ -114,6 +119,7 @@ class _KanaQuizScreenState extends ConsumerState<KanaQuizScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ),
       );

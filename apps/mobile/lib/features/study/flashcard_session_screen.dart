@@ -136,26 +136,36 @@ class _FlashcardSessionScreenState extends ConsumerState<FlashcardSessionScreen>
       final settings = ref.watch(appSettingsProvider);
       return Scaffold(
         appBar: AppBar(title: Text(widget.title)),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: PremiumSurfaceCard(
-              padding: const EdgeInsets.all(28),
-              radius: 28,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const HankoStamp(text: '完了\nGOOD', size: 64, color: AppTheme.matchaGreen),
-                  const SizedBox(height: 18),
-                  Text(
-                    'Hoàn thành phiên ôn tập!',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Đã học ${widget.queue.length} thẻ • Ghi nhớ tốt $_correctCount/${widget.queue.length}',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: PremiumSurfaceCard(
+                padding: const EdgeInsets.all(28),
+                radius: 28,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const HankoStamp(
+                      text: '完了\nGOOD',
+                      size: 68,
+                      color: AppTheme.matchaGreen,
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Hoàn thành phiên ôn tập!',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Đã học ${widget.queue.length} thẻ • Ghi nhớ tốt $_correctCount/${widget.queue.length}',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
@@ -204,6 +214,7 @@ class _FlashcardSessionScreenState extends ConsumerState<FlashcardSessionScreen>
                 ],
               ),
             ),
+          ),
           ),
         ),
       );

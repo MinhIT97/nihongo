@@ -124,28 +124,30 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
     if (_index >= _questions.length) {
       return Scaffold(
         appBar: AppBar(title: const Text('Ghép câu Ngữ pháp')),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: PremiumSurfaceCard(
-              padding: const EdgeInsets.all(28),
-              radius: 26,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  HankoStamp(
-                    text: '達成\n${widget.jlptLevel}',
-                    size: 64,
-                    color: AppTheme.matchaGreen,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Đúng $_score / ${_questions.length} câu',
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: PremiumSurfaceCard(
+                padding: const EdgeInsets.all(28),
+                radius: 26,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HankoStamp(
+                      text: '達成\n${widget.jlptLevel}',
+                      size: 68,
+                      color: AppTheme.matchaGreen,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Đúng $_score / ${_questions.length} câu',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context)
+                          .textTheme
+                          .headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
                   const SizedBox(height: 10),
                   SoftBadge(
                     label: '+$_earnedXp XP tích lũy',
@@ -166,6 +168,7 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ),
       );
@@ -210,9 +213,10 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ClipRRect(
@@ -308,22 +312,73 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
                       spacing: 8,
                       runSpacing: 8,
                       children: selectedChunks
-                          .map(
-                            (chunk) => InputChip(
-                              label: Text(
-                                chunk.text,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 15,
-                                ),
-                              ),
-                              onPressed: _status == 'idle'
-                                  ? () => setState(
+                          .map((chunk) {
+                            final isDark =
+                                Theme.of(context).brightness == Brightness.dark;
+                            final chipBg = _status == 'correct'
+                                ? AppTheme.matchaGreen.withValues(
+                                    alpha: isDark ? 0.25 : 0.14,
+                                  )
+                                : _status == 'wrong'
+                                ? AppTheme.sakuraAccent.withValues(
+                                    alpha: isDark ? 0.25 : 0.14,
+                                  )
+                                : (isDark
+                                      ? AppTheme.darkSurface
+                                      : Colors.white);
+                            final chipBorder = _status == 'correct'
+                                ? AppTheme.matchaGreen
+                                : _status == 'wrong'
+                                ? AppTheme.sakuraAccent
+                                : (isDark
+                                      ? AppTheme.darkBorder
+                                      : AppTheme.cardBorderLight);
+                            final chipText = _status == 'correct'
+                                ? (isDark
+                                      ? const Color(0xFF7BE8B7)
+                                      : AppTheme.matchaGreen)
+                                : _status == 'wrong'
+                                ? (isDark
+                                      ? const Color(0xFFFF9E96)
+                                      : AppTheme.sakuraAccent)
+                                : (isDark
+                                      ? Colors.white
+                                      : AppTheme.primaryIndigo);
+
+                            return Material(
+                              color: chipBg,
+                              borderRadius: BorderRadius.circular(12),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: _status == 'idle'
+                                    ? () => setState(
                                         () => _selectedIds.remove(chunk.id),
                                       )
-                                  : null,
-                            ),
-                          )
+                                    : null,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: chipBorder,
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    chunk.text,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
+                                      color: chipText,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          })
                           .toList(),
                     ),
             ),
@@ -363,32 +418,85 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
             ],
             const SizedBox(height: 18),
             Expanded(
-              child: SingleChildScrollView(
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 10,
-                  children: q.pool.map((chunk) {
-                    final used = _selectedIds.contains(chunk.id);
-                    return ActionChip(
-                      backgroundColor: used
-                          ? Colors.grey.withValues(alpha: 0.14)
-                          : null,
-                      label: Text(
-                        chunk.text,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          color: used ? Colors.transparent : null,
-                        ),
+              child: _status == 'idle'
+                  ? SingleChildScrollView(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 10,
+                        children: q.pool.map((chunk) {
+                          final used = _selectedIds.contains(chunk.id);
+                          final isDark =
+                              Theme.of(context).brightness == Brightness.dark;
+                          if (used) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.05)
+                                    : AppTheme.primaryIndigo.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppTheme.darkBorder
+                                      : AppTheme.cardBorderLight,
+                                ),
+                              ),
+                              child: Text(
+                                chunk.text,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 15,
+                                  color: Colors.transparent,
+                                ),
+                              ),
+                            );
+                          }
+                          return Material(
+                            color: isDark
+                                ? AppTheme.darkSurface
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () =>
+                                  setState(() => _selectedIds.add(chunk.id)),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 9,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? AppTheme.darkBorder
+                                        : AppTheme.cardBorderLight,
+                                    width: 1.2,
+                                  ),
+                                ),
+                                child: Text(
+                                  chunk.text,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: isDark
+                                        ? Colors.white
+                                        : AppTheme.primaryIndigo,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
-                      onPressed: (used || _status != 'idle')
-                          ? null
-                          : () => setState(() => _selectedIds.add(chunk.id)),
-                    );
-                  }).toList(),
-                ),
-              ),
+                    )
+                  : const SizedBox.shrink(),
             ),
             Row(
               children: [
@@ -423,6 +531,7 @@ class _SentenceBuilderScreenState extends ConsumerState<SentenceBuilderScreen> {
               ],
             ),
           ],
+        ),
         ),
       ),
     );
